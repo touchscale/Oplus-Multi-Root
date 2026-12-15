@@ -1,28 +1,48 @@
 # Oplus Multi Root
 
 面向 OPPO / 一加 / 真我的临时 root APK。通过 **Shizuku** 以 `shell` 身份运行
-`CVE-2026-99491` 或 `CVE-2026-98260` 利用链，再加载已安装 KernelSU 管理器的 LKM。
+`CVE-2026-99491` 或 `CVE-2026-98260` 利用链，再加载所选 Root 管理器的 LKM。
+支持 KernelSU 及其多个分支管理器，并可在 App 内手动选择。
 **root 仅在当前开机有效，重启后失效。**
 
 ## 下载
 
-- 最新自动构建：[Releases · latest](https://github.com/touchscale/Oplus-Multi-Root/releases/tag/latest)
+- 最新版本与历史版本：[GitHub Releases](https://github.com/touchscale/Oplus-Multi-Root/releases)
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
-- 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)（private）
+- 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)
 
 APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.20-multi`。
-应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy 中转源；右上角可手动检查更新。
-需要预先安装 KernelSU 管理器（`me.weishu.kernelsu`），APK 不内置管理器。
+应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy、gh.dpik.top 等中转源；右上角可手动检查更新。
+需要预先安装一个受支持的 Root 管理器，APK 不内置管理器。
 
 ## 使用
 
-1. 安装 KernelSU 管理器，并启动 Shizuku（未 root 时用 adb 启动 Shizuku 服务）。
+1. 安装一个受支持的 Root 管理器，并启动 Shizuku（未 root 时用 adb 启动 Shizuku 服务）。
 2. 安装最新 APK，打开后检查 Shizuku 状态并授权。
-3. 在“内核漏洞”中选择一个可用条目，点击“一键提权”。
-4. 成功后验证：`adb shell su -c id`。
+3. 在状态卡点击“管理器”，自动检测或手动选择要使用的管理器。
+4. 在“内核漏洞”中选择一个可用条目，点击“一键提权”。
+5. 成功后验证：`adb shell su -c id`。
 
 同一开机只执行一次。失败或中途重启后请重启设备，App 会在新开机自动切换到另一个可用漏洞。
 内核 UAF 有概率导致黄屏、重启或 panic，仅在有备份的测试机上使用。
+
+## Root 管理器
+
+应用会在获得 Shizuku 权限后自动检测已安装的管理器，也可以点击状态卡的“管理器”手动选择。
+选择结果会保存在本地，诊断信息中会显示当前管理器。
+
+| 管理器 | 包名 |
+|---|---|
+| KernelSU | `me.weishu.kernelsu` |
+| KernelSU Next | `com.rifsxd.ksunext` |
+| ReSukiSU | `com.resukisu.resukisu` |
+| SukiSU Ultra | `com.sukisu.ultra` |
+| YukiSU | `org.rouyashiki.yukisu` |
+| SukiSU Nova | `com.sukisu.nova` |
+| FinaSU | `me.yuki.fina` |
+
+选择的管理器会传递给 Shark runner、CVE-2026-99491 uhidroot/WACOM 链和 Timer 引擎。
+不同管理器的实际可用性仍取决于对应机型的 runner 与已安装的管理器版本。
 
 ## 内核漏洞
 
