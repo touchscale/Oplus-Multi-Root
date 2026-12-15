@@ -64,9 +64,11 @@ public class MainActivity extends Activity {
     private static final int REQ = 1001;
     private static final String KSU_PKG = "me.weishu.kernelsu";
     private static final String[] UPDATE_URLS = {
-            "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
             "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
+            "https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json",
+            "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json",
+            "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json",
+            "https://ghproxy.net/https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json"
     };
 
     /* Colors */
@@ -1064,10 +1066,10 @@ public class MainActivity extends Activity {
                         new java.util.concurrent.ExecutorCompletionService<String>(pool);
                 for (final String url : UPDATE_URLS) {
                     done.submit(new java.util.concurrent.Callable<String>() {
-                        @Override public String call() { return fetchText(url, 1800, 2200); }
+                        @Override public String call() { return fetchText(url, 2000, 2800); }
                     });
                 }
-                long deadline = System.currentTimeMillis() + 2500;
+                long deadline = System.currentTimeMillis() + 4000;
                 for (int i = 0; i < UPDATE_URLS.length; i++) {
                     long remain = deadline - System.currentTimeMillis();
                     if (remain <= 0) break;
