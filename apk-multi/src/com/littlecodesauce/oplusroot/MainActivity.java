@@ -951,7 +951,7 @@ public class MainActivity extends Activity {
                     "Shark-en 6.12.69 原生链", "shark",
                     "libk61269.so", "run", ""));
         } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
-            out.add(unavailable98260());
+            out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else {
             out.add(shark("shark98260-" + row[1], "Shark-en 原生引擎", row));
         }
