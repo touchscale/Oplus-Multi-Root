@@ -17,6 +17,11 @@ public final class Shz {
     }
 
     public static boolean permGranted() {
+        try {
+            if (!Shizuku.pingBinder()) return false;
+            IShizukuService s = IShizukuService.Stub.asInterface(Shizuku.getBinder());
+            if (s != null) return s.checkSelfPermission();
+        } catch (Throwable ignored) {}
         try { return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED; }
         catch (Throwable t) { return false; }
     }

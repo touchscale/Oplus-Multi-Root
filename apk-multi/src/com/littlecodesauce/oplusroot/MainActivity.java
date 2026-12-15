@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
     private TextView updateBtn;
     private boolean updating;
     private boolean updateChecking;
+    private boolean permissionPolling;
     private SharedPreferences prefs;
 
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener permListener =
@@ -187,6 +188,12 @@ public class MainActivity extends Activity {
         }
         refreshShizuku(false);
         checkForUpdates(true);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (shizukuChip != null && !running) refreshShizuku(false);
     }
 
     @Override
@@ -716,6 +723,29 @@ public class MainActivity extends Activity {
         setChip(shizukuChip, "等待授权…", CHIP_AMBER);
         append("[*] 已发送授权请求，请在 Shizuku 弹窗中允许。");
         Shz.requestPermission(REQ);
+        if (permissionPolling) return;
+        permissionPolling = true;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                for (int i = 0; i < 60; i++) {
+                    try { Thread.sleep(500); } catch (InterruptedException e) { break; }
+                    if (Shz.permGranted()) {
+                        permissionPolling = false;
+                        ui.post(new Runnable() {
+                            @Override public void run() { append("[+] Shizuku 授权成功。"); }
+                        });
+                        refreshShizuku(false);
+                        return;
+                    }
+                }
+                permissionPolling = false;
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        if (!Shz.permGranted()) append("[!] 仍未检测到 Shizuku 授权，请确认弹窗中选择的是“始终允许”。");
+                    }
+                });
+            }
+        }).start();
     }
 
     private static final class Option {
@@ -1032,10 +1062,10 @@ public class MainActivity extends Activity {
                         new java.util.concurrent.ExecutorCompletionService<String>(pool);
                 for (final String url : UPDATE_URLS) {
                     done.submit(new java.util.concurrent.Callable<String>() {
-                        @Override public String call() { return fetchText(url, 4000, 5000); }
+                        @Override public String call() { return fetchText(url, 2500, 3000); }
                     });
                 }
-                long deadline = System.currentTimeMillis() + 7000;
+                long deadline = System.currentTimeMillis() + 4000;
                 for (int i = 0; i < UPDATE_URLS.length; i++) {
                     long remain = deadline - System.currentTimeMillis();
                     if (remain <= 0) break;
@@ -1087,8 +1117,6 @@ public class MainActivity extends Activity {
         final String versionName = info.optString("versionName", "新版本");
         String notes = info.optString("notes", "");
         final List<String> urls = new ArrayList<String>();
-        String apk = info.optString("apk", "");
-        if (apk.length() > 0) urls.add(apk);
         JSONArray mirrors = info.optJSONArray("mirrors");
         if (mirrors != null) {
             for (int i = 0; i < mirrors.length(); i++) {
@@ -1096,6 +1124,8 @@ public class MainActivity extends Activity {
                 if (m.length() > 0 && !urls.contains(m)) urls.add(m);
             }
         }
+        String apk = info.optString("apk", "");
+        if (apk.length() > 0 && !urls.contains(apk)) urls.add(apk);
         if (urls.isEmpty()) {
             toastOnUi("更新信息缺少下载地址");
             return;
@@ -1121,13 +1151,18 @@ public class MainActivity extends Activity {
             return;
         }
         updating = true;
-        append("[update] 开始下载 " + versionName + "，将自动选择下载源…");
+        updateBtn.setText("下载中…");
+        append("[update] 开始下载 " + versionName + "，优先使用中转源…");
+        toastOnUi("开始下载更新");
         startDownload(urls, 0, versionName);
     }
 
     private void startDownload(final List<String> urls, final int index, final String versionName) {
         if (index >= urls.size()) {
             updating = false;
+            updateBtn.post(new Runnable() {
+                @Override public void run() { updateBtn.setText("检查更新"); }
+            });
             append("[update] 所有下载源均失败。");
             toastOnUi("更新下载失败，请检查网络或稍后重试");
             return;
@@ -1158,7 +1193,8 @@ public class MainActivity extends Activity {
         final long downloadId = id;
         new Thread(new Runnable() {
             @Override public void run() {
-                for (int i = 0; i < 900; i++) {
+                int lastPct = -1;
+                for (int i = 0; i < 90; i++) {
                     try { Thread.sleep(1000); } catch (InterruptedException e) { break; }
                     Cursor c = null;
                     try {
@@ -1170,15 +1206,31 @@ public class MainActivity extends Activity {
                                 updating = false;
                                 append("[update] 下载完成，打开安装器。");
                                 ui.post(new Runnable() {
-                                    @Override public void run() { installDownloaded(dm, downloadId); }
+                                    @Override public void run() {
+                                        updateBtn.setText("检查更新");
+                                        installDownloaded(dm, downloadId);
+                                    }
                                 });
                                 return;
                             }
                             if (status == DownloadManager.STATUS_FAILED) {
                                 c.close();
-                                append("[update] 下载失败，尝试下一个源。");
+                                append("[update] 下载源失败，尝试下一个源。");
                                 startDownload(urls, index + 1, versionName);
                                 return;
+                            }
+                            int done = c.getInt(c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                            int total = c.getInt(c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                            if (total > 0) {
+                                final int pct = Math.min(100, (int) (done * 100L / total));
+                                if (pct != lastPct) {
+                                    lastPct = pct;
+                                    ui.post(new Runnable() {
+                                        @Override public void run() {
+                                            updateBtn.setText("下载 " + pct + "%");
+                                        }
+                                    });
+                                }
                             }
                         }
                     } catch (Throwable ignored) {
@@ -1187,8 +1239,11 @@ public class MainActivity extends Activity {
                     }
                 }
                 updating = false;
-                append("[update] 下载超时。");
-                toastOnUi("下载超时，请稍后重试");
+                updateBtn.post(new Runnable() {
+                    @Override public void run() { updateBtn.setText("检查更新"); }
+                });
+                append("[update] 下载超时，尝试下一个源。");
+                startDownload(urls, index + 1, versionName);
             }
         }).start();
     }
