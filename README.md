@@ -48,6 +48,7 @@ APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 
 - 从 Actions Secrets 还原 `multi.keystore`
 - 构建并签名 `dist/Oplus-Multi-Root.apk`
 - 上传 artifact，并更新 `latest` Release
+- 每次构建额外创建一个带构建号的归档 Release，旧版本 APK 会保留
 
 Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_PASSWORD`、`KEY_ALIAS`。
 仓库不保存 keystore。CI 签名证书与本地 APK 一致，SHA-256：
