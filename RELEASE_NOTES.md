@@ -1,6 +1,5 @@
-# 1.18-multi
+# 1.19-multi
 
-- 修复检查更新一直失败的问题。
-- 更新清单改用 raw 文件，并通过 ghfast、gh-proxy、ghproxy 和 GitHub 直连并行读取。
-- 继续保留 GitHub Releases latest 重定向作为兜底。
-- APK 继续由 jsDelivr CDN 分发。
+- 新增 gh.dpik.top 中转站作为更新清单和 APK 备用源。
+- 构建日志时间改为北京时间（UTC+8），不再显示 UTC 时间。
+- 继续使用 jsDelivr CDN 作为 APK 首选下载源。

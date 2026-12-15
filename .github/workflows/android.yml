@@ -73,12 +73,12 @@ jobs:
               pass
           commit = __import__('subprocess').check_output(
               ['git', 'log', '-1', '--pretty=%s'], text=True).strip()
-          when = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+          when = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M (UTC+8)')
           auto = (
               '本次自动构建\n'
               '- 版本：' + version_name + ' (' + str(version_code) + ')\n'
               '- 提交：' + commit + '\n'
-              '- 时间：' + when
+              '- 构建时间：' + when
           )
           notes = (manual + ('\n\n' if manual else '') + auto).strip()
           tag = 'v' + version_name
@@ -93,6 +93,7 @@ jobs:
               'mirrors': [
                   jsd,
                   'https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
+                  'https://gh.dpik.top/' + base,
                   base,
                   'https://gh-proxy.com/' + base,
                   'https://ghfast.top/' + base,

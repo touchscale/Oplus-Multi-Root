@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     private static final String[] UPDATE_URLS = {
             "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://gh.dpik.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json"
