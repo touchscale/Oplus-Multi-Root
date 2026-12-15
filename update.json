@@ -1,15 +1,15 @@
 {
-  "versionCode": 21,
-  "versionName": "1.20-multi",
-  "notes": "# 1.20-multi\n\n- 新增 Root 管理器自动检测和手动选择。\n- 支持 KernelSU、KernelSU Next、SukiSU Ultra、ReSukiSU、YukiSU、SukiSU Nova、FinaSU。\n- Shark runner、99491 uhidroot 链、WACOM 链和 Timer 链改为使用当前选择的管理器包名。\n- 状态卡显示当前管理器及安装状态，可点击“管理器”进行切换。\n\n本次自动构建\n- 版本：1.20-multi (21)\n- 提交：docs: document supported root managers\n- 构建时间：2026-12-16 01:53 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
+  "versionCode": 22,
+  "versionName": "1.21-multi",
+  "notes": "# 1.21-multi\n\n- 新增 `6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k` 内核适配。\n- OPPO Find X10 E 17.0.2.301 和 OPPO Reno17 Pro 17.0.2.302 共用该构建。\n- 该构建支持 CVE-2026-99491（uhidroot 标定 profile）和 CVE-2026-98260 Timer。\n- 其余已提供 boot 镜像对应的 gb1d、g5fd、ge106 构建均已覆盖。\n\n本次自动构建\n- 版本：1.21-multi (22)\n- 提交：feat: add ec300 6.6.118 exploit profiles\n- 构建时间：2026-12-16 04:54 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.21-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.21-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.21-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.21-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.21-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.21-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.21-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.21-multi.apk"
   ]
 }
