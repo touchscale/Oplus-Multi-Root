@@ -1,11 +1,13 @@
 {
-  "versionCode": 13,
-  "versionName": "1.12-multi",
-  "notes": "# 1.12-multi\n\n- 每次版本更新创建一个独立 Release，旧版本 Release 保留。\n- 不再创建额外的归档标签，也不再维护滚动 latest Release。\n- 更新清单指向当前版本 Release 的 APK。\n- 当前 Release 只展示本次版本的更新日志。\n\n本次自动构建\n- 版本：1.12-multi (13)\n- 提交：release: 1.12 verify versioned releases keep history\n- 时间：2026-12-15 15:08 UTC",
-  "apk": "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.12-multi/Oplus-Multi-Root.apk",
+  "versionCode": 14,
+  "versionName": "1.13-multi",
+  "notes": "# 1.13-multi\n\n- 更新 APK 改由 jsDelivr CDN 分发，并提供 Fastly、Gcore 两个备用节点。\n- GitHub Release 与 gh-proxy/ghfast 继续作为兜底下载源。\n- 检查更新优先请求 jsDelivr，命中新版本后立即弹出结果。\n- 无新版本时最多等待约 2.5 秒，收到最新数据后约 1.2 秒内返回。\n- 旧版本 Release 继续保留。\n\n本次自动构建\n- 版本：1.13-multi (14)\n- 提交：feat: serve updates through jsDelivr CDN and speed up checks\n- 时间：2026-12-15 15:12 UTC",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.13-multi.apk",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.12-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.12-multi/Oplus-Multi-Root.apk",
-    "https://ghproxy.net/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.12-multi/Oplus-Multi-Root.apk"
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.13-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.13-multi.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.13-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.13-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.13-multi/Oplus-Multi-Root.apk"
   ]
 }
