@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8-multi",
-  "notes": "# 1.8-multi\n\n- 修复“检查更新”点击后长时间没有反馈的问题，点击后立即显示“正在检查更新”。\n- 更新检测改为并行请求 GitHub、jsDelivr 和多个中转站，总等待时间缩短。\n- 新增 Release 资产 `update.json` 作为主要更新源，中转源继续作为备用。\n- 当前版本已是最新时，会明确提示“当前已是最新版本”。\n\n本次自动构建\n- 版本：1.8-multi (9)\n- 提交：fix: make update check responsive with parallel sources\n- 时间：2026-12-15 14:27 UTC",
+  "versionCode": 10,
+  "versionName": "1.9-multi",
+  "notes": "# 1.9-multi\n\n- 修复 Shizuku 授权弹窗选择“始终允许”后仍显示等待授权的问题。\n- 授权状态改为直接读取 Shizuku 服务实时结果，并增加授权轮询与返回前台刷新。\n- 检查更新改为并行请求，整体等待上限缩短到约 4 秒。\n- 下载更新优先使用 gh-proxy、ghfast、ghproxy 等中转源，GitHub 直链作为最后备选。\n- 下载过程显示进度，单一下载源超时后自动切换下一个源。\n\n本次自动构建\n- 版本：1.9-multi (10)\n- 提交：fix: refresh Shizuku permission from binder and speed up update check/download\n- 时间：2026-12-15 14:38 UTC",
   "apk": "https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk",
   "mirrors": [
     "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk",
