@@ -1,15 +1,15 @@
 {
-  "versionCode": 20,
-  "versionName": "1.19-multi",
-  "notes": "# 1.19-multi\n\n- 新增 gh.dpik.top 中转站作为更新清单和 APK 备用源。\n- 构建日志时间改为北京时间（UTC+8），不再显示 UTC 时间。\n- 继续使用 jsDelivr CDN 作为 APK 首选下载源。\n\n本次自动构建\n- 版本：1.19-multi (20)\n- 提交：feat: add gh.dpik.top mirror and use UTC+8 build time\n- 构建时间：2026-12-16 01:17 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.19-multi.apk",
+  "versionCode": 21,
+  "versionName": "1.20-multi",
+  "notes": "# 1.20-multi\n\n- 新增 Root 管理器自动检测和手动选择。\n- 支持 KernelSU、KernelSU Next、SukiSU Ultra、ReSukiSU、YukiSU、SukiSU Nova、FinaSU。\n- Shark runner、99491 uhidroot 链、WACOM 链和 Timer 链改为使用当前选择的管理器包名。\n- 状态卡显示当前管理器及安装状态，可点击“管理器”进行切换。\n\n本次自动构建\n- 版本：1.20-multi (21)\n- 提交：feat: support manual Root manager selection\n- 构建时间：2026-12-16 01:32 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.19-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.19-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.19-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.19-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.19-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.19-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.19-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.20-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk"
   ]
 }
