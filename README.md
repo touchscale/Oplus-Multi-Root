@@ -10,7 +10,7 @@
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)（private）
 
-APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.17-multi`。
+APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.18-multi`。
 应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy 中转源；右上角可手动检查更新。
 需要预先安装 KernelSU 管理器（`me.weishu.kernelsu`），APK 不内置管理器。
 
