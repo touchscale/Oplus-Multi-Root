@@ -1,7 +1,7 @@
 {
   "versionCode": 23,
   "versionName": "1.22-multi",
-  "notes": "# 1.22-multi\n\n- 补齐 OnePlus 16 / OPPO Find X10 Pro Max 的 `g5489049a8442` 98260 Timer profile。\n- 新增 6.18.21 的 `kmem_cache_alloc_noprof` 调用点推导支持。\n- 这两台设备现在可使用 CVE-2026-99491 和 CVE-2026-98260 Timer。\n\n本次自动构建\n- 版本：1.22-multi (23)\n- 提交：feat: add g548 98260 timer profile\n- 构建时间：2026-12-16 04:59 (UTC+8)",
+  "notes": "# 1.22-multi\n\n- 补齐 OnePlus 16 / OPPO Find X10 Pro Max 的 `g5489049a8442` 98260 Timer profile。\n- 新增 6.18.21 的 `kmem_cache_alloc_noprof` 调用点推导支持。\n- 这两台设备现在可使用 CVE-2026-99491 和 CVE-2026-98260 Timer。\n\n本次自动构建\n- 版本：1.22-multi (23)\n- 提交：docs: remove directory section and update kernel coverage\n- 构建时间：2026-12-16 05:06 (UTC+8)",
   "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.22-multi.apk",
   "mirrors": [
     "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.22-multi.apk",
