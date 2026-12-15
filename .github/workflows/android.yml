@@ -147,3 +147,7 @@ jobs:
             git commit -m "chore: update manifest and CDN APK [skip ci]"
             git push
           fi
+
+      - name: Purge jsDelivr update cache
+        run: |
+          curl -fsSL --max-time 20 "https://purge.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json" || true

@@ -65,10 +65,8 @@ public class MainActivity extends Activity {
     private static final String KSU_PKG = "me.weishu.kernelsu";
     private static final String[] UPDATE_URLS = {
             "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
-            "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
             "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json"
+            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
     };
 
     /* Colors */
