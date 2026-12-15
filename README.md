@@ -54,7 +54,7 @@ APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 
   - `6.18.21` g7fcbff / g548
 - **CVE-2026-98260**：
   - Shark-en 原生 runner：覆盖其余已收录的 6.1 / 6.6 / 6.12 / 6.18 构建
-  - Timer 独立实现：6.6.118 g9bc / gb1422 / ge10635625ae9 / gcfe96，6.12.69 g242
+  - Timer 独立实现：6.6.118 g9bc / gb1422 / ge10635625ae9 / gcfe96 / gec30016c2cfd，6.12.69 g242，6.18.21 g5489049a8442
   - 一加 Ace 6 有专用 `libk66118_13t.so`
 
 未收录的漏洞仍会显示，但标注“当前内核未收录”，并且不会执行。
@@ -96,22 +96,13 @@ apk-multi/build_apk.sh
 默认输出 `dist/Oplus-Multi-Root.apk`。本地签名使用
 `apk-multi/multi.keystore`（不入库）；可用 `KS_PASS`、`KEY_PASS`、`KEY_ALIAS` 覆盖。
 
-## 目录
-
-| 路径 | 内容 |
-|---|---|
-| `apk-multi/` | 多机型 Shizuku APK 源码、界面、内置 runner 和 profile |
-| `profiles/` | 各机型 99491/98260 profile 与标定说明 |
-| `tools/`、`src/` | 早期 5.15/99491 档案工具链 |
-| `third_party/` | Shark-en、uhidroot、Timer 等第三方源码 |
-| `SHARK_SOURCE_ANALYSIS.md` | Shark 解包分析与新增内核移植说明 |
-
 ## 新增内核
 
 需要目标机同一固件的 `boot.img`（或 `vendor_boot.img`）和完整 `uname -r`。
 可用 `third_party/uhidroot` 的 WacomCalib 生成 99491 profile，或用
-`third_party/CVE-2026-98260-timer` 的 `bootprofile.rs` 生成 98260 profile，
-然后加入 `apk-multi` 的映射并构建。
+`third_party/CVE-2026-98260-timer/bootprofile.rs`（已支持 6.18 的
+`kmem_cache_alloc_noprof` 调用点）生成 98260 profile，然后加入
+`apk-multi` 的映射并构建。
 
 ## 许可与致谢
 
