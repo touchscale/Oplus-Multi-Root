@@ -32,11 +32,9 @@ jobs:
           curl -fL --retry 3 https://dl.google.com/android/repository/platform-35_r02.zip -o /tmp/platform-35.zip
           unzip -q /tmp/platform-35.zip -d /tmp
           mkdir -p /tmp/shz-api /tmp/shz-prov
-          curl -fL --retry 3 https://repo1.maven.org/maven2/dev/rikka/shizuku/api/13.1.5/api-13.1.5.aar -o /tmp/shz-api.aar
-          curl -fL --retry 3 https://repo1.maven.org/maven2/dev/rikka/shizuku/provider/13.1.5/provider-13.1.5.aar -o /tmp/shz-prov.aar
-          unzip -o -q /tmp/shz-api.aar classes.jar -d /tmp/shz-api
-          unzip -o -q /tmp/shz-prov.aar classes.jar -d /tmp/shz-prov
-          curl -fL --retry 3 https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.6.27/r8-8.6.27.jar -o /tmp/r8.jar
+          unzip -o -q third_party/shizuku/api-13.1.5.aar classes.jar -d /tmp/shz-api
+          unzip -o -q third_party/shizuku/provider-13.1.5.aar classes.jar -d /tmp/shz-prov
+          curl -fL --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 180 https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.6.27/r8-8.6.27.jar -o /tmp/r8.jar
 
       - name: Decode signing keystore
         env:
