@@ -26,6 +26,15 @@ public final class Shz {
         catch (Throwable t) { return false; }
     }
 
+
+    /** Shizuku API 的权限结果回调不会更新自身的 permissionGranted 缓存。 */
+    public static void setPermissionGranted(boolean granted) {
+        try {
+            java.lang.reflect.Field f = Shizuku.class.getDeclaredField("permissionGranted");
+            f.setAccessible(true);
+            f.setBoolean(null, granted);
+        } catch (Throwable ignored) {}
+    }
     public static boolean ready() { return pingOK() && permGranted(); }
 
     public static void requestPermission(int code) {

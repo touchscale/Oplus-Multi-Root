@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -138,6 +139,10 @@ public class MainActivity extends Activity {
             new rikka.shizuku.Shizuku.OnRequestPermissionResultListener() {
                 @Override public void onRequestPermissionResult(int requestCode, int grantResult) {
                     append("授权结果: " + requestCode + " -> " + grantResult);
+                    if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                        Shz.setPermissionGranted(true);
+                        append("[+] Shizuku 授权已通过，正在刷新状态。");
+                    }
                     refreshShizuku(false);
                 }
             };
