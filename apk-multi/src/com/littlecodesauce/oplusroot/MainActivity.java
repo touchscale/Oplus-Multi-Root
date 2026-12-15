@@ -62,7 +62,6 @@ import org.json.JSONObject;
  */
 public class MainActivity extends Activity {
     private static final int REQ = 1001;
-    private static final String KSU_PKG = "me.weishu.kernelsu";
     private static final String[] UPDATE_URLS = {
             "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
@@ -70,6 +69,17 @@ public class MainActivity extends Activity {
             "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json"
+    };
+
+    /* name passed to Shark, package name, display label */
+    private static final String[][] MANAGERS = {
+            {"kernelsu", "me.weishu.kernelsu", "KernelSU"},
+            {"next", "com.rifsxd.ksunext", "KernelSU Next"},
+            {"bakasu", "com.resukisu.resukisu", "ReSukiSU"},
+            {"sukisu", "com.sukisu.ultra", "SukiSU Ultra"},
+            {"yukisu", "org.rouyashiki.yukisu", "YukiSU"},
+            {"nova", "com.sukisu.nova", "SukiSU Nova"},
+            {"finasu", "me.yuki.fina", "FinaSU"}
     };
 
     /* Colors */
@@ -130,10 +140,16 @@ public class MainActivity extends Activity {
     private TextView deviceText;
     private CheckBox sameBoot;
     private TextView updateBtn;
+    private TextView managerSelector;
     private boolean updating;
     private boolean updateChecking;
     private boolean permissionPolling;
     private SharedPreferences prefs;
+    private boolean managerManual;
+    private int managerIndex;
+    private String managerName = "kernelsu";
+    private String managerPkg = "me.weishu.kernelsu";
+    private String managerLabel = "KernelSU";
 
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener permListener =
             new rikka.shizuku.Shizuku.OnRequestPermissionResultListener() {
@@ -155,6 +171,10 @@ public class MainActivity extends Activity {
         match = findRelease(release);
         options = buildOptions(match);
         prefs = getSharedPreferences("oplus_root", MODE_PRIVATE);
+        managerManual = prefs.getBoolean("manager_manual", false);
+        managerIndex = prefs.getInt("manager_index", 0);
+        if (managerIndex < 0 || managerIndex >= MANAGERS.length) managerIndex = 0;
+        applyManager(managerIndex);
 
         selectedOption = 0;
         for (int i = 0; i < options.size(); i++) {
@@ -291,7 +311,7 @@ public class MainActivity extends Activity {
         TextView title = label("Oplus Root", 24f, TEXT);
         title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         titleBox.addView(title);
-        TextView sub = label("CVE-2026-98260 / 99491  ·  KernelSU", 11.5f, MUTED);
+        TextView sub = label("CVE-2026-98260 / 99491  ·  KernelSU / 分支管理器", 11.5f, MUTED);
         sub.setLetterSpacing(0.04f);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -377,12 +397,25 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         chips.addView(shizukuChip, clp);
         managerChip = chip();
-        setChip(managerChip, "KernelSU 待检查", CHIP_GRAY);
+        setChip(managerChip, "管理器待检查", CHIP_GRAY);
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         mlp.leftMargin = dp(8);
         chips.addView(managerChip, mlp);
         statusCard.addView(chips);
+
+        managerSelector = label("", 10.5f, BLUE);
+        managerSelector.setGravity(Gravity.CENTER_VERTICAL);
+        managerSelector.setPadding(dp(12), dp(8), dp(12), dp(8));
+        managerSelector.setBackground(roundedStroke(0xFF123347, 100, 0xFF1E5A6B));
+        managerSelector.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showManagerDialog(); }
+        });
+        LinearLayout.LayoutParams mslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        mslp.topMargin = dp(10);
+        statusCard.addView(managerSelector, mslp);
+        updateManagerUi();
 
         /* ---------- actions ---------- */
         LinearLayout actionCard = card();
@@ -450,7 +483,7 @@ public class MainActivity extends Activity {
         rblp.topMargin = dp(12);
         actionCard.addView(runBtn, rblp);
 
-        TextView hint = label("需要 KernelSU 管理器与 Shizuku 授权；建议冷启动后只执行一次。", 10.5f, 0xFF6F8AA3);
+        TextView hint = label("需要 KernelSU 分支管理器与 Shizuku 授权；建议冷启动后只执行一次。", 10.5f, 0xFF6F8AA3);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         hlp.topMargin = dp(10);
@@ -680,12 +713,12 @@ public class MainActivity extends Activity {
                     @Override public void run() {
                         if (!ping) {
                             setChip(shizukuChip, "Shizuku 未运行", CHIP_RED);
-                            setChip(managerChip, "KernelSU 待检查", CHIP_GRAY);
+                            setChip(managerChip, "管理器待检查", CHIP_GRAY);
                             if (statusChip.getText().toString().equals("待检查"))
                                 setChip(statusChip, "未就绪", CHIP_RED);
                         } else if (!granted) {
                             setChip(shizukuChip, "Shizuku 待授权", CHIP_AMBER);
-                            setChip(managerChip, "KernelSU 待检查", CHIP_GRAY);
+                            setChip(managerChip, "管理器待检查", CHIP_GRAY);
                         } else {
                             setChip(shizukuChip, "Shizuku 已授权", CHIP_GREEN);
                             if (!running) {
@@ -703,16 +736,78 @@ public class MainActivity extends Activity {
 
     private void checkManager(final boolean verbose) {
         final String[] env = {"PATH=/system/bin:/system/xbin:/data/adb/ksu/bin", "HOME=/"};
+        StringBuilder alts = new StringBuilder();
+        for (int i = 0; i < MANAGERS.length; i++) {
+            if (i > 0) alts.append('|');
+            alts.append(MANAGERS[i][1]);
+        }
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c",
-                "pm path " + KSU_PKG}, env, "/");
+                "pm list packages | grep -E '^package:(" + alts + ")$'"}, env, "/");
         if (verbose) append("[manager] " + out.trim());
-        final boolean ok = out.contains("package:");
+        boolean selected = false;
+        for (int i = 0; i < MANAGERS.length; i++) {
+            if (out.contains("package:" + managerPkg)) { selected = true; break; }
+        }
+        if (!managerManual && !selected) {
+            for (int i = 0; i < MANAGERS.length; i++) {
+                if (out.contains("package:" + MANAGERS[i][1])) {
+                    applyManager(i);
+                    selected = true;
+                    break;
+                }
+            }
+        }
+        final boolean ok = selected;
+        final String label = managerLabel;
         ui.post(new Runnable() {
             @Override public void run() {
-                if (ok) setChip(managerChip, "KernelSU 已安装", CHIP_GREEN);
-                else setChip(managerChip, "KernelSU 未安装", CHIP_RED);
+                if (ok) setChip(managerChip, label + " 已安装", CHIP_GREEN);
+                else setChip(managerChip, label + " 未安装", CHIP_RED);
+                updateManagerUi();
             }
         });
+    }
+
+    private void applyManager(int index) {
+        managerIndex = index;
+        managerName = MANAGERS[index][0];
+        managerPkg = MANAGERS[index][1];
+        managerLabel = MANAGERS[index][2];
+    }
+
+    private void updateManagerUi() {
+        if (managerSelector != null) {
+            managerSelector.setText("管理器：" + managerLabel
+                    + (managerManual ? "" : "（自动）") + "  ▼");
+        }
+    }
+
+    private void showManagerDialog() {
+        final String[] labels = new String[MANAGERS.length + 1];
+        labels[0] = "自动检测已安装的管理器";
+        for (int i = 0; i < MANAGERS.length; i++) labels[i + 1] = MANAGERS[i][2] + "  ·  " + MANAGERS[i][1];
+        int checked = managerManual ? managerIndex + 1 : 0;
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle("选择 Root 管理器")
+                .setSingleChoiceItems(labels, checked, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        if (which == 0) {
+                            managerManual = false;
+                        } else {
+                            managerManual = true;
+                            applyManager(which - 1);
+                        }
+                        prefs.edit()
+                                .putBoolean("manager_manual", managerManual)
+                                .putInt("manager_index", managerIndex)
+                                .apply();
+                        updateManagerUi();
+                        d.dismiss();
+                        refreshShizuku(false);
+                    }
+                })
+                .setNegativeButton("取消", null);
+        b.show();
     }
 
     private void requestPermission() {
@@ -945,7 +1040,8 @@ public class MainActivity extends Activity {
                 + "/data/local/tmp/cve99491/ksud";
         String prep = Shz.exec(new String[]{"/system/bin/sh", "-c", prepCmd}, baseEnv, "/");
         append("[*] 部署 99491 资产: " + prep.trim());
-        String runCmd = "cd /data/local/tmp/cve99491 && ./exp --mode=real_cred --ksu "
+        String runCmd = "cd /data/local/tmp/cve99491 && CVE99491_KSU_MANAGER=" + managerPkg
+                + " ./exp --mode=real_cred --ksu "
                 + "--spread 6144 500 --profile ./profile.json 2>&1";
         return Shz.exec(new String[]{"/system/bin/sh", "-c", runCmd}, baseEnv, "/");
     }
@@ -968,7 +1064,8 @@ public class MainActivity extends Activity {
         String shellCmd = "OUT=" + work + "/late-load.txt sh " + work + "/late-load.sh";
         String runCmd = "cd " + work
                 + " && CVE99491_SPRAY_UDP=1 CVE99491_KEEP_PERMISSIVE=1"
-                + " MGR_PKG=me.weishu.kernelsu"
+                + " MGR_PKG=" + managerPkg
+                + " CVE99491_KSU_MANAGER=" + managerPkg
                 + " CVE99491_SHELL_CMD=\\\"" + shellCmd + "\\\""
                 + " ./tool --mode=real_cred --force-fire --spray 4096"
                 + " --spread 4096 300 --profile ./profile.json --workdir " + work
@@ -980,8 +1077,9 @@ public class MainActivity extends Activity {
         String nativeDir = getApplicationInfo().nativeLibraryDir;
         String logPath = "/data/local/tmp/timer98260.log";
         String cmd = "rm -f " + logPath + "; cd " + nativeDir
-                + " && (setsid ./libtimer98260.so fake > " + logPath
-                + " 2>&1 &); echo TIMER_STARTED";
+                + " && MGR_PKG=" + managerPkg
+                + " setsid ./libtimer98260.so fake > " + logPath
+                + " 2>&1 & echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
         StringBuilder sb = new StringBuilder(out);
         for (int i = 0; i < 60; i++) {
@@ -1280,6 +1378,7 @@ public class MainActivity extends Activity {
                 + "\nmodel=" + Build.MANUFACTURER + " " + Build.MODEL
                 + "\ndevice=" + Build.DEVICE
                 + "\nproduct=" + Build.PRODUCT
+                + "\nmanager=" + managerLabel + " (" + managerName + ", " + managerPkg + ")"
                 + "\nmatch=" + (match == null ? "UNSUPPORTED" : match[0])
                 + "\noption=" + opt
                 + "\nandroid=" + Build.VERSION.RELEASE + "\nsdk=" + Build.VERSION.SDK_INT;
@@ -1353,9 +1452,9 @@ public class MainActivity extends Activity {
                             "HOME=/"
                     };
                     String pm = Shz.exec(new String[]{"/system/bin/sh", "-c",
-                            "pm path " + KSU_PKG}, baseEnv, "/");
+                            "pm path " + managerPkg}, baseEnv, "/");
                     if (!pm.contains("package:")) {
-                        append("[-] 未安装 KernelSU 管理器: " + KSU_PKG);
+                        append("[-] 未安装所选管理器: " + managerLabel + " (" + managerPkg + ")");
                         return;
                     }
 
@@ -1386,8 +1485,8 @@ public class MainActivity extends Activity {
                         env.add("PATH=/system/bin:/system/xbin:/data/adb/ksu/bin");
                         env.add("HOME=/");
                         env.add("PYB110_DIR=" + nativeDir);
-                        env.add("PYB110_MANAGER=kernelsu");
-                        env.add("PYB110_MANAGER_PKG=" + KSU_PKG);
+                        env.add("PYB110_MANAGER=" + managerName);
+                        env.add("PYB110_MANAGER_PKG=" + managerPkg);
                         env.add("PYB110_LATE_LOAD=1");
                         env.add("PYB110_UNLOAD_GUARD=1");
                         env.add("PYB110_GATE=0");
@@ -1401,7 +1500,7 @@ public class MainActivity extends Activity {
                         env.add("PYB110_SUSFS_KO=" + nativeDir + "/libsusfs_guard_lkm_612.so");
                         env.add("PYB110_VFS_KO=" + nativeDir + "/libhybridmount.so");
                         if ("yes".equals(opt.payload)) {
-                            env.add("PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh " + KSU_PKG);
+                            env.add("PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh " + managerPkg);
                         }
                         List<String> cmd = new ArrayList<String>();
                         cmd.add(nativeDir + "/" + opt.lib);

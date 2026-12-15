@@ -1,5 +1,6 @@
-# 1.19-multi
+# 1.20-multi
 
-- 新增 gh.dpik.top 中转站作为更新清单和 APK 备用源。
-- 构建日志时间改为北京时间（UTC+8），不再显示 UTC 时间。
-- 继续使用 jsDelivr CDN 作为 APK 首选下载源。
+- 新增 Root 管理器自动检测和手动选择。
+- 支持 KernelSU、KernelSU Next、SukiSU Ultra、ReSukiSU、YukiSU、SukiSU Nova、FinaSU。
+- Shark runner、99491 uhidroot 链、WACOM 链和 Timer 链改为使用当前选择的管理器包名。
+- 状态卡显示当前管理器及安装状态，可点击“管理器”进行切换。
