@@ -11,7 +11,7 @@
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)
 
-APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.20-multi`。
+APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.21-multi`。
 应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy、gh.dpik.top 等中转源；右上角可手动检查更新。
 需要预先安装一个受支持的 Root 管理器，APK 不内置管理器。
 
@@ -50,7 +50,7 @@ APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 
 
 - **CVE-2026-99491**：WACOM HID UAF，当前有 profile 的构建：
   - `6.12.69` g5fd / gb1d
-  - `6.6.118` gcfe96（Find N5 17.0.2.300）/ ge10635625ae9（Ace 6 17.0.2.300）
+  - `6.6.118` gcfe96（Find N5 17.0.2.300）/ ge10635625ae9（Ace 6 17.0.2.300）/ gec30016c2cfd（Find X10 E / Reno17 Pro）
   - `6.18.21` g7fcbff / g548
 - **CVE-2026-98260**：
   - Shark-en 原生 runner：覆盖其余已收录的 6.1 / 6.6 / 6.12 / 6.18 构建

@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
             {"6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k", "libk66118.so", "run", ""},
             // OnePlus 13T ColorOS 17.0.2.300
             {"6.6.118-android15-8-ge10635625ae9-abogki577807702-4k", "libk66118_13t.so", "run", ""},
+            {"6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k", "libk66118.so", "run", ""},
             // 6.12.38 - Ace6T / Realme Neo8
             {"6.12.38-android16-5-g844001fb8721-ab14552068-4k", "libk61238.so", "run", ""},
             // 6.12.58 - OnePlus 15 / Pad3 Pro / Find X9 JP / Pad Mini
@@ -669,6 +670,9 @@ public class MainActivity extends Activity {
         if (rel.startsWith("6.6.118-android15-8-") && rel.contains("ge10635625ae9")) {
             return rowFor("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k");
         }
+        if (rel.startsWith("6.6.118-android15-8-") && rel.contains("gec30016c2cfd")) {
+            return rowFor("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k");
+        }
         return null;
     }
 
@@ -909,6 +913,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 6.6.118 标定 profile", "uhidroot",
                     "profile_ace6_ge10635625ae9.json", "", ""));
+        } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
+            out.add(new Option("cve99491-ec300", "CVE-2026-99491",
+                    "Find X10 E / Reno17 Pro 6.6.118 标定 profile", "uhidroot",
+                    "profile_ec300_gec30016c2cfd.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(new Option("cve99491-findn5", "CVE-2026-99491",
                     "Find N5 6.6.118 标定 profile", "uhidroot",
@@ -935,6 +943,8 @@ public class MainActivity extends Activity {
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 专用）", row));
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(timer("timer98260-findn5", "Timer 独立实现 · Find N5 profile"));
+        } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
+            out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro profile"));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             // The 6.12.69 runner also carries the gb1d 98260 profile.
             out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
