@@ -63,12 +63,12 @@ public class MainActivity extends Activity {
     private static final int REQ = 1001;
     private static final String KSU_PKG = "me.weishu.kernelsu";
     private static final String[] UPDATE_URLS = {
+            "https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/update.json",
+            "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/update.json",
+            "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/update.json",
+            "https://ghproxy.net/https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/update.json",
             "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
-            "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
-            "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
+            "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
     };
 
     /* Colors */
@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
     private CheckBox sameBoot;
     private TextView updateBtn;
     private boolean updating;
+    private boolean updateChecking;
     private SharedPreferences prefs;
 
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener permListener =
@@ -973,12 +974,16 @@ public class MainActivity extends Activity {
     }
 
     private String fetchText(String url) {
+        return fetchText(url, 5000, 8000);
+    }
+
+    private String fetchText(String url, int connectMs, int readMs) {
         HttpURLConnection c = null;
         try {
             URL u = new URL(url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis());
             c = (HttpURLConnection) u.openConnection();
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(8000);
+            c.setConnectTimeout(connectMs);
+            c.setReadTimeout(readMs);
             c.setInstanceFollowRedirects(true);
             c.setRequestProperty("User-Agent", "OplusRoot-Update/1.0");
             c.setRequestProperty("Cache-Control", "no-cache");
@@ -1006,37 +1011,73 @@ public class MainActivity extends Activity {
     }
 
     private void checkForUpdates(final boolean silent) {
+        if (updateChecking) {
+            if (!silent) toastOnUi("正在检查更新，请稍候…");
+            return;
+        }
+        updateChecking = true;
+        if (!silent) {
+            updateBtn.setText("检查中…");
+            append("[update] 正在检查更新…");
+            toastOnUi("正在检查更新…");
+        }
         new Thread(new Runnable() {
             @Override public void run() {
                 final long current = currentVersionCode();
                 JSONObject best = null;
                 long bestCode = -1;
-                for (String url : UPDATE_URLS) {
-                    String body = fetchText(url);
-                    if (body == null) continue;
+                java.util.concurrent.ExecutorService pool =
+                        java.util.concurrent.Executors.newFixedThreadPool(UPDATE_URLS.length);
+                java.util.concurrent.ExecutorCompletionService<String> done =
+                        new java.util.concurrent.ExecutorCompletionService<String>(pool);
+                for (final String url : UPDATE_URLS) {
+                    done.submit(new java.util.concurrent.Callable<String>() {
+                        @Override public String call() { return fetchText(url, 4000, 5000); }
+                    });
+                }
+                long deadline = System.currentTimeMillis() + 7000;
+                for (int i = 0; i < UPDATE_URLS.length; i++) {
+                    long remain = deadline - System.currentTimeMillis();
+                    if (remain <= 0) break;
                     try {
+                        java.util.concurrent.Future<String> f =
+                                done.poll(remain, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        if (f == null) break;
+                        String body = f.get();
+                        if (body == null) continue;
                         JSONObject o = new JSONObject(body);
                         long code = o.optLong("versionCode", 0);
                         if (code > bestCode) {
                             best = o;
                             bestCode = code;
                         }
-                    } catch (Throwable ignored) {}
-                }
-                if (best == null) {
-                    if (!silent) {
-                        append("[update] 检查更新失败，GitHub 与中转站均无响应。");
-                        toastOnUi("检查更新失败，请检查网络");
+                    } catch (Throwable ignored) {
                     }
-                    return;
                 }
-                if (bestCode <= current) {
-                    if (!silent) toastOnUi("当前已是最新版本");
-                    return;
-                }
-                final JSONObject info = best;
+                pool.shutdownNow();
+                final JSONObject result = best;
+                final long resultCode = bestCode;
                 ui.post(new Runnable() {
-                    @Override public void run() { showUpdateDialog(info); }
+                    @Override public void run() {
+                        updateChecking = false;
+                        updateBtn.setText("检查更新");
+                        if (result == null) {
+                            if (!silent) {
+                                append("[update] 检查更新失败，GitHub 与中转站均无响应。");
+                                toastOnUi("检查更新失败，请检查网络");
+                            }
+                            return;
+                        }
+                        if (resultCode <= current) {
+                            if (!silent) {
+                                append("[update] 当前已是最新版本: " + result.optString("versionName", "") +
+                                        " (" + current + ")");
+                                toastOnUi("当前已是最新版本");
+                            }
+                            return;
+                        }
+                        showUpdateDialog(result);
+                    }
                 });
             }
         }).start();
