@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7-multi",
-  "notes": "# 1.7-multi\n\n- 新增应用内检查更新功能，启动时自动检测，也可手动点击右上角“检查更新”。\n- 更新信息优先从 GitHub 读取，同时支持 jsDelivr、gh-proxy、ghfast 等中转站。\n- 发现新版本后可选择下载源并调用系统安装器安装 APK。\n- 自动构建的 Release 更新日志改为中文。\n- 保留现有的 CVE-2026-99491 / CVE-2026-98260 漏洞选择和单次开机保护。\n\n本次自动构建\n- 版本：1.7-multi (8)\n- 提交：ci: vendor Shizuku jars and use versionName as release title\n- 时间：2026-12-15 14:20 UTC",
+  "versionCode": 9,
+  "versionName": "1.8-multi",
+  "notes": "# 1.8-multi\n\n- 修复“检查更新”点击后长时间没有反馈的问题，点击后立即显示“正在检查更新”。\n- 更新检测改为并行请求 GitHub、jsDelivr 和多个中转站，总等待时间缩短。\n- 新增 Release 资产 `update.json` 作为主要更新源，中转源继续作为备用。\n- 当前版本已是最新时，会明确提示“当前已是最新版本”。\n\n本次自动构建\n- 版本：1.8-multi (9)\n- 提交：fix: make update check responsive with parallel sources\n- 时间：2026-12-15 14:27 UTC",
   "apk": "https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk",
   "mirrors": [
     "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk",
