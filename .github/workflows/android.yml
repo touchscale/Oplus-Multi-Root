@@ -61,6 +61,7 @@ jobs:
           apk-multi/build_apk.sh
 
       - name: Generate update manifest
+        id: meta
         run: |
           python3 - <<'PY'
           import datetime, json, re
@@ -101,6 +102,8 @@ jobs:
               with open(path, 'w', encoding='utf-8') as f:
                   json.dump(data, f, ensure_ascii=False, indent=2)
                   f.write('\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write('version_name=' + version_name + '\n')
           PY
 
       - name: Upload APK artifact
@@ -117,7 +120,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: 最新构建
+          name: ${{ steps.meta.outputs.version_name }}
           body_path: dist/RELEASE_NOTES.md
           files: |
             dist/Oplus-Multi-Root.apk
