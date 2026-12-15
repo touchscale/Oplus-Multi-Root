@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9-multi",
-  "notes": "# 1.9-multi\n\n- 修复 Shizuku 授权弹窗选择“始终允许”后仍显示等待授权的问题。\n- 授权状态改为直接读取 Shizuku 服务实时结果，并增加授权轮询与返回前台刷新。\n- 检查更新改为并行请求，整体等待上限缩短到约 4 秒。\n- 下载更新优先使用 gh-proxy、ghfast、ghproxy 等中转源，GitHub 直链作为最后备选。\n- 下载过程显示进度，单一下载源超时后自动切换下一个源。\n\n本次自动构建\n- 版本：1.9-multi (10)\n- 提交：ci: archive every build as a versioned release\n- 时间：2026-12-15 14:40 UTC",
+  "versionCode": 11,
+  "versionName": "1.10-multi",
+  "notes": "# 1.10-multi\n\n- 修复 Shizuku 授权日志显示成功、顶部仍为“Shizuku 待授权”的问题。\n- 在 Shizuku 授权结果回调中同步 API 权限缓存，并立即刷新界面。\n- 启动时授权轮询与返回前台刷新继续保留，作为备用检测路径。\n- 更新检查与下载速度优化保持。\n\n本次自动构建\n- 版本：1.10-multi (11)\n- 提交：fix: sync Shizuku permission cache after grant callback\n- 时间：2026-12-15 14:51 UTC",
   "apk": "https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk",
   "mirrors": [
     "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk",
