@@ -1,13 +1,14 @@
 {
-  "versionCode": 14,
-  "versionName": "1.13-multi",
-  "notes": "# 1.13-multi\n\n- 更新 APK 改由 jsDelivr CDN 分发，并提供 Fastly、Gcore 两个备用节点。\n- GitHub Release 与 gh-proxy/ghfast 继续作为兜底下载源。\n- 检查更新优先请求 jsDelivr，命中新版本后立即弹出结果。\n- 无新版本时最多等待约 2.5 秒，收到最新数据后约 1.2 秒内返回。\n- 旧版本 Release 继续保留。\n\n本次自动构建\n- 版本：1.13-multi (14)\n- 提交：feat: serve updates through jsDelivr CDN and speed up checks\n- 时间：2026-12-15 15:12 UTC",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.13-multi.apk",
+  "versionCode": 15,
+  "versionName": "1.14-multi",
+  "notes": "# 1.14-multi\n\n- 下载源顺序改为 cdn.jsdelivr.net 优先，实测约 1.3 MB/s。\n- 保留 gcore.jsdelivr、GitHub Release、gh-proxy、ghfast 作为备用。\n- 移除对慢速 Fastly CDN 的优先依赖，仅作为最后备用。\n- 更新检查继续并行请求，正常约 1 秒内返回结果。\n\n本次自动构建\n- 版本：1.14-multi (15)\n- 提交：perf: prefer cdn jsDelivr for updates\n- 时间：2026-12-15 15:18 UTC",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.14-multi.apk",
   "mirrors": [
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.13-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.13-multi.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.13-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.13-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.13-multi/Oplus-Multi-Root.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.14-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.14-multi.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.14-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.14-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.14-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.14-multi.apk"
   ]
 }
