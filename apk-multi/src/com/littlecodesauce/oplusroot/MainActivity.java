@@ -2,11 +2,13 @@ package com.littlecodesauce.oplusroot;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -19,10 +21,14 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -34,13 +40,20 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Polished multi-model Shizuku front-end.  The actual exploit engines are the
@@ -49,6 +62,14 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final int REQ = 1001;
     private static final String KSU_PKG = "me.weishu.kernelsu";
+    private static final String[] UPDATE_URLS = {
+            "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
+            "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
+            "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
+    };
 
     /* Colors */
     private static final int BG0 = 0xFF06111C;
@@ -107,6 +128,8 @@ public class MainActivity extends Activity {
     private TextView exploitHint;
     private TextView deviceText;
     private CheckBox sameBoot;
+    private TextView updateBtn;
+    private boolean updating;
     private SharedPreferences prefs;
 
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener permListener =
@@ -162,6 +185,7 @@ public class MainActivity extends Activity {
             append("[!] 本次开机已经尝试过提权。请先重启手机；同一开机重复执行会显著增加黄屏/panic 风险。");
         }
         refreshShizuku(false);
+        checkForUpdates(true);
     }
 
     @Override
@@ -261,6 +285,18 @@ public class MainActivity extends Activity {
         slp.topMargin = dp(4);
         titleBox.addView(sub, slp);
         header.addView(titleBox);
+
+        updateBtn = label("检查更新", 10.5f, ACCENT);
+        updateBtn.setGravity(Gravity.CENTER);
+        updateBtn.setPadding(dp(10), dp(7), dp(10), dp(7));
+        updateBtn.setBackground(roundedStroke(0xFF123347, 100, 0xFF1E5A6B));
+        updateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { checkForUpdates(false); }
+        });
+        LinearLayout.LayoutParams ublp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ublp.leftMargin = dp(8);
+        header.addView(updateBtn, ublp);
         content.addView(header);
 
         /* ---------- status card ---------- */
@@ -925,6 +961,211 @@ public class MainActivity extends Activity {
             if (i == 59) sb.append(tail);
         }
         return sb.toString();
+    }
+
+    private long currentVersionCode() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return pi.getLongVersionCode();
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private String fetchText(String url) {
+        HttpURLConnection c = null;
+        try {
+            URL u = new URL(url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis());
+            c = (HttpURLConnection) u.openConnection();
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(8000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", "OplusRoot-Update/1.0");
+            c.setRequestProperty("Cache-Control", "no-cache");
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) return null;
+            BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line).append('\n');
+            r.close();
+            return sb.toString();
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private void toastOnUi(final String msg) {
+        ui.post(new Runnable() {
+            @Override public void run() {
+                Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void checkForUpdates(final boolean silent) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final long current = currentVersionCode();
+                JSONObject best = null;
+                long bestCode = -1;
+                for (String url : UPDATE_URLS) {
+                    String body = fetchText(url);
+                    if (body == null) continue;
+                    try {
+                        JSONObject o = new JSONObject(body);
+                        long code = o.optLong("versionCode", 0);
+                        if (code > bestCode) {
+                            best = o;
+                            bestCode = code;
+                        }
+                    } catch (Throwable ignored) {}
+                }
+                if (best == null) {
+                    if (!silent) {
+                        append("[update] 检查更新失败，GitHub 与中转站均无响应。");
+                        toastOnUi("检查更新失败，请检查网络");
+                    }
+                    return;
+                }
+                if (bestCode <= current) {
+                    if (!silent) toastOnUi("当前已是最新版本");
+                    return;
+                }
+                final JSONObject info = best;
+                ui.post(new Runnable() {
+                    @Override public void run() { showUpdateDialog(info); }
+                });
+            }
+        }).start();
+    }
+
+    private void showUpdateDialog(final JSONObject info) {
+        final String versionName = info.optString("versionName", "新版本");
+        String notes = info.optString("notes", "");
+        final List<String> urls = new ArrayList<String>();
+        String apk = info.optString("apk", "");
+        if (apk.length() > 0) urls.add(apk);
+        JSONArray mirrors = info.optJSONArray("mirrors");
+        if (mirrors != null) {
+            for (int i = 0; i < mirrors.length(); i++) {
+                String m = mirrors.optString(i, "");
+                if (m.length() > 0 && !urls.contains(m)) urls.add(m);
+            }
+        }
+        if (urls.isEmpty()) {
+            toastOnUi("更新信息缺少下载地址");
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("发现新版本 " + versionName)
+                .setMessage(notes.length() == 0 ? "检测到新版本，是否下载更新？" : notes)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("下载更新", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        downloadUpdate(urls, versionName);
+                    }
+                })
+                .show();
+    }
+
+    private void downloadUpdate(final List<String> urls, final String versionName) {
+        if (updating) return;
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, "请允许安装未知应用后重试", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        updating = true;
+        append("[update] 开始下载 " + versionName + "，将自动选择下载源…");
+        startDownload(urls, 0, versionName);
+    }
+
+    private void startDownload(final List<String> urls, final int index, final String versionName) {
+        if (index >= urls.size()) {
+            updating = false;
+            append("[update] 所有下载源均失败。");
+            toastOnUi("更新下载失败，请检查网络或稍后重试");
+            return;
+        }
+        final DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        if (dm == null) {
+            updating = false;
+            toastOnUi("系统下载服务不可用");
+            return;
+        }
+        long id;
+        try {
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(urls.get(index)));
+            req.setTitle("Oplus Multi Root " + versionName);
+            req.setDescription("正在下载 APK 更新");
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setAllowedOverMetered(true);
+            req.setAllowedOverRoaming(false);
+            req.setDestinationInExternalFilesDir(MainActivity.this,
+                    Environment.DIRECTORY_DOWNLOADS, "Oplus-Multi-Root-update.apk");
+            id = dm.enqueue(req);
+        } catch (Throwable t) {
+            append("[update] 下载源失败，尝试下一个: " + t);
+            startDownload(urls, index + 1, versionName);
+            return;
+        }
+        final long downloadId = id;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                for (int i = 0; i < 900; i++) {
+                    try { Thread.sleep(1000); } catch (InterruptedException e) { break; }
+                    Cursor c = null;
+                    try {
+                        c = dm.query(new DownloadManager.Query().setFilterById(downloadId));
+                        if (c != null && c.moveToFirst()) {
+                            int status = c.getInt(c.getColumnIndex(DownloadManager.COLUMN_STATUS));
+                            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                                c.close();
+                                updating = false;
+                                append("[update] 下载完成，打开安装器。");
+                                ui.post(new Runnable() {
+                                    @Override public void run() { installDownloaded(dm, downloadId); }
+                                });
+                                return;
+                            }
+                            if (status == DownloadManager.STATUS_FAILED) {
+                                c.close();
+                                append("[update] 下载失败，尝试下一个源。");
+                                startDownload(urls, index + 1, versionName);
+                                return;
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    } finally {
+                        if (c != null) c.close();
+                    }
+                }
+                updating = false;
+                append("[update] 下载超时。");
+                toastOnUi("下载超时，请稍后重试");
+            }
+        }).start();
+    }
+
+    private void installDownloaded(DownloadManager dm, long id) {
+        Uri uri = dm.getUriForDownloadedFile(id);
+        if (uri == null) {
+            toastOnUi("找不到已下载的 APK");
+            return;
+        }
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(uri, "application/vnd.android.package-archive");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(i);
+        } catch (Throwable t) {
+            toastOnUi("打开安装器失败，请到下载目录手动安装");
+        }
     }
 
     private void copyDiagnostics() {

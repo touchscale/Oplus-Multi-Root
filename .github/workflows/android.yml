@@ -60,11 +60,56 @@ jobs:
           chmod +x apk-multi/build_apk.sh
           apk-multi/build_apk.sh
 
+      - name: Generate update manifest
+        run: |
+          python3 - <<'PY'
+          import datetime, json, re
+          manifest = open('apk-multi/AndroidManifest.xml', encoding='utf-8').read()
+          version_code = int(re.search(r'android:versionCode="(\d+)"', manifest).group(1))
+          version_name = re.search(r'android:versionName="([^"]+)"', manifest).group(1)
+          manual = ''
+          try:
+              manual = open('RELEASE_NOTES.md', encoding='utf-8').read().strip()
+          except FileNotFoundError:
+              pass
+          commit = __import__('subprocess').check_output(
+              ['git', 'log', '-1', '--pretty=%s'], text=True).strip()
+          when = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+          auto = (
+              '本次自动构建\n'
+              '- 版本：' + version_name + ' (' + str(version_code) + ')\n'
+              '- 提交：' + commit + '\n'
+              '- 时间：' + when
+          )
+          notes = (manual + ('\n\n' if manual else '') + auto).strip()
+          base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk'
+          data = {
+              'versionCode': version_code,
+              'versionName': version_name,
+              'notes': notes,
+              'apk': base,
+              'mirrors': [
+                  'https://gh-proxy.com/' + base,
+                  'https://ghfast.top/' + base,
+                  'https://ghproxy.net/' + base,
+              ],
+          }
+          import os
+          os.makedirs('dist', exist_ok=True)
+          open('dist/RELEASE_NOTES.md', 'w', encoding='utf-8').write(notes + '\n')
+          for path in ('update.json', 'dist/update.json'):
+              with open(path, 'w', encoding='utf-8') as f:
+                  json.dump(data, f, ensure_ascii=False, indent=2)
+                  f.write('\n')
+          PY
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Oplus-Multi-Root-apk
-          path: dist/Oplus-Multi-Root.apk
+          path: |
+            dist/Oplus-Multi-Root.apk
+            dist/update.json
           if-no-files-found: error
 
       - name: Update latest release
@@ -72,8 +117,20 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest build
-          body: |
-            Automatic build from commit ${{ github.sha }}.
-          files: dist/Oplus-Multi-Root.apk
+          name: 最新构建
+          body_path: dist/RELEASE_NOTES.md
+          files: |
+            dist/Oplus-Multi-Root.apk
+            dist/update.json
           make_latest: true
+      - name: Commit update manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if git diff --cached --quiet -- update.json; then
+            echo "update.json unchanged"
+          else
+            git commit -m "chore: update manifest [skip ci]"
+            git push
+          fi
