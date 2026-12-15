@@ -1,5 +1,5 @@
-# 1.16-multi
+# 1.17-multi
 
-- 更新清单改为读取 GitHub Releases 的 latest 重定向文件，避免 jsDelivr 分支缓存读到旧版本。
-- 检查更新使用 GitHub raw、latest 重定向、gh-proxy、ghfast 并行，命中即返回。
-- APK 仍优先从 cdn.jsdelivr 下载，文件名按版本区分，不受分支缓存影响。
+- 更新检查完全改用 GitHub Releases 的 latest 重定向文件，避开 raw 与 jsDelivr 分支缓存。
+- 并行请求 ghfast、gh-proxy、ghproxy 和 GitHub 直连，whoever 最快返回最新版本。
+- APK 继续由 jsDelivr CDN 提供，版本文件名独立，不受缓存影响。
