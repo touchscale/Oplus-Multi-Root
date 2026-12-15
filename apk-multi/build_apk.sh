@@ -53,6 +53,7 @@ if [ ! -f "$KS" ]; then
     -validity 10000 -storepass "$KS_PASS" -keypass "$KEY_PASS" \
     -dname "CN=Oplus Multi Root,OU=Local,O=Local,L=Local,ST=Local,C=US" >/dev/null 2>&1
 fi
+mkdir -p "$(dirname "$OUT")"
 "$APKSIGNER" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" \
   --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
   --out "$OUT" "$B/aligned.apk"
