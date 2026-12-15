@@ -65,10 +65,10 @@ public class MainActivity extends Activity {
     private static final String KSU_PKG = "me.weishu.kernelsu";
     private static final String[] UPDATE_URLS = {
             "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
-            "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
             "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
             "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
+            "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json"
     };
 
     /* Colors */
@@ -1126,6 +1126,8 @@ public class MainActivity extends Activity {
         final String versionName = info.optString("versionName", "新版本");
         String notes = info.optString("notes", "");
         final List<String> urls = new ArrayList<String>();
+        String apk = info.optString("apk", "");
+        if (apk.length() > 0) urls.add(apk);
         JSONArray mirrors = info.optJSONArray("mirrors");
         if (mirrors != null) {
             for (int i = 0; i < mirrors.length(); i++) {
@@ -1133,8 +1135,6 @@ public class MainActivity extends Activity {
                 if (m.length() > 0 && !urls.contains(m)) urls.add(m);
             }
         }
-        String apk = info.optString("apk", "");
-        if (apk.length() > 0 && !urls.contains(apk)) urls.add(apk);
         if (urls.isEmpty()) {
             toastOnUi("更新信息缺少下载地址");
             return;

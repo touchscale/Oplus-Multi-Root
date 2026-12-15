@@ -91,11 +91,12 @@ jobs:
               'notes': notes,
               'apk': jsd,
               'mirrors': [
-                  'https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
+                  jsd,
                   'https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
                   base,
                   'https://gh-proxy.com/' + base,
                   'https://ghfast.top/' + base,
+                  'https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
               ],
           }
           import os
