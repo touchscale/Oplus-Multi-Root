@@ -64,10 +64,10 @@ public class MainActivity extends Activity {
     private static final int REQ = 1001;
     private static final String KSU_PKG = "me.weishu.kernelsu";
     private static final String[] UPDATE_URLS = {
-            "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
-            "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
+            "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/update.json",
+            "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
     };
 
@@ -1066,10 +1066,10 @@ public class MainActivity extends Activity {
                         new java.util.concurrent.ExecutorCompletionService<String>(pool);
                 for (final String url : UPDATE_URLS) {
                     done.submit(new java.util.concurrent.Callable<String>() {
-                        @Override public String call() { return fetchText(url, 2500, 3000); }
+                        @Override public String call() { return fetchText(url, 1800, 2200); }
                     });
                 }
-                long deadline = System.currentTimeMillis() + 4000;
+                long deadline = System.currentTimeMillis() + 2500;
                 for (int i = 0; i < UPDATE_URLS.length; i++) {
                     long remain = deadline - System.currentTimeMillis();
                     if (remain <= 0) break;
@@ -1084,6 +1084,11 @@ public class MainActivity extends Activity {
                         if (code > bestCode) {
                             best = o;
                             bestCode = code;
+                        }
+                        if (code > current) break;
+                        if (best != null) {
+                            long soft = System.currentTimeMillis() + 1200;
+                            if (soft < deadline) deadline = soft;
                         }
                     } catch (Throwable ignored) {
                     }

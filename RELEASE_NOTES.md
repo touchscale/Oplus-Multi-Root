@@ -1,6 +1,7 @@
-# 1.12-multi
+# 1.13-multi
 
-- 每次版本更新创建一个独立 Release，旧版本 Release 保留。
-- 不再创建额外的归档标签，也不再维护滚动 latest Release。
-- 更新清单指向当前版本 Release 的 APK。
-- 当前 Release 只展示本次版本的更新日志。
+- 更新 APK 改由 jsDelivr CDN 分发，并提供 Fastly、Gcore 两个备用节点。
+- GitHub Release 与 gh-proxy/ghfast 继续作为兜底下载源。
+- 检查更新优先请求 jsDelivr，命中新版本后立即弹出结果。
+- 无新版本时最多等待约 2.5 秒，收到最新数据后约 1.2 秒内返回。
+- 旧版本 Release 继续保留。

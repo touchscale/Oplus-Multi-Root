@@ -83,15 +83,19 @@ jobs:
           notes = (manual + ('\n\n' if manual else '') + auto).strip()
           tag = 'v' + version_name
           base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/' + tag + '/Oplus-Multi-Root.apk'
+          repo_apk = 'apk-assets/Oplus-Multi-Root-' + version_name + '.apk'
+          jsd = 'https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
           data = {
               'versionCode': version_code,
               'versionName': version_name,
               'notes': notes,
-              'apk': base,
+              'apk': jsd,
               'mirrors': [
+                  'https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
+                  'https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
+                  base,
                   'https://gh-proxy.com/' + base,
                   'https://ghfast.top/' + base,
-                  'https://ghproxy.net/' + base,
               ],
           }
           import os
@@ -104,6 +108,11 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
               f.write('version_name=' + version_name + '\n')
           PY
+
+      - name: Stage APK for jsDelivr
+        run: |
+          mkdir -p apk-assets
+          cp dist/Oplus-Multi-Root.apk "apk-assets/Oplus-Multi-Root-${{ steps.meta.outputs.version_name }}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -130,10 +139,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add update.json
-          if git diff --cached --quiet -- update.json; then
-            echo "update.json unchanged"
+          git add update.json "apk-assets/Oplus-Multi-Root-${{ steps.meta.outputs.version_name }}.apk"
+          if git diff --cached --quiet -- update.json "apk-assets"; then
+            echo "update manifest and APK unchanged"
           else
-            git commit -m "chore: update manifest [skip ci]"
+            git commit -m "chore: update manifest and CDN APK [skip ci]"
             git push
           fi

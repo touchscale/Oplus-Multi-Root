@@ -14,3 +14,6 @@ apk-multi/build/
 
 # Large fork UI source not needed to build or license the native runners
 third_party/Shark-en/app/
+
+# APK files published for jsDelivr CDN
+!apk-assets/*.apk
