@@ -10,7 +10,7 @@
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)（private）
 
-APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.10-multi`。
+APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.11-multi`。
 应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy 中转源；右上角可手动检查更新。
 需要预先安装 KernelSU 管理器（`me.weishu.kernelsu`），APK 不内置管理器。
 
@@ -47,8 +47,8 @@ APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 
 - 安装构建依赖（API 35、Shizuku API/Provider、R8）
 - 从 Actions Secrets 还原 `multi.keystore`
 - 构建并签名 `dist/Oplus-Multi-Root.apk`
-- 上传 artifact，并更新 `latest` Release
-- 每次构建额外创建一个带构建号的归档 Release，旧版本 APK 会保留
+- 上传 artifact
+- 按版本号创建独立 Release，旧版本 Release 会保留
 
 Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_PASSWORD`、`KEY_ALIAS`。
 仓库不保存 keystore。CI 签名证书与本地 APK 一致，SHA-256：

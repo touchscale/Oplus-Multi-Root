@@ -81,7 +81,8 @@ jobs:
               '- 时间：' + when
           )
           notes = (manual + ('\n\n' if manual else '') + auto).strip()
-          base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/latest/Oplus-Multi-Root.apk'
+          tag = 'v' + version_name
+          base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/' + tag + '/Oplus-Multi-Root.apk'
           data = {
               'versionCode': version_code,
               'versionName': version_name,
@@ -104,10 +105,6 @@ jobs:
               f.write('version_name=' + version_name + '\n')
           PY
 
-      - name: Prepare versioned APK
-        run: |
-          cp dist/Oplus-Multi-Root.apk "dist/Oplus-Multi-Root-${{ steps.meta.outputs.version_name }}.apk"
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -117,29 +114,18 @@ jobs:
             dist/update.json
           if-no-files-found: error
 
-      - name: Archive versioned release
+      - name: Publish versioned release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.meta.outputs.version_name }}-b${{ github.run_number }}
-          name: ${{ steps.meta.outputs.version_name }}
-          body_path: dist/RELEASE_NOTES.md
-          files: |
-            dist/Oplus-Multi-Root-${{ steps.meta.outputs.version_name }}.apk
-            dist/update.json
-          make_latest: false
-
-      - name: Update latest release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
+          tag_name: v${{ steps.meta.outputs.version_name }}
           name: ${{ steps.meta.outputs.version_name }}
           body_path: dist/RELEASE_NOTES.md
           files: |
             dist/Oplus-Multi-Root.apk
             dist/update.json
           make_latest: true
+
       - name: Commit update manifest
         run: |
           git config user.name "github-actions[bot]"
