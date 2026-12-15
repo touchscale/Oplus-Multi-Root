@@ -1,0 +1,104 @@
+name: Device request dedupe
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  dedupe:
+    if: contains(github.event.issue.labels.*.name, 'device-request')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            function section(body, heading) {
+              const marker = `### ${heading}`;
+              const start = body.indexOf(marker);
+              if (start < 0) return "";
+              const rest = body.slice(start + marker.length).replace(/^\s*\n/, "");
+              const next = rest.indexOf("\n### ");
+              const value = next >= 0 ? rest.slice(0, next) : rest;
+              return value
+                .replace(/^```[a-z]*\s*$/gmi, "")
+                .replace(/```/g, "")
+                .trim();
+            }
+
+            function norm(value) {
+              return (value || "").toLowerCase().replace(/[`\s]/g, "");
+            }
+
+            const body = issue.body || "";
+            const model = section(body, "Device model");
+            const build = section(body, "Firmware / build display ID");
+            const kernel = section(body, "Exact kernel (uname -r)");
+            const fingerprint = section(body, "Build fingerprint");
+
+            if (!model || !build || !kernel) {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: issue.number, labels: ["needs-info"]
+              });
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: issue.number,
+                body: [
+                  "The request is missing the device model, build display ID, or exact `uname -r`.",
+                  "",
+                  "Please edit the issue and fill those fields. Run `adb shell uname -r` on the PC and copy the full output."
+                ].join("\n")
+              });
+              return;
+            }
+
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: "open", labels: "device-request", per_page: 100
+            });
+
+            const key = (item) => {
+              const itemModel = section(item.body || "", "Device model");
+              const itemBuild = section(item.body || "", "Firmware / build display ID");
+              const itemKernel = section(item.body || "", "Exact kernel (uname -r)");
+              const itemFingerprint = section(item.body || "", "Build fingerprint");
+              return [
+                norm(itemModel),
+                norm(itemBuild),
+                norm(itemKernel),
+                norm(itemFingerprint)
+              ].join("|");
+            };
+
+            const currentKey = [
+              norm(model), norm(build), norm(kernel), norm(fingerprint)
+            ].join("|");
+
+            const duplicate = open.find((item) =>
+              item.number !== issue.number &&
+              !item.pull_request &&
+              key(item) === currentKey
+            );
+
+            if (duplicate) {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: issue.number, labels: ["possible-duplicate"]
+              });
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: issue.number,
+                body: [
+                  `Possible duplicate of #${duplicate.number}: the device model, build, exact kernel, and fingerprint are the same.`,
+                  "",
+                  "Please continue there unless this report has different symptoms or a different firmware build."
+                ].join("\n")
+              });
+            } else {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: issue.number, labels: ["needs-triage"]
+              });
+            }

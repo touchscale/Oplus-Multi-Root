@@ -1,0 +1,2 @@
+id,device,release,kmi,vmlinux,ko,pick_first
+findx8,OP5D0B,REPLACE_WITH_UNAME_R,android15-6.6,/path/to/vmlinux,/path/to/lkm-aarch64-android15-6.6_kernelsu.ko,1

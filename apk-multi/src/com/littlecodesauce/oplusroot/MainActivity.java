@@ -1,0 +1,1146 @@
+package com.littlecodesauce.oplusroot;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.AssetManager;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Polished multi-model Shizuku front-end.  The actual exploit engines are the
+ * unmodified Shark-en runners matched by exact uname -r.
+ */
+public class MainActivity extends Activity {
+    private static final int REQ = 1001;
+    private static final String KSU_PKG = "me.weishu.kernelsu";
+
+    /* Colors */
+    private static final int BG0 = 0xFF06111C;
+    private static final int BG1 = 0xFF0B1C2D;
+    private static final int CARD = 0xEE0F2031;
+    private static final int CARD_STROKE = 0xFF1E3A52;
+    private static final int TEXT = 0xFFEAF4FF;
+    private static final int MUTED = 0xFF8FA9BF;
+    private static final int ACCENT = 0xFF5EEAD4;
+    private static final int BLUE = 0xFF60A5FA;
+
+    /* release, runner library, runner argument, payload command (optional) */
+    private static final String[][] MAP = {
+            // 6.1.157 - OnePlus 12 / Ace5 / 13R family
+            {"6.1.157-android14-11-o-g3d5d51510424", "libk61157.so", "ksu", "yes"},
+            {"6.1.157-android14-11-o-ge6e1b4945763", "libk61157.so", "ksu", "yes"},
+            {"6.1.157-android14-11-o-g7cdd565ce1ed", "libkace5.so", "ksu", "yes"},
+            {"6.1.157-android14-11-o-gaf313efe1149", "libkace5.so", "ksu", "yes"},
+            // 6.6.118 - OnePlus 13 / Ace6 / Find X8 Ultra / Realme GT8 / K13 ...
+            {"6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k", "libk66118.so", "run", ""},
+            {"6.6.118-android15-8-gb1422e39c313-abogki552867473-4k", "libk66118.so", "run", ""},
+            {"6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k", "libk66118.so", "run", ""},
+            // OnePlus 13T ColorOS 17.0.2.300
+            {"6.6.118-android15-8-ge10635625ae9-abogki577807702-4k", "libk66118_13t.so", "run", ""},
+            // 6.12.38 - Ace6T / Realme Neo8
+            {"6.12.38-android16-5-g844001fb8721-ab14552068-4k", "libk61238.so", "run", ""},
+            // 6.12.58 - OnePlus 15 / Pad3 Pro / Find X9 JP / Pad Mini
+            {"6.12.58-android16-6-g925a103d123c-ab15898589-4k", "libk61258.so", "run", ""},
+            {"6.12.58-android16-6-g7704a1ae279b-ab15213644-4k", "libk61258.so", "run", ""},
+            // 6.12.69 - OnePlus 15/15T/Ace6T/Ace6 Ultra/Ace7, Find X9 series, RMX5200 ...
+            {"6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k", "libk66118.so", "run", ""},
+            {"6.12.69-android16-6-g242e1a07f878-ab15865446-4k", "libk61269.so", "run", ""},
+            {"6.12.69-android16-6-g5fd39602326e-ab16372235-4k", "libk61269.so", "run", ""},
+            {"6.12.69-android16-6-gb1d12d482d76-ab16966461-4k", "libcph2841.so", "run", ""},
+            // 6.18.21 - OnePlus 16 / Find X10 Pro Max
+            {"6.18.21-android17-5-gf957accaf563-ab15926176-4k", "libk61821.so", "run", ""},
+            {"6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k", "libk61821.so", "run", ""},
+            {"6.18.21-android17-5-g5489049a8442-ab16881216-4k", "libk61821r.so", "--mode=real_cred", ""},
+    };
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final StringBuilder log = new StringBuilder();
+
+    private TextView logView, kernelText, engineText;
+    private ScrollView logScroll;
+    private ProgressBar busy;
+    private TextView statusChip, shizukuChip, managerChip;
+    private Button runBtn, checkBtn, permBtn;
+    private boolean running;
+
+    private String release = "?";
+    private String[] match;
+    private List<Option> options = new ArrayList<Option>();
+    private int selectedOption = 0;
+    private LinearLayout exploitRow;
+    private TextView exploitHint;
+    private TextView deviceText;
+    private CheckBox sameBoot;
+    private SharedPreferences prefs;
+
+    private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener permListener =
+            new rikka.shizuku.Shizuku.OnRequestPermissionResultListener() {
+                @Override public void onRequestPermissionResult(int requestCode, int grantResult) {
+                    append("授权结果: " + requestCode + " -> " + grantResult);
+                    refreshShizuku(false);
+                }
+            };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        styleWindow();
+        release = readRelease();
+        match = findRelease(release);
+        options = buildOptions(match);
+        prefs = getSharedPreferences("oplus_root", MODE_PRIVATE);
+
+        selectedOption = 0;
+        for (int i = 0; i < options.size(); i++) {
+            if (options.get(i).available) { selectedOption = i; break; }
+        }
+
+        boolean switched = false;
+        String lastBoot = prefs.getString("last_boot", "");
+        String lastResult = prefs.getString("last_result", "");
+        String lastId = prefs.getString("last_exploit", "");
+        String nowBoot = readBootId();
+        if (!nowBoot.isEmpty() && !nowBoot.equals(lastBoot)
+                && ("fail".equals(lastResult) || "started".equals(lastResult))
+                && options.size() > 1) {
+            for (int i = 0; i < options.size(); i++) {
+                if (options.get(i).available && !options.get(i).id.equals(lastId)) {
+                    selectedOption = i;
+                    switched = true;
+                    break;
+                }
+            }
+        }
+        setContentView(buildUi());
+
+        try {
+            rikka.shizuku.Shizuku.addRequestPermissionResultListener(permListener);
+        } catch (Throwable ignored) {}
+
+        append("等待操作。请先检查 Shizuku 并授权。");
+        if (switched) {
+            append("上次漏洞 " + lastId + " 未成功或导致重启；检测到新开机，已默认切换到 "
+                    + options.get(selectedOption).title + "。");
+        } else if (!nowBoot.isEmpty() && nowBoot.equals(lastBoot)
+                && ("fail".equals(lastResult) || "started".equals(lastResult))) {
+            append("[!] 本次开机已经尝试过提权。请先重启手机；同一开机重复执行会显著增加黄屏/panic 风险。");
+        }
+        refreshShizuku(false);
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            rikka.shizuku.Shizuku.removeRequestPermissionResultListener(permListener);
+        } catch (Throwable ignored) {}
+        super.onDestroy();
+    }
+
+    private void styleWindow() {
+        Window w = getWindow();
+        w.setStatusBarColor(BG0);
+        w.setNavigationBarColor(BG0);
+        if (Build.VERSION.SDK_INT >= 29) {
+            w.setStatusBarContrastEnforced(false);
+            w.setNavigationBarContrastEnforced(false);
+        }
+        w.getDecorView().setSystemUiVisibility(0);
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private int sp(float v) {
+        return (int) (v * getResources().getDisplayMetrics().scaledDensity + 0.5f);
+    }
+
+    private GradientDrawable rounded(int fill, float radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(dp((int) radiusDp));
+        return d;
+    }
+
+    private GradientDrawable roundedStroke(int fill, float radiusDp, int stroke) {
+        GradientDrawable d = rounded(fill, radiusDp);
+        d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    private GradientDrawable gradient(float radiusDp, int c1, int c2) {
+        GradientDrawable d = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, new int[]{c1, c2});
+        d.setCornerRadius(dp((int) radiusDp));
+        return d;
+    }
+
+    private Drawable ripple(Drawable content, int color) {
+        return new RippleDrawable(ColorStateList.valueOf(color), content, null);
+    }
+
+    private TextView label(String text, float sizeSp, int color) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(sizeSp);
+        t.setTextColor(color);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    private View buildUi() {
+        ScrollView root = new ScrollView(this);
+        root.setFillViewport(true);
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{BG0, BG1, 0xFF081521}));
+        root.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(20), dp(18), dp(26));
+        root.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
+        /* ---------- header ---------- */
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        BadgeView badge = new BadgeView(this);
+        header.addView(badge, new LinearLayout.LayoutParams(dp(54), dp(54)));
+
+        LinearLayout titleBox = new LinearLayout(this);
+        titleBox.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.leftMargin = dp(14);
+        titleBox.setLayoutParams(tlp);
+        TextView title = label("Oplus Root", 24f, TEXT);
+        title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        titleBox.addView(title);
+        TextView sub = label("CVE-2026-98260 / 99491  ·  KernelSU", 11.5f, MUTED);
+        sub.setLetterSpacing(0.04f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(4);
+        titleBox.addView(sub, slp);
+        header.addView(titleBox);
+        content.addView(header);
+
+        /* ---------- status card ---------- */
+        LinearLayout statusCard = card();
+        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        scLp.topMargin = dp(18);
+        content.addView(statusCard, scLp);
+
+        LinearLayout statusTop = new LinearLayout(this);
+        statusTop.setOrientation(LinearLayout.HORIZONTAL);
+        statusTop.setGravity(Gravity.CENTER_VERTICAL);
+        TextView section = label("运行状态", 11f, MUTED);
+        section.setLetterSpacing(0.12f);
+        statusTop.addView(section, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        statusChip = chip();
+        setChip(statusChip, "待检查", CHIP_BLUE);
+        statusTop.addView(statusChip);
+        statusCard.addView(statusTop);
+
+        TextView kernelLabel = label("当前内核", 10.5f, 0xFF6F8AA3);
+        LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        klp.topMargin = dp(14);
+        statusCard.addView(kernelLabel, klp);
+
+        kernelText = label(release, 11.5f, 0xFFD7E8F7);
+        kernelText.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+        kernelText.setLineSpacing(dp(2), 1f);
+        kernelText.setTextIsSelectable(true);
+        LinearLayout.LayoutParams ktlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ktlp.topMargin = dp(4);
+        statusCard.addView(kernelText, ktlp);
+
+        engineText = label("", 11.5f, MUTED);
+        LinearLayout.LayoutParams etlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        etlp.topMargin = dp(8);
+        statusCard.addView(engineText, etlp);
+        refreshEngineText();
+
+        deviceText = label(Build.MANUFACTURER + " " + Build.MODEL + "  ·  "
+                + Build.DEVICE + "  ·  " + Build.PRODUCT, 10.5f, 0xFF6F8AA3);
+        LinearLayout.LayoutParams dtlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        dtlp.topMargin = dp(5);
+        statusCard.addView(deviceText, dtlp);
+
+        View divider = new View(this);
+        divider.setBackgroundColor(0x1AFFFFFF);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        dlp.topMargin = dp(14);
+        dlp.bottomMargin = dp(12);
+        statusCard.addView(divider, dlp);
+
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        shizukuChip = chip();
+        shizukuChip.setText("Shizuku 待检查");
+        setChip(shizukuChip, "Shizuku 待检查", CHIP_GRAY);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        chips.addView(shizukuChip, clp);
+        managerChip = chip();
+        setChip(managerChip, "KernelSU 待检查", CHIP_GRAY);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        mlp.leftMargin = dp(8);
+        chips.addView(managerChip, mlp);
+        statusCard.addView(chips);
+
+        /* ---------- actions ---------- */
+        LinearLayout actionCard = card();
+        LinearLayout.LayoutParams aclp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        aclp.topMargin = dp(14);
+        content.addView(actionCard, aclp);
+
+        TextView actionTitle = label("提权操作", 11f, MUTED);
+        actionTitle.setLetterSpacing(0.12f);
+        actionCard.addView(actionTitle);
+
+        TextView exploitLabel = label("内核漏洞", 11f, MUTED);
+        exploitLabel.setLetterSpacing(0.12f);
+        LinearLayout.LayoutParams ellp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ellp.topMargin = dp(14);
+        actionCard.addView(exploitLabel, ellp);
+
+        exploitRow = new LinearLayout(this);
+        exploitRow.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams erlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        erlp.topMargin = dp(8);
+        actionCard.addView(exploitRow, erlp);
+
+        exploitHint = label("", 10.5f, 0xFF7F9CB4);
+        LinearLayout.LayoutParams ehlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ehlp.topMargin = dp(8);
+        actionCard.addView(exploitHint, ehlp);
+        refreshExploitUi();
+
+        LinearLayout secondaryRow = new LinearLayout(this);
+        secondaryRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams srlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        srlp.topMargin = dp(12);
+        actionCard.addView(secondaryRow, srlp);
+
+        checkBtn = pillButton("检查状态", false);
+        checkBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { refreshShizuku(true); }
+        });
+        LinearLayout.LayoutParams cblp = new LinearLayout.LayoutParams(0, dp(44), 1f);
+        cblp.rightMargin = dp(6);
+        secondaryRow.addView(checkBtn, cblp);
+
+        permBtn = pillButton("请求授权", false);
+        permBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { requestPermission(); }
+        });
+        LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(0, dp(44), 1f);
+        pblp.leftMargin = dp(6);
+        secondaryRow.addView(permBtn, pblp);
+
+        runBtn = pillButton("一键提权", true);
+        runBtn.setTextSize(16f);
+        runBtn.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        runBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startRun(); }
+        });
+        LinearLayout.LayoutParams rblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(54));
+        rblp.topMargin = dp(12);
+        actionCard.addView(runBtn, rblp);
+
+        TextView hint = label("需要 KernelSU 管理器与 Shizuku 授权；建议冷启动后只执行一次。", 10.5f, 0xFF6F8AA3);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(10);
+        actionCard.addView(hint, hlp);
+
+        sameBoot = new CheckBox(this);
+        sameBoot.setText("允许同一开机重复执行（高风险）");
+        sameBoot.setTextSize(10.5f);
+        sameBoot.setTextColor(MUTED);
+        sameBoot.setButtonTintList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{ACCENT, 0xFF5F7C95}));
+        LinearLayout.LayoutParams sblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        sblp.topMargin = dp(8);
+        actionCard.addView(sameBoot, sblp);
+
+        /* ---------- log ---------- */
+        LinearLayout logCard = card();
+        LinearLayout.LayoutParams lclp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lclp.topMargin = dp(14);
+        content.addView(logCard, lclp);
+
+        LinearLayout logHead = new LinearLayout(this);
+        logHead.setOrientation(LinearLayout.HORIZONTAL);
+        logHead.setGravity(Gravity.CENTER_VERTICAL);
+        TextView logTitle = label("运行日志", 11f, MUTED);
+        logTitle.setLetterSpacing(0.12f);
+        logHead.addView(logTitle, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        busy = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        busy.setIndeterminateTintList(ColorStateList.valueOf(ACCENT));
+        busy.setVisibility(View.GONE);
+        logHead.addView(busy, new LinearLayout.LayoutParams(dp(18), dp(18)));
+        TextView diag = label("复制", 11f, BLUE);
+        diag.setPadding(dp(10), dp(4), dp(8), dp(4));
+        diag.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { copyDiagnostics(); }
+        });
+        logHead.addView(diag);
+        TextView clear = label("清空", 11f, ACCENT);
+        clear.setPadding(dp(10), dp(4), 0, dp(4));
+        clear.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                log.setLength(0);
+                append("日志已清空。");
+            }
+        });
+        logHead.addView(clear);
+        logCard.addView(logHead);
+
+        logScroll = new ScrollView(this);
+        logScroll.setBackground(roundedStroke(0xFF08131F, 12, 0xFF172C3F));
+        logScroll.setPadding(dp(12), dp(10), dp(12), dp(10));
+        logScroll.setVerticalScrollBarEnabled(false);
+        logScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        logView = new TextView(this);
+        logView.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+        logView.setTextSize(10.5f);
+        logView.setTextColor(0xFFB9D5E8);
+        logView.setLineSpacing(dp(2), 1f);
+        logView.setText("等待操作…");
+        logScroll.addView(logView);
+        LinearLayout.LayoutParams lglp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(230));
+        lglp.topMargin = dp(10);
+        logCard.addView(logScroll, lglp);
+
+        TextView footer = label("仅用于自有设备 · 临时 root，重启后失效", 10f, 0xFF5F7C95);
+        footer.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        flp.topMargin = dp(18);
+        content.addView(footer, flp);
+
+        return root;
+    }
+
+    private LinearLayout card() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(16), dp(16), dp(16), dp(16));
+        c.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        c.setElevation(dp(1));
+        return c;
+    }
+
+    private TextView chip() {
+        TextView t = new TextView(this);
+        t.setTextSize(10.5f);
+        t.setIncludeFontPadding(false);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(10), dp(5), dp(10), dp(5));
+        t.setSingleLine(true);
+        return t;
+    }
+
+    private Button pillButton(String text, boolean primary) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(13.5f);
+        b.setAllCaps(false);
+        b.setIncludeFontPadding(false);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setPadding(dp(14), 0, dp(14), 0);
+        b.setGravity(Gravity.CENTER);
+        b.setStateListAnimator(null);
+        if (primary) {
+            b.setTextColor(Color.WHITE);
+            b.setBackground(ripple(gradient(15, 0xFF22D3EE, 0xFF3B82F6), 0x55FFFFFF));
+        } else {
+            b.setTextColor(0xFFCFE6F7);
+            b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            b.setBackground(ripple(roundedStroke(0xFF15293B, 13, 0xFF27465E),
+                    0x33FFFFFF));
+        }
+        return b;
+    }
+
+    private static final int CHIP_GRAY = 0;
+    private static final int CHIP_GREEN = 1;
+    private static final int CHIP_AMBER = 2;
+    private static final int CHIP_RED = 3;
+    private static final int CHIP_BLUE = 4;
+
+    private void setChip(TextView v, String text, int style) {
+        int fill, fg;
+        switch (style) {
+            case CHIP_GREEN: fill = 0xFF173B34; fg = 0xFF6EE7B7; break;
+            case CHIP_AMBER: fill = 0xFF3B3120; fg = 0xFFFBBF24; break;
+            case CHIP_RED:   fill = 0xFF3C2228; fg = 0xFFFCA5A5; break;
+            case CHIP_BLUE:  fill = 0xFF1B3148; fg = 0xFF93C5FD; break;
+            default:         fill = 0xFF172A3A; fg = 0xFF9FB6C9; break;
+        }
+        v.setText(text);
+        v.setTextColor(fg);
+        v.setBackground(rounded(fill, 100));
+    }
+
+    private void refreshEngineText() {
+        if (match == null) {
+            String id = (Build.MANUFACTURER + " " + Build.MODEL + " " + Build.DEVICE).toUpperCase();
+            if (id.contains("PKX110") || id.contains("13T")) {
+                engineText.setText("未匹配 · 一加13T 已知构建为 6.6.118 g9bc / gb1422；当前内核请查看上方并复制诊断信息");
+            } else {
+                engineText.setText("未匹配到受支持的内核 · 不会执行提权");
+            }
+            engineText.setTextColor(0xFFFCA5A5);
+        } else {
+            engineText.setText("匹配引擎  " + match[1] + "  ·  " + match[2]);
+            engineText.setTextColor(0xFF7DD3FC);
+        }
+    }
+
+    private String readRelease() {
+        try {
+            return android.system.Os.uname().release;
+        } catch (Throwable t) {
+            return System.getProperty("os.version", "?");
+        }
+    }
+
+    private static String[] findRelease(String rel) {
+        for (String[] row : MAP) {
+            if (row[0].equals(rel)) return row;
+        }
+        // OTA builds occasionally add/remove a suffix while keeping the same
+        // common-kernel hash.  Timer matches by hash substring, so keep those
+        // OnePlus 13T / g242 revisions reachable (the Shark runner itself
+        // still enforces its own exact release).
+        if (rel.startsWith("6.6.118-android15-8-")) {
+            if (rel.contains("g9bc34d5b0c79")) return rowFor("6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k");
+            if (rel.contains("gb1422e39c313")) return rowFor("6.6.118-android15-8-gb1422e39c313-abogki552867473-4k");
+        }
+        if (rel.startsWith("6.12.69-android16-6-") && rel.contains("g242e1a07f878")) {
+            return rowFor("6.12.69-android16-6-g242e1a07f878-ab15865446-4k");
+        }
+        if (rel.startsWith("6.6.118-android15-8-") && rel.contains("gcfe96e1b603c")) {
+            return rowFor("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k");
+        }
+        if (rel.startsWith("6.6.118-android15-8-") && rel.contains("ge10635625ae9")) {
+            return rowFor("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k");
+        }
+        return null;
+    }
+
+    private static String[] rowFor(String release) {
+        for (String[] row : MAP) {
+            if (row[0].equals(release)) return row;
+        }
+        return null;
+    }
+
+    private void append(final String s) {
+        ui.post(new Runnable() {
+            @Override public void run() {
+                if (log.length() > 160000) {
+                    log.delete(0, log.length() - 120000);
+                }
+                log.append(s).append('\n');
+                logView.setText(log.toString());
+                logScroll.post(new Runnable() {
+                    @Override public void run() {
+                        logScroll.fullScroll(View.FOCUS_DOWN);
+                    }
+                });
+            }
+        });
+    }
+
+    private void setStatus(final int style, final String text) {
+        ui.post(new Runnable() {
+            @Override public void run() { setChip(statusChip, text, style); }
+        });
+    }
+
+    private void refreshShizuku(final boolean verbose) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final String st = Shz.status();
+                if (verbose) append("\n--- Shizuku ---\n" + st);
+                final boolean ping = Shz.pingOK();
+                final boolean granted = Shz.permGranted();
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        if (!ping) {
+                            setChip(shizukuChip, "Shizuku 未运行", CHIP_RED);
+                            setChip(managerChip, "KernelSU 待检查", CHIP_GRAY);
+                            if (statusChip.getText().toString().equals("待检查"))
+                                setChip(statusChip, "未就绪", CHIP_RED);
+                        } else if (!granted) {
+                            setChip(shizukuChip, "Shizuku 待授权", CHIP_AMBER);
+                            setChip(managerChip, "KernelSU 待检查", CHIP_GRAY);
+                        } else {
+                            setChip(shizukuChip, "Shizuku 已授权", CHIP_GREEN);
+                            if (!running) {
+                                String st = statusChip.getText().toString();
+                                if (st.equals("待检查") || st.equals("未就绪") || st.equals("就绪"))
+                                    setChip(statusChip, "就绪", CHIP_BLUE);
+                            }
+                        }
+                    }
+                });
+                if (ping && granted) checkManager(verbose);
+            }
+        }).start();
+    }
+
+    private void checkManager(final boolean verbose) {
+        final String[] env = {"PATH=/system/bin:/system/xbin:/data/adb/ksu/bin", "HOME=/"};
+        String out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                "pm path " + KSU_PKG}, env, "/");
+        if (verbose) append("[manager] " + out.trim());
+        final boolean ok = out.contains("package:");
+        ui.post(new Runnable() {
+            @Override public void run() {
+                if (ok) setChip(managerChip, "KernelSU 已安装", CHIP_GREEN);
+                else setChip(managerChip, "KernelSU 未安装", CHIP_RED);
+            }
+        });
+    }
+
+    private void requestPermission() {
+        if (!Shz.pingOK()) {
+            setStatus(CHIP_RED, "Shizuku 未运行");
+            append("[-] Shizuku 未运行，请先启动 Shizuku 服务。");
+            return;
+        }
+        if (Shz.permGranted()) {
+            setStatus(CHIP_GREEN, "已授权");
+            return;
+        }
+        setChip(shizukuChip, "等待授权…", CHIP_AMBER);
+        append("[*] 已发送授权请求，请在 Shizuku 弹窗中允许。");
+        Shz.requestPermission(REQ);
+    }
+
+    private static final class Option {
+        final String id, title, desc, kind, lib, arg, payload;
+        final boolean available;
+
+        Option(String id, String title, String desc, String kind,
+               String lib, String arg, String payload) {
+            this(id, title, desc, kind, lib, arg, payload, true);
+        }
+
+        Option(String id, String title, String desc, String kind,
+               String lib, String arg, String payload, boolean available) {
+            this.id = id; this.title = title; this.desc = desc; this.kind = kind;
+            this.lib = lib; this.arg = arg; this.payload = payload;
+            this.available = available;
+        }
+    }
+
+    private Option shark(String id, String desc, String[] row) {
+        return new Option(id, "CVE-2026-98260 · Shark", desc,
+                "shark", row[1], row[2], row.length > 3 ? row[3] : "");
+    }
+
+    private Option timer(String id, String desc) {
+        return new Option(id, "CVE-2026-98260 · Timer", desc,
+                "timer", "", "", "");
+    }
+
+    private Option unavailable99491() {
+        return new Option("cve99491-unavailable", "CVE-2026-99491",
+                "当前内核暂未收录 CVE-2026-99491 profile",
+                "unavailable", "", "", "", false);
+    }
+
+    private Option unavailable98260() {
+        return new Option("cve98260-unavailable", "CVE-2026-98260",
+                "当前内核暂未收录 CVE-2026-98260 profile",
+                "unavailable", "", "", "", false);
+    }
+
+    /**
+     * Every supported device exposes both CVE-2026-99491 and CVE-2026-98260
+     * entries.  Entries without a matching profile stay visible but marked
+     * unavailable, so the UI never suggests a chain that would use wrong
+     * kernel offsets.
+     */
+    private List<Option> buildOptions(String[] row) {
+        List<Option> out = new ArrayList<Option>();
+        if (row == null) return out;
+        String rel = row[0];
+
+        /* ---- CVE-2026-99491 ---- */
+        if (rel.equals("6.12.69-android16-6-g5fd39602326e-ab16372235-4k")) {
+            out.add(new Option("wacom99491-g5fd", "CVE-2026-99491",
+                    "WACOM UAF · g5fd profile", "wacom", "", "", ""));
+        } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
+            out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
+                    "CPH2841 WACOM 链", "shark", row[1], row[2], ""));
+        } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
+            out.add(new Option("cve99491-ace6", "CVE-2026-99491",
+                    "一加 Ace 6 6.6.118 标定 profile", "uhidroot",
+                    "profile_ace6_ge10635625ae9.json", "", ""));
+        } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
+            out.add(new Option("cve99491-findn5", "CVE-2026-99491",
+                    "Find N5 6.6.118 标定 profile", "uhidroot",
+                    "profile_findn5_gcfe96.json", "", ""));
+        } else if (rel.equals("6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k")
+                || rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
+            out.add(new Option("cve99491-61821", "CVE-2026-99491",
+                    "6.18 WACOM real_cred 链", "shark",
+                    "libk61821r.so", "--mode=real_cred", ""));
+        } else {
+            out.add(unavailable99491());
+        }
+
+        /* ---- CVE-2026-98260 ---- */
+        if (rel.equals("6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k")
+                || rel.equals("6.6.118-android15-8-gb1422e39c313-abogki552867473-4k")) {
+            out.add(timer("timer98260-13t", "Timer 独立实现 · 一加13T 实测 profile"));
+            out.add(shark("shark98260-13t", "Shark-en 6.6.118 原生链", row));
+        } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
+            out.add(shark("shark98260-g242", "Shark-en 6.12.69 原生链", row));
+            out.add(timer("timer98260-g242", "Timer 独立实现 · g242 profile"));
+        } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
+            out.add(timer("timer98260-ace6", "Timer 独立实现 · Ace 6 profile"));
+            out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 专用）", row));
+        } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
+            out.add(timer("timer98260-findn5", "Timer 独立实现 · Find N5 profile"));
+        } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
+            // The 6.12.69 runner also carries the gb1d 98260 profile.
+            out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
+                    "Shark-en 6.12.69 原生链", "shark",
+                    "libk61269.so", "run", ""));
+        } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
+            out.add(unavailable98260());
+        } else {
+            out.add(shark("shark98260-" + row[1], "Shark-en 原生引擎", row));
+        }
+        return out;
+    }
+
+    private void refreshExploitUi() {
+        if (exploitRow == null) return;
+        exploitRow.removeAllViews();
+        if (options.isEmpty()) {
+            exploitHint.setText("当前内核没有可用漏洞");
+            return;
+        }
+        if (selectedOption >= options.size()) selectedOption = 0;
+        for (int i = 0; i < options.size(); i++) {
+            final int idx = i;
+            final Option opt = options.get(i);
+            boolean sel = (i == selectedOption);
+            TextView chip = new TextView(this);
+            chip.setText(opt.title + "\n" + opt.desc
+                    + (opt.available ? "" : "  · 当前内核未收录"));
+            chip.setTextSize(10.5f);
+            chip.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            chip.setIncludeFontPadding(false);
+            chip.setLineSpacing(dp(2), 1f);
+            chip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            chip.setPadding(dp(12), dp(10), dp(12), dp(10));
+            chip.setTextColor(!opt.available ? 0xFF6F8AA3
+                    : (sel ? ACCENT : 0xFFC9DDEB));
+            chip.setBackground(sel
+                    ? roundedStroke(0xFF123347, 12, ACCENT)
+                    : roundedStroke(0xFF15293B, 12, 0xFF27465E));
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (running) return;
+                    selectedOption = idx;
+                    refreshExploitUi();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.topMargin = dp(8);
+            exploitRow.addView(chip, lp);
+        }
+        Option opt = options.get(selectedOption);
+        exploitHint.setText(opt.available
+                ? "当前选择：" + opt.title + " · " + opt.desc
+                : "当前选择：" + opt.title + " 暂无当前内核 profile，请切换另一项");
+    }
+
+    private String readBootId() {
+        FileInputStream in = null;
+        try {
+            in = new FileInputStream("/proc/sys/kernel/random/boot_id");
+            byte[] b = new byte[80];
+            int n = in.read(b);
+            if (n <= 0) return "";
+            return new String(b, 0, n).trim();
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            try { if (in != null) in.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private File copyAsset(String name, File dst) throws Exception {
+        File parent = dst.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        InputStream in = getAssets().open(name);
+        OutputStream out = new FileOutputStream(dst);
+        try {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        } finally {
+            out.close();
+            in.close();
+        }
+        return dst;
+    }
+
+    private String runWacom(String[] baseEnv) throws Exception {
+        File dir = new File(getExternalFilesDir(null), "bin");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
+        String[] files = {
+                "exp", "kernelsu.ko", "ksud",
+                "ko-syms-6.12.69-android16-6-g5fd39602326e-ab16372235-4k.txt",
+                "profile.json"
+        };
+        for (String name : files) copyAsset(name, new File(dir, name));
+        String src = dir.getAbsolutePath();
+        String prepCmd = "rm -rf /data/local/tmp/cve99491 && mkdir -p /data/local/tmp/cve99491 && "
+                + "cp '" + src + "'/* /data/local/tmp/cve99491/ && "
+                + "chmod 755 /data/local/tmp/cve99491 /data/local/tmp/cve99491/exp "
+                + "/data/local/tmp/cve99491/ksud";
+        String prep = Shz.exec(new String[]{"/system/bin/sh", "-c", prepCmd}, baseEnv, "/");
+        append("[*] 部署 99491 资产: " + prep.trim());
+        String runCmd = "cd /data/local/tmp/cve99491 && ./exp --mode=real_cred --ksu "
+                + "--spread 6144 500 --profile ./profile.json 2>&1";
+        return Shz.exec(new String[]{"/system/bin/sh", "-c", runCmd}, baseEnv, "/");
+    }
+
+    private String runUhidroot(String[] baseEnv, String profileAsset) throws Exception {
+        File dir = new File(getExternalFilesDir(null), "uhidroot");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
+        copyAsset("uhidroot_tool", new File(dir, "tool"));
+        copyAsset("late-load.sh", new File(dir, "late-load.sh"));
+        copyAsset(profileAsset, new File(dir, "profile.json"));
+        String src = dir.getAbsolutePath();
+        String work = "/data/local/tmp/cve99491_findn5";
+        String prepCmd = "rm -rf " + work + " && mkdir -p " + work
+                + " && cp '" + src + "/tool' " + work + "/tool"
+                + " && cp '" + src + "/profile.json' " + work + "/profile.json"
+                + " && cp '" + src + "/late-load.sh' " + work + "/late-load.sh"
+                + " && chmod 755 " + work + "/tool " + work + "/late-load.sh";
+        String prep = Shz.exec(new String[]{"/system/bin/sh", "-c", prepCmd}, baseEnv, "/");
+        append("[*] 部署 99491 Find N5 资产: " + prep.trim());
+        String shellCmd = "OUT=" + work + "/late-load.txt sh " + work + "/late-load.sh";
+        String runCmd = "cd " + work
+                + " && CVE99491_SPRAY_UDP=1 CVE99491_KEEP_PERMISSIVE=1"
+                + " MGR_PKG=me.weishu.kernelsu"
+                + " CVE99491_SHELL_CMD=\\\"" + shellCmd + "\\\""
+                + " ./tool --mode=real_cred --force-fire --spray 4096"
+                + " --spread 4096 300 --profile ./profile.json --workdir " + work
+                + " 2>&1; rc=$?; echo TOOL_RC=$rc; tail -n 80 tool.log 2>/dev/null; exit $rc";
+        return Shz.exec(new String[]{"/system/bin/sh", "-c", runCmd}, baseEnv, "/");
+    }
+
+    private String runTimer(String[] baseEnv) throws Exception {
+        String nativeDir = getApplicationInfo().nativeLibraryDir;
+        String logPath = "/data/local/tmp/timer98260.log";
+        String cmd = "rm -f " + logPath + "; cd " + nativeDir
+                + " && (setsid ./libtimer98260.so fake > " + logPath
+                + " 2>&1 &); echo TIMER_STARTED";
+        String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
+        StringBuilder sb = new StringBuilder(out);
+        for (int i = 0; i < 60; i++) {
+            Thread.sleep(2000);
+            String tail = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "tail -n 50 " + logPath + " 2>/dev/null"}, baseEnv, "/");
+            if (tail.contains("KSU_LOADED") || tail.contains("ROOT_SHELL_OK")
+                    || tail.contains("kernel mismatch")
+                    || tail.contains("not supported")) {
+                sb.append(tail);
+                return sb.toString();
+            }
+            if (i == 59) sb.append(tail);
+        }
+        return sb.toString();
+    }
+
+    private void copyDiagnostics() {
+        String opt = options.isEmpty() ? "none" : options.get(selectedOption).title;
+        String text = "kernel=" + release
+                + "\nmodel=" + Build.MANUFACTURER + " " + Build.MODEL
+                + "\ndevice=" + Build.DEVICE
+                + "\nproduct=" + Build.PRODUCT
+                + "\nmatch=" + (match == null ? "UNSUPPORTED" : match[0])
+                + "\noption=" + opt
+                + "\nandroid=" + Build.VERSION.RELEASE + "\nsdk=" + Build.VERSION.SDK_INT;
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("Oplus Root diagnostics", text));
+        Toast.makeText(this, "诊断信息已复制", Toast.LENGTH_SHORT).show();
+        append("[diag] " + text.replace("\n", " | "));
+    }
+
+    private void startRun() {
+        if (running) return;
+        if (!Shz.ready()) {
+            setStatus(CHIP_AMBER, "请先授权");
+            append("[-] Shizuku 尚未授权。");
+            return;
+        }
+        if (match == null || options.isEmpty()) {
+            setStatus(CHIP_RED, "内核未匹配");
+            append("[-] 当前内核不在支持列表中: " + release);
+            return;
+        }
+        String bootId = readBootId();
+        String lastBoot = prefs.getString("last_boot", "");
+        boolean same = !bootId.isEmpty() && bootId.equals(lastBoot);
+        if (same && !sameBoot.isChecked()) {
+            setStatus(CHIP_RED, "需重启后重试");
+            append("[!] 本次开机已经执行过内核漏洞。请先重启手机，避免在已 armed 的内核上重复触发导致黄屏/panic。");
+            append("    如已确认风险，可勾选“允许同一开机重复执行”后再试。");
+            return;
+        }
+        final Option opt = options.get(selectedOption);
+        if (!opt.available) {
+            setStatus(CHIP_RED, "该漏洞未适配当前内核");
+            append("[-] " + opt.title + " 在当前内核没有 profile，已阻止执行；请选择另一项可用漏洞。");
+            return;
+        }
+        final String bid = bootId;
+        String msg = "即将使用 " + opt.title + "（" + opt.desc + "）。\n\n"
+                + "请确认：刚重启不久、本开机未执行过其他内核漏洞、已安装 KernelSU 管理器并通过 Shizuku 授权。\n\n"
+                + "失败可能导致黄屏、重启或内核 panic。若某个漏洞曾黄屏/重启，重启后请改选另一个可用漏洞。";
+        new AlertDialog.Builder(this)
+                .setTitle("开始前确认")
+                .setMessage(msg)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("继续提权", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        beginRun(opt, bid);
+                    }
+                })
+                .show();
+    }
+
+    private void beginRun(final Option opt, final String bootId) {
+        if (running) return;
+        running = true;
+        runBtn.setEnabled(false);
+        checkBtn.setEnabled(false);
+        permBtn.setEnabled(false);
+        runBtn.setAlpha(0.55f);
+        busy.setVisibility(View.VISIBLE);
+        setStatus(CHIP_AMBER, "正在提权…");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                boolean ok = false;
+                boolean marked = false;
+                try {
+                    String nativeDir = getApplicationInfo().nativeLibraryDir;
+                    String filesDir = getFilesDir().getAbsolutePath();
+                    String[] baseEnv = {
+                            "PATH=/system/bin:/system/xbin:/data/adb/ksu/bin",
+                            "HOME=/"
+                    };
+                    String pm = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                            "pm path " + KSU_PKG}, baseEnv, "/");
+                    if (!pm.contains("package:")) {
+                        append("[-] 未安装 KernelSU 管理器: " + KSU_PKG);
+                        return;
+                    }
+
+                    prefs.edit()
+                            .putString("last_boot", bootId)
+                            .putString("last_exploit", opt.id)
+                            .putString("last_result", "started")
+                            .apply();
+                    marked = true;
+
+                    if ("wacom".equals(opt.kind)) {
+                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 内核: " + release);
+                        append("[*] 开始执行 99491 WACOM 链，请保持 App 在前台…");
+                        append(runWacom(baseEnv));
+                    } else if ("uhidroot".equals(opt.kind)) {
+                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 内核: " + release);
+                        append("[*] 开始执行 99491 标定链（Find N5）…");
+                        append(runUhidroot(baseEnv, opt.lib));
+                    } else if ("timer".equals(opt.kind)) {
+                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 内核: " + release);
+                        append("[*] 开始执行 Timer 引擎（13T profile），最长等待 120 秒…");
+                        append(runTimer(baseEnv));
+                    } else {
+                        List<String> env = new ArrayList<String>();
+                        env.add("PATH=/system/bin:/system/xbin:/data/adb/ksu/bin");
+                        env.add("HOME=/");
+                        env.add("PYB110_DIR=" + nativeDir);
+                        env.add("PYB110_MANAGER=kernelsu");
+                        env.add("PYB110_MANAGER_PKG=" + KSU_PKG);
+                        env.add("PYB110_LATE_LOAD=1");
+                        env.add("PYB110_UNLOAD_GUARD=1");
+                        env.add("PYB110_GATE=0");
+                        env.add("PYB110_SOFT_REBOOT=0");
+                        env.add("PYB110_DISABLE_ANTIROOT=1");
+                        env.add("PYB110_SUSFS=0");
+                        env.add("PYB110_VFS=0");
+                        env.add("PYB110_UNIVERSAL=0");
+                        env.add("PYB110_UNIVERSAL_KSUD=" + nativeDir + "/libksud_universal.so");
+                        env.add("PYB110_FILES_DIR=" + filesDir);
+                        env.add("PYB110_SUSFS_KO=" + nativeDir + "/libsusfs_guard_lkm_612.so");
+                        env.add("PYB110_VFS_KO=" + nativeDir + "/libhybridmount.so");
+                        if ("yes".equals(opt.payload)) {
+                            env.add("PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh " + KSU_PKG);
+                        }
+                        List<String> cmd = new ArrayList<String>();
+                        cmd.add(nativeDir + "/" + opt.lib);
+                        if (opt.arg != null && opt.arg.length() > 0) cmd.add(opt.arg);
+                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 内核: " + release);
+                        append("[*] 引擎: " + opt.lib + " " + opt.arg);
+                        append("[*] 开始执行，请保持 App 在前台…");
+                        append(Shz.exec(cmd.toArray(new String[0]),
+                                env.toArray(new String[0]), nativeDir));
+                    }
+
+                    String id = Shz.exec(new String[]{"/system/bin/sh", "-c", "su -c id"},
+                            baseEnv, "/");
+                    append("[*] su 检测:\n" + id);
+                    ok = id.contains("uid=0");
+                } catch (Throwable t) {
+                    append("[-] 异常: " + t);
+                } finally {
+                    if (marked) {
+                        prefs.edit().putString("last_result", ok ? "success" : "fail").apply();
+                    }
+                    final boolean success = ok;
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            running = false;
+                            busy.setVisibility(View.GONE);
+                            runBtn.setEnabled(true);
+                            checkBtn.setEnabled(true);
+                            permBtn.setEnabled(true);
+                            runBtn.setAlpha(1f);
+                            if (success) {
+                                setStatus(CHIP_GREEN, "提权成功");
+                                setChip(shizukuChip, "Shizuku 已授权", CHIP_GREEN);
+                                setChip(managerChip, "KernelSU 已安装", CHIP_GREEN);
+                                Toast.makeText(MainActivity.this,
+                                        "ROOT 成功，仅当前开机有效", Toast.LENGTH_LONG).show();
+                                append("[+] ROOT 成功。重启后需要重新执行。");
+                            } else {
+                                setStatus(CHIP_RED, "提权失败");
+                                append("[-] 未检测到 root。请重启手机后再试；重启后 App 会自动建议切换另一个漏洞选项（如有）。");
+                            }
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    /** Decorative app badge drawn without resources. */
+    private static final class BadgeView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        BadgeView(Activity a) { super(a); }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            RectF r = new RectF(0, 0, w, h);
+            float radius = w * 0.30f;
+            android.graphics.Path clip = new android.graphics.Path();
+            clip.addRoundRect(r, radius, radius, android.graphics.Path.Direction.CW);
+            c.save();
+            c.clipPath(clip);
+            p.setShader(new LinearGradient(0, 0, w, h,
+                    0xFF0EA5E9, 0xFF14B8A6, Shader.TileMode.CLAMP));
+            c.drawRoundRect(r, radius, radius, p);
+            p.setShader(null);
+            p.setColor(0x33FFFFFF);
+            c.drawCircle(w * 0.82f, h * 0.18f, w * 0.34f, p);
+            c.restore();
+            p.setColor(0xFFF4FBFF);
+            // lock body
+            RectF body = new RectF(w * 0.28f, h * 0.47f, w * 0.72f, h * 0.80f);
+            c.drawRoundRect(body, w * 0.07f, w * 0.07f, p);
+            // shackle
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(w * 0.075f);
+            RectF arc = new RectF(w * 0.34f, h * 0.23f, w * 0.66f, h * 0.57f);
+            c.drawArc(arc, 180, 180, false, p);
+            c.drawLine(w * 0.34f, h * 0.40f, w * 0.34f, h * 0.50f, p);
+            c.drawLine(w * 0.66f, h * 0.40f, w * 0.66f, h * 0.50f, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF0B4A68);
+            c.drawCircle(w * 0.50f, h * 0.61f, w * 0.055f, p);
+            c.drawRoundRect(new RectF(w * 0.47f, h * 0.64f, w * 0.53f, h * 0.72f),
+                    w * 0.02f, w * 0.02f, p);
+        }
+    }
+}

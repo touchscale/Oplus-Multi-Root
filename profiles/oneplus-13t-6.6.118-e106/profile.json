@@ -1,0 +1,24 @@
+{
+  "device": "OnePlus 13T (PKX110 / sun)",
+  "system": "ColorOS 17.0.2.300(CN01)",
+  "release": "6.6.118-android15-8-ge10635625ae9-abogki577807702-4k",
+  "family": "CVE-2026-98260-6.6.118",
+  "source": "boot partition extracted from the official PKX110_17.0.2.300(CN01) full OTA",
+  "timer_site": "0xffffffc0801a6548",
+  "timer_low21": "0x1a6548",
+  "copy_low21": "0xacdb0",
+  "selinux_state": "0xffffffc08239c620",
+  "panic_on_warn": "0xffffffc08214b2cc",
+  "root_user": "0xffffffc08216f830",
+  "init_user_ns": "0xffffffc08216f5a0",
+  "init_ucounts": "0xffffffc082171300",
+  "init_groups": "0xffffffc082170d90",
+  "off_task_cred": "0x820",
+  "flags": 0,
+  "btf": {
+    "k_itimer_size": "0x108",
+    "k_itimer_it": "0x78",
+    "cred_size": "0xb8",
+    "task_struct_cred": "0x820"
+  }
+}

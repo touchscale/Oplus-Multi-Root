@@ -1,0 +1,301 @@
+name: runner-build
+
+# Rebuilds the Rust runners from source, proves the bundled vivo LKMs are the
+# pinned KernelSU-Next v3.4.2 and YukiSU v1.9.0 assets plus Shark's own FinaSU
+# build, and checks that ko_patch turns them into 6.12.58 modules with no
+# unresolved imports.  The APK job then proves the packaged vivo runners are
+# the checked-in artifacts.
+#
+# The vivo chains are the only ones that ship a kernel module, so they get the
+# strict byte-for-byte checks.  k61258 is rebuilt to prove the shared runner
+# still compiles; its checked-in binary was built with a different Rust
+# toolchain, so its hash is reported but not enforced.  v2562 is compared byte
+# for byte after canonicalization; v2502 is built but ships the frozen runner
+# that has 3/3 on hardware (see the compare step).
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-runners:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the pinned Rust toolchains
+        run: |
+          set -euo pipefail
+          for t in 1.98.1 1.99.1; do
+            rustup toolchain install "$t" --profile minimal --target aarch64-linux-android
+          done
+          echo "RUSTUP_TOOLCHAIN=1.98.1" >> "$GITHUB_ENV"
+
+      - name: Install NDK 28.2.13676358
+        run: |
+          set -euo pipefail
+          NDK_ROOT="$RUNNER_TEMP/android-ndk-r28c"
+          if [ ! -d "$NDK_ROOT" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/ndk.zip" \
+              https://dl.google.com/android/repository/android-ndk-r28c-linux.zip
+            unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
+          fi
+          echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Verify the bundled LKMs are the pinned upstream assets
+        run: |
+          set -euo pipefail
+          cd exploit/payload
+          sha256sum -c v2502_ksu.ko.sha256
+          sha256sum -c v2562_ksu.ko.sha256
+          sha256sum -c yukisu_ksu.ko.sha256
+          curl -fsSL -o "$RUNNER_TEMP/kernelsu-next-v3.4.2.ko" \
+            https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/aarch64_android16-6.12_kernelsu.ko
+          cmp v2502_ksu.ko "$RUNNER_TEMP/kernelsu-next-v3.4.2.ko"
+          cmp v2562_ksu.ko "$RUNNER_TEMP/kernelsu-next-v3.4.2.ko"
+          curl -fsSL -o "$RUNNER_TEMP/yukisu-v1.9.0.ko" \
+            https://github.com/Rouyashiki/YukiSU/releases/download/v1.9.0/android16-6.12_kernelsu.ko
+          cmp yukisu_ksu.ko "$RUNNER_TEMP/yukisu-v1.9.0.ko"
+          test "$(wc -l < v2502_syms.txt)" -eq 232
+          test "$(wc -l < v2562_syms.txt)" -eq 228
+          test "$(wc -l < v2562_syms_all.txt)" -eq 442
+          # 442 lines, 442 distinct names: the wide table is the 441 manager
+          # imports plus init_cred, which ko_patch appends.
+          test "$(awk '{ print $1 }' v2562_syms_all.txt | sort -u | wc -l)" -eq 442
+          grep -qx 'init_cred .*' v2562_syms_all.txt
+          # The verified Next table must stay a subset of the wide table.
+          awk '{ print $1 }' v2562_syms.txt | sort -u \
+            > "$RUNNER_TEMP/next-syms.txt"
+          awk '{ print $1 }' v2562_syms_all.txt | sort -u \
+            > "$RUNNER_TEMP/all-syms.txt"
+          comm -23 "$RUNNER_TEMP/next-syms.txt" "$RUNNER_TEMP/all-syms.txt" \
+            > "$RUNNER_TEMP/next-not-all.txt"
+          test ! -s "$RUNNER_TEMP/next-not-all.txt"
+          # 17.1.7.6 moves addresses only: both per-build tables must carry
+          # exactly the names the verified 17.1.6.41 tables do.
+          test "$(wc -l < v2562_syms_ga0924fec.txt)" -eq 228
+          test "$(wc -l < v2562_syms_all_ga0924fec.txt)" -eq 442
+          diff <(awk '{ print $1 }' v2562_syms.txt) \
+               <(awk '{ print $1 }' v2562_syms_ga0924fec.txt)
+          diff <(awk '{ print $1 }' v2562_syms_all.txt) \
+               <(awk '{ print $1 }' v2562_syms_all_ga0924fec.txt)
+
+      - name: Verify the bundled FinaSU module and its per-build tables
+        run: |
+          set -euo pipefail
+          cd exploit/payload
+          sha256sum -c v2562_finasu.ko.sha256
+          test "$(wc -l < v2562_finasu_syms_g09eda8c.txt)" -eq 245
+          test "$(wc -l < v2562_finasu_syms_ga0924fec.txt)" -eq 245
+          # Both tables carry the same names; only the addresses move per
+          # build, so a new firmware means a new table, never new code.
+          diff <(awk '{ print $1 }' v2562_finasu_syms_g09eda8c.txt) \
+               <(awk '{ print $1 }' v2562_finasu_syms_ga0924fec.txt)
+          readelf -Ws v2562_finasu.ko \
+            | awk '$7 == "UND" && $8 != "" { print $8 }' | sort -u \
+            > "$RUNNER_TEMP/finasu-imports.txt"
+          awk '{ print $1 }' v2562_finasu_syms_g09eda8c.txt | sort -u \
+            > "$RUNNER_TEMP/finasu-syms.txt"
+          test "$(wc -l < "$RUNNER_TEMP/finasu-imports.txt")" -eq 245
+          comm -23 "$RUNNER_TEMP/finasu-imports.txt" \
+            "$RUNNER_TEMP/finasu-syms.txt" > "$RUNNER_TEMP/finasu-missing.txt"
+          test ! -s "$RUNNER_TEMP/finasu-missing.txt"
+          echo "FinaSU: 245/245 imports covered"
+
+      - name: Check the symbol tables cover every import
+        run: |
+          set -euo pipefail
+          for v in v2502 v2562; do
+            readelf -Ws "exploit/payload/${v}_ksu.ko" \
+              | awk '$7 == "UND" && $8 != "" { print $8 }' \
+              | sort -u > "$RUNNER_TEMP/${v}-imports.txt"
+            awk '{ print $1 }' "exploit/payload/${v}_syms.txt" \
+              | sort -u > "$RUNNER_TEMP/${v}-syms.txt"
+            test "$(wc -l < "$RUNNER_TEMP/${v}-imports.txt")" -eq 227
+            comm -23 "$RUNNER_TEMP/${v}-imports.txt" "$RUNNER_TEMP/${v}-syms.txt" \
+              > "$RUNNER_TEMP/${v}-missing.txt"
+            if [ -s "$RUNNER_TEMP/${v}-missing.txt" ]; then
+              echo "symbols missing from ${v}_syms.txt:"
+              cat "$RUNNER_TEMP/${v}-missing.txt"
+              exit 1
+            fi
+            echo "${v}: 227/227 imports covered"
+          done
+          # The wide table drives every non-Next manager, including the
+          # bundled YukiSU image and the init_cred import ko_patch appends.
+          awk '{ print $1 }' exploit/payload/v2562_syms_all.txt \
+            | sort -u > "$RUNNER_TEMP/all-syms.txt"
+          for ko in v2562_ksu.ko yukisu_ksu.ko; do
+            readelf -Ws "exploit/payload/${ko}" \
+              | awk '$7 == "UND" && $8 != "" { print $8 }' \
+              | sort -u > "$RUNNER_TEMP/${ko}-imports.txt"
+            comm -23 "$RUNNER_TEMP/${ko}-imports.txt" \
+              "$RUNNER_TEMP/all-syms.txt" > "$RUNNER_TEMP/${ko}-missing.txt"
+            if [ -s "$RUNNER_TEMP/${ko}-missing.txt" ]; then
+              echo "symbols missing from v2562_syms_all.txt for ${ko}:"
+              cat "$RUNNER_TEMP/${ko}-missing.txt"
+              exit 1
+            fi
+          done
+          grep -q '^init_cred ' exploit/payload/v2562_syms_all.txt
+          echo "wide table covers both bundled images"
+
+      - name: Prove ko_patch produces the target vermagic and no imports
+        run: |
+          set -euo pipefail
+          RELEASE=6.12.58-android16-6-g7dd0640b94c9-abogki583693127-4k
+          cc -O2 -D_GNU_SOURCE -o "$RUNNER_TEMP/ko_patch" exploit/src/v2502/ko_patch.c
+          "$RUNNER_TEMP/ko_patch" \
+            exploit/payload/v2502_ksu.ko \
+            "$RUNNER_TEMP/v2502-patched.ko" \
+            exploit/payload/v2502_syms.txt \
+            0x0 "$RELEASE" | tee "$RUNNER_TEMP/ko_patch.log"
+          grep -q '^PATCHED=228 MISSING=0 ' "$RUNNER_TEMP/ko_patch.log"
+          readelf -p .modinfo "$RUNNER_TEMP/v2502-patched.ko" \
+            | grep -F "vermagic=$RELEASE SMP preempt mod_unload modversions aarch64"
+          readelf -Ws "$RUNNER_TEMP/v2502-patched.ko" \
+            | awk '$7 == "UND" && $8 != "" { print }' > "$RUNNER_TEMP/left.txt"
+          test ! -s "$RUNNER_TEMP/left.txt"
+
+      - name: Build the runners
+        run: |
+          set -euo pipefail
+          cd exploit/rust-kplant
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang"
+          for f in k61258 v2502; do
+            CARGO_TARGET_DIR="target/$f" cargo +1.98.1 build --release --target aarch64-linux-android \
+              --no-default-features --features "$f"
+            cp "target/$f/aarch64-linux-android/release/kplant" "$RUNNER_TEMP/lib$f.so"
+          done
+          CARGO_TARGET_DIR="target/v2562" cargo +1.99.1 build --release --target aarch64-linux-android \
+            --no-default-features --features v2562
+          cp "target/v2562/aarch64-linux-android/release/kplant" "$RUNNER_TEMP/libv2562.so"
+          CARGO_TARGET_DIR="target/cph2841" cargo +1.99.1 build --release --target aarch64-linux-android \
+            --no-default-features --features cph2841
+          cp "target/cph2841/aarch64-linux-android/release/kplant" "$RUNNER_TEMP/libcph2841.so"
+
+      - name: Compare the checked-in vivo runners with the clean build
+        run: |
+          set -euo pipefail
+          # LLD does not keep .shstrtab in a stable order, so two clean links of
+          # the same objects can differ in that one string table.  Canonicalize
+          # both files with llvm-objcopy, then require a byte-for-byte match.
+          #
+          # libv2562 must match this tree exactly.  libv2502 ships the runner
+          # that has 3/3 on hardware (2.5.26, canonical 8614B7D4…): rebuilding
+          # it from this tree moves three panic line numbers by +15/+29/+66 and
+          # changes nothing else, so the tested artifact stays pinned until a
+          # V2502 retests a rebuild.  The build above still proves it compiles.
+          OBJCOPY="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy"
+          "$OBJCOPY" "$RUNNER_TEMP/libv2562.so" "$RUNNER_TEMP/fresh-v2562.canon.so"
+          "$OBJCOPY" "app/app/src/main/jniLibs/arm64-v8a/libv2562.so" \
+            "$RUNNER_TEMP/checked-v2562.canon.so"
+          cmp "$RUNNER_TEMP/fresh-v2562.canon.so" "$RUNNER_TEMP/checked-v2562.canon.so"
+          "$OBJCOPY" "$RUNNER_TEMP/libv2502.so" "$RUNNER_TEMP/fresh-v2502.canon.so"
+          "$OBJCOPY" "app/app/src/main/jniLibs/arm64-v8a/libv2502.so" \
+            "$RUNNER_TEMP/checked-v2502.canon.so"
+          echo "75F59630F297E5BCDAC83711DEBC925E626EA4FAD8198026660B55D242037E53  $RUNNER_TEMP/fresh-v2562.canon.so" \
+            | sha256sum -c -
+          echo "8614B7D44DA12948FAE352B6FA8B01595308B4659255EC4EE9CCD9E69DFFA8A5  $RUNNER_TEMP/checked-v2502.canon.so" \
+            | sha256sum -c -
+          sha256sum "$RUNNER_TEMP"/lib*.so \
+            app/app/src/main/jniLibs/arm64-v8a/libk61258.so \
+            app/app/src/main/jniLibs/arm64-v8a/libv2502.so \
+            app/app/src/main/jniLibs/arm64-v8a/libv2562.so \
+            app/app/src/main/jniLibs/arm64-v8a/libcph2841.so \
+            "$RUNNER_TEMP"/fresh-v2502.canon.so "$RUNNER_TEMP"/checked-v2502.canon.so \
+            "$RUNNER_TEMP"/fresh-v2562.canon.so "$RUNNER_TEMP"/checked-v2562.canon.so \
+            | tee "$RUNNER_TEMP/hashes.txt"
+          {
+            echo "## Runner hashes"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/hashes.txt"
+            echo '```'
+            echo
+            echo "libv2562 canonicalizes to the checked-in file byte for byte; libv2502 ships the tested 8614B7D4… runner and its rebuild is reported only; libk61258.so and libcph2841.so are rebuilds reported for validation."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apk-lib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install SDK packages
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          "$SDKMANAGER" --version
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble debug APK
+        working-directory: app
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          URLS=(
+            "https://mirrors.cloud.tencent.com/gradle/gradle-9.7.0-bin.zip"
+            "https://mirrors.huaweicloud.com/gradle/gradle-9.7.0-bin.zip"
+            "https://mirrors.aliyun.com/gradle/gradle-9.7.0-bin.zip"
+            "https://mirrors.aliyun.com/macports/distfiles/gradle/gradle-9.7.0-bin.zip"
+            "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip"
+            "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip"
+          )
+          for url in "${URLS[@]}"; do
+            for attempt in 1 2; do
+              echo "::group::try $url (attempt $attempt)"
+              sed -i -E "s|^distributionUrl=.*|distributionUrl=${url}|" gradle/wrapper/gradle-wrapper.properties
+              if ./gradlew :app:assembleDebug --no-daemon --stacktrace \
+                   -Dorg.gradle.internal.http.socketTimeout=180000 \
+                   -Dorg.gradle.internal.http.connectionTimeout=180000; then
+                echo "::endgroup::"
+                exit 0
+              fi
+              echo "::endgroup::"
+              sleep 15
+            done
+          done
+          echo "all Gradle distributions failed"
+          exit 1
+
+      - name: Check the APK packages the checked-in vivo runners
+        run: |
+          set -euo pipefail
+          APK=$(find app/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          test -n "$APK"
+          unzip -p "$APK" lib/arm64-v8a/libv2502.so > "$RUNNER_TEMP/apk-libv2502.so"
+          cmp "$RUNNER_TEMP/apk-libv2502.so" \
+            app/app/src/main/jniLibs/arm64-v8a/libv2502.so
+          unzip -p "$APK" lib/arm64-v8a/libv2562.so > "$RUNNER_TEMP/apk-libv2562.so"
+          cmp "$RUNNER_TEMP/apk-libv2562.so" \
+            app/app/src/main/jniLibs/arm64-v8a/libv2562.so
+          unzip -p "$APK" lib/arm64-v8a/libcph2841.so > "$RUNNER_TEMP/apk-libcph2841.so"
+          cmp "$RUNNER_TEMP/apk-libcph2841.so" \
+            app/app/src/main/jniLibs/arm64-v8a/libcph2841.so
+          sha256sum "$APK" \
+            "$RUNNER_TEMP/apk-libv2502.so" \
+            app/app/src/main/jniLibs/arm64-v8a/libv2502.so \
+            "$RUNNER_TEMP/apk-libv2562.so" \
+            app/app/src/main/jniLibs/arm64-v8a/libv2562.so \
+            "$RUNNER_TEMP/apk-libcph2841.so" \
+            app/app/src/main/jniLibs/arm64-v8a/libcph2841.so \
+            | tee "$RUNNER_TEMP/apk-hashes.txt"
+          {
+            echo "## APK check"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/apk-hashes.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

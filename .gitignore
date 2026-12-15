@@ -1,0 +1,16 @@
+# Build outputs
+build/
+dist/
+apk/build/
+apk-multi/build/
+**/__pycache__/
+*.pyc
+*.apk
+*.idsig
+
+# Signing material is kept in GitHub Actions secrets
+*.keystore
+*.jks
+
+# Large fork UI source not needed to build or license the native runners
+third_party/Shark-en/app/

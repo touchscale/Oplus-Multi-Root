@@ -1,0 +1,115 @@
+name: experimental-build
+
+# Manual-only build for the experimental branch. Signed with the release key so
+# it can update an installed build in place. The APK is also attached to an
+# experimental pre-release so it can be linked directly; this is never a stable
+# release and must not become "Latest".
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "versionName (for example 2.5.25-exp)"
+        required: true
+        default: "2.5.25-exp"
+      version_code:
+        description: "versionCode (must be greater than stable)"
+        required: true
+        default: "9100"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install SDK packages
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          "$SDKMANAGER" --version
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare the release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "KEYSTORE_BASE64 secret is not set" >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/shark-release.p12"
+          {
+            echo "SHARK_KEYSTORE=$RUNNER_TEMP/shark-release.p12"
+            echo "SHARK_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "SHARK_KEY_ALIAS=$KEY_ALIAS"
+            echo "SHARK_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the signed experimental APK
+        working-directory: app
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          version_name="$VERSION_NAME"
+          version_code="$VERSION_CODE"
+          [[ "$version_code" =~ ^[0-9]+$ ]] || { echo "version_code must be numeric" >&2; exit 1; }
+          export SHARK_VERSION_NAME="$version_name"
+          export SHARK_VERSION_CODE="$version_code"
+          export SHARK_ALLOW_EXPERIMENTAL="true"
+          echo "SHARK_VERSION_NAME=$SHARK_VERSION_NAME" >> "$GITHUB_ENV"
+          echo "SHARK_VERSION_CODE=$SHARK_VERSION_CODE" >> "$GITHUB_ENV"
+          URLS=(
+            "https://mirrors.cloud.tencent.com/gradle/gradle-9.7.0-bin.zip"
+            "https://mirrors.huaweicloud.com/gradle/gradle-9.7.0-bin.zip"
+            "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip"
+          )
+          for url in "${URLS[@]}"; do
+            sed -i -E "s|^distributionUrl=.*|distributionUrl=${url}|" gradle/wrapper/gradle-wrapper.properties
+            if ./gradlew :app:assembleRelease --no-daemon --stacktrace; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+
+      - name: Upload the experimental APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shark-experimental-apk
+          path: app/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+
+      - name: Publish experimental pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="exp-${SHARK_VERSION_CODE}-${GITHUB_RUN_NUMBER}"
+          apk="$(ls app/app/build/outputs/apk/release/*.apk | head -n1)"
+          asset="$RUNNER_TEMP/Shark-en_${SHARK_VERSION_NAME}.apk"
+          cp "$apk" "$asset"
+          gh release create "$tag" "$asset" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Shark-en ${SHARK_VERSION_NAME} (${SHARK_VERSION_CODE}) — experimental" \
+            --notes "Experimental build. Not stable. Test at your own risk. One-click only; verify the APK SHA-256 before installing." \
+            --prerelease \
+            --latest=false
