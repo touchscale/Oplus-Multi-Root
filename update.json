@@ -1,7 +1,7 @@
 {
   "versionCode": 21,
   "versionName": "1.20-multi",
-  "notes": "# 1.20-multi\n\n- 新增 Root 管理器自动检测和手动选择。\n- 支持 KernelSU、KernelSU Next、SukiSU Ultra、ReSukiSU、YukiSU、SukiSU Nova、FinaSU。\n- Shark runner、99491 uhidroot 链、WACOM 链和 Timer 链改为使用当前选择的管理器包名。\n- 状态卡显示当前管理器及安装状态，可点击“管理器”进行切换。\n\n本次自动构建\n- 版本：1.20-multi (21)\n- 提交：feat: support manual Root manager selection\n- 构建时间：2026-12-16 01:32 (UTC+8)",
+  "notes": "# 1.20-multi\n\n- 新增 Root 管理器自动检测和手动选择。\n- 支持 KernelSU、KernelSU Next、SukiSU Ultra、ReSukiSU、YukiSU、SukiSU Nova、FinaSU。\n- Shark runner、99491 uhidroot 链、WACOM 链和 Timer 链改为使用当前选择的管理器包名。\n- 状态卡显示当前管理器及安装状态，可点击“管理器”进行切换。\n\n本次自动构建\n- 版本：1.20-multi (21)\n- 提交：docs: document supported root managers\n- 构建时间：2026-12-16 01:53 (UTC+8)",
   "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
   "mirrors": [
     "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.20-multi.apk",
