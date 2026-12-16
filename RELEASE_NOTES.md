@@ -1,4 +1,7 @@
-# 1.25-multi
+# 1.26-multi
 
-- 新增一加 Ace 3 Pro 17.0.1.200（`6.1.157-android14-11-o-gfa18a61ca1b1`）的 98260 Timer profile。
-- 该 6.1 构建的 99491 入口会显示未收录，SHA 不在现有 Shark runner 表内，避免误跑。
+- 修复 CVE-2026-98260 Timer 链忽略所选管理器的问题。
+- Timer 脚本改为把管理器包名直接写入脚本，不再依赖会被丢弃的环境变量。
+- ksud 查找支持 lib/arm64 与 lib/arm64-v8a 两种目录，并额外检查 /data/adb/ksud。
+- 模块加载检测放宽到 kernelsu / suksiu / ksu 三种模块名。
+- 排查日志会打印 ksud missing 对应的包名，便于定位。
