@@ -1,15 +1,15 @@
 {
-  "versionCode": 32,
-  "versionName": "1.31-multi",
-  "notes": "# 1.31-multi\n\n- Timer 引擎改为优先从 tracefs 的 `format` 文件读取 mm_page_alloc / mm_page_free 的事件 id，\n  这是权威来源，不再依赖记录字段布局。\n- 6.1.157 上原来的滑动窗口解析把 free id 读成了无意义的值，导致 base 校准失败；\n  现在会直接用 tracefs 给出的 id。\n- format 不可读时保留原有扫描，并继续按 8/12/16/4/20/24 尝试，6.6/6.12/6.18 仍优先用 8。\n\n本次自动构建\n- 版本：1.31-multi (32)\n- 提交：fix: read page event ids from tracefs format\n- 构建时间：2026-12-16 17:12 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.31-multi.apk",
+  "versionCode": 33,
+  "versionName": "1.32-multi",
+  "notes": "# 1.32-multi\n\n- 修复顶部标题与“检查更新”按钮被状态栏遮挡的问题。\n- 内容区按状态栏与导航栏实际高度自动留出安全边距。\n- 其他界面与提权逻辑不变。\n\n本次自动构建\n- 版本：1.32-multi (33)\n- 提交：ui: keep header clear of the status bar\n- 构建时间：2026-12-16 17:33 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.31-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.31-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.31-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.31-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.31-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.31-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.31-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk"
   ]
 }
