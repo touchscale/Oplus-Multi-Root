@@ -4092,7 +4092,8 @@ static int oracle_free_alloc_scan(const unsigned char *b, size_t n,
                         own4k++;
                 }
                 if (found >= 0 && p + 40 <= end &&
-                           trace_u64(b, p + 16) == cand[found]) {
+                           trace_u64(b, p + 16) == cand[found] &&
+                           trace_u32(b, p + 4) == (unsigned)getpid()) {
                     unsigned long long rq = trace_u64(b, p + 24);
                     unsigned long long al = trace_u64(b, p + 32);
 

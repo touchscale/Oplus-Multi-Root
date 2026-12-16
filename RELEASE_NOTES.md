@@ -1,6 +1,7 @@
-# 1.46-multi
+# 1.47-multi
 
-- 99491 tool 在 oracle 之前加入 KASLR slide 校验：
-  2MB 对齐、worker 落在内核镜像地址区间、低 21 位与 profile 符号一致。
-- 校验不通过会直接中止，不再带着错误地址进入 oracle 甚至写入内核。
-- 校验通过会打印 `slide check: aligned=yes low21=ok range=ok`。
+- 回滚 Ace 6 的 `spray_len` 回 1584：实测 1632 会让 skb 全部落入 kmalloc-4k
+  （own2k=0 own4k=67），根本进不了 input_dev 所在的 2k 缓存。
+- 99491 oracle 只把本进程的分配记录当作命中依据，避免把 kworker 的 kfree
+  记录误读成 alloc（之前 class=7346492957958099541 这类垃圾值即来自此）。
+- 保留 slide 校验。
