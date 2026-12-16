@@ -84,7 +84,12 @@ jobs:
           tag = 'v' + version_name
           base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/' + tag + '/Oplus-Multi-Root.apk'
           repo_apk = 'apk-assets/Oplus-Multi-Root-' + version_name + '.apk'
-          jsd = 'https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
+          # Measured on a CN network (9.3 MB APK): testingcf.jsdelivr ~510 KB/s,
+          # gcore.jsdelivr ~390-750 KB/s, gh.dpik.top varies 30-480 KB/s,
+          # cdn.jsdelivr currently resets, ghfast/ghproxy time out.
+          jsd = 'https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
+          jsd_gcore = 'https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
+          jsd_cdn = 'https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
           data = {
               'versionCode': version_code,
               'versionName': version_name,
@@ -92,12 +97,11 @@ jobs:
               'apk': jsd,
               'mirrors': [
                   jsd,
-                  'https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
+                  jsd_gcore,
                   'https://gh.dpik.top/' + base,
                   base,
                   'https://gh-proxy.com/' + base,
-                  'https://ghfast.top/' + base,
-                  'https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk,
+                  jsd_cdn,
               ],
           }
           import os

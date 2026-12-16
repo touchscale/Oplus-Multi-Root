@@ -1,9 +1,6 @@
-# 1.41-multi
+# 1.42-multi
 
-- Timer 的事件 id 改为按 ring buffer 记录结构解析：从每条记录的头部取长度、
-  从 trace_entry 取 type 与 pid，再只在该记录 payload 内找 pfn。
-- 这修复了固定偏移扫描把 mm_page_free 的 id 读成 1885300067 这类垃圾值的问题，
-  旧逻辑在 6.1.157 和 6.6.118-ge106 上都出现过。
-- 记录解析失败时才回退到原来的偏移扫描（8/12/16/4/20/24），6.6/6.12/6.18 不受影响。
-- 更新检查源的顺序按实测调整：raw / ghfast / ghproxy 经常超时，改为先请求
-  gh.dpik.top 与 gh-proxy.com。
+- APK 下载源按实测重排：testingcf.jsdelivr.net 首位（约 510 KB/s），
+  gcore.jsdelivr.net 次之，随后 gh.dpik.top、GitHub 直链、gh-proxy.com。
+- cdn.jsdelivr.net 当前会重置连接，降到末位备用。
+- 移除长期超时的 ghfast.top 与 ghproxy.net。
