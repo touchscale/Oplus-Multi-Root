@@ -33,6 +33,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -151,6 +152,7 @@ public class MainActivity extends Activity {
     private boolean updating;
     private boolean updateChecking;
     private boolean permissionPolling;
+    private boolean logAutoScroll = true;
     private SharedPreferences prefs;
     private boolean managerManual;
     private int managerIndex;
@@ -580,8 +582,32 @@ public class MainActivity extends Activity {
         logScroll = new ScrollView(this);
         logScroll.setBackground(roundedStroke(0xFF08131F, 12, 0xFF172C3F));
         logScroll.setPadding(dp(12), dp(10), dp(12), dp(10));
-        logScroll.setVerticalScrollBarEnabled(false);
+        logScroll.setVerticalScrollBarEnabled(true);
         logScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        /* The console lives inside the page ScrollView; without this the outer
+         * container steals the gesture and the log can never be scrolled. */
+        logScroll.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        /* Reading history: stop yanking the view back to the end. */
+                        logAutoScroll = false;
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                        break;
+                    case MotionEvent.ACTION_MOVE:
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                        break;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        v.getParent().requestDisallowInterceptTouchEvent(false);
+                        View child = ((ScrollView) v).getChildAt(0);
+                        int max = child == null ? 0 : Math.max(0, child.getHeight() - v.getHeight());
+                        if (v.getScrollY() >= max - dp(16)) logAutoScroll = true;
+                        break;
+                }
+                return false;
+            }
+        });
         logView = new TextView(this);
         logView.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
         logView.setTextSize(10.5f);
@@ -731,11 +757,13 @@ public class MainActivity extends Activity {
                 }
                 log.append(s).append('\n');
                 logView.setText(log.toString());
-                logScroll.post(new Runnable() {
-                    @Override public void run() {
-                        logScroll.fullScroll(View.FOCUS_DOWN);
-                    }
-                });
+                if (logAutoScroll) {
+                    logScroll.post(new Runnable() {
+                        @Override public void run() {
+                            logScroll.fullScroll(View.FOCUS_DOWN);
+                        }
+                    });
+                }
             }
         });
     }
