@@ -11,7 +11,7 @@
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)
 
-APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.27-multi`。
+APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.29-multi`。
 应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy、gh.dpik.top 等中转源；右上角可手动检查更新。
 需要预先安装一个受支持的 Root 管理器，APK 不内置管理器。
 
@@ -35,7 +35,7 @@ APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 
 |---|---|
 | KernelSU | `me.weishu.kernelsu` |
 | KernelSU Next | `com.rifsxd.ksunext` |
-| ReSukiSU | `com.resukisu.resukisu` |
+| BakaSU（原 ReSukiSU） | `com.resukisu.resukisu` |
 | SukiSU Ultra | `com.sukisu.ultra` |
 | YukiSU | `org.rouyashiki.yukisu` |
 | SukiSU Nova | `com.sukisu.nova` |
@@ -43,6 +43,14 @@ APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 
 
 选择的管理器会传递给 Shark runner、CVE-2026-99491 uhidroot/WACOM 链和 Timer 引擎。
 不同管理器的实际可用性仍取决于对应机型的 runner 与已安装的管理器版本。
+
+几点已知差异：
+
+- **SukiSU Nova v3.0.0+** 把 ksud 改成随机命名的 `lib*.so`，App 通过 `--version`
+  输出识别，不再依赖固定文件名
+- **BakaSU / ReSukiSU** 的 ksud 位于 `lib/arm64-v8a/libksud.so`，并自带
+  `android*-*_kernelsu.ko`，late-load 时会自己加载内置模块
+- **KernelSU / KernelSU Next / SukiSU Ultra** 使用固定的 `libksud.so`
 
 ## 内核漏洞
 

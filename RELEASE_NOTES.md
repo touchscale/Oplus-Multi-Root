@@ -1,7 +1,8 @@
-# 1.27-multi
+# 1.29-multi
 
-- 修复 SukiSU Nova v3.0.0+ 找不到 ksud 的问题。
-- Nova 把 ksud 改成了随机命名的 lib*.so，现在通过 `--version` 输出识别，
-  不再只依赖 libksud.so 文件名。
-- CVE-2026-98260 Timer 与 CVE-2026-99491 uhidroot 两条链都支持该查找方式。
-- 保留 lib/arm64 与 lib/arm64-v8a 两种目录以及 /data/adb 兜底路径。
+- Timer 引擎支持不同的 trace 记录字段偏移。
+- 6.1.157 等内核的 mm_page_alloc 字段顺序与 6.6 不同，原固定偏移会报
+  `page event ids not found`；现在会依次尝试 8/12/16/4/20/24，命中即用。
+- 6.6 / 6.12 / 6.18 仍优先使用原来的 8，行为不变。
+- 日志会打印实际命中的 `type_off`，便于判断该内核使用哪种布局。
+- 管理器列表中的 ReSukiSU 校准为 BakaSU。

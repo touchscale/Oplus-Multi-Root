@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
     private static final String[][] MANAGERS = {
             {"kernelsu", "me.weishu.kernelsu", "KernelSU"},
             {"next", "com.rifsxd.ksunext", "KernelSU Next"},
-            {"bakasu", "com.resukisu.resukisu", "ReSukiSU"},
+            {"bakasu", "com.resukisu.resukisu", "BakaSU"},
             {"sukisu", "com.sukisu.ultra", "SukiSU Ultra"},
             {"yukisu", "org.rouyashiki.yukisu", "YukiSU"},
             {"nova", "com.sukisu.nova", "SukiSU Nova"},
