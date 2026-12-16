@@ -1,7 +1,5 @@
-# 1.47-multi
+# 1.48-multi
 
-- 回滚 Ace 6 的 `spray_len` 回 1584：实测 1632 会让 skb 全部落入 kmalloc-4k
-  （own2k=0 own4k=67），根本进不了 input_dev 所在的 2k 缓存。
-- 99491 oracle 只把本进程的分配记录当作命中依据，避免把 kworker 的 kfree
-  记录误读成 alloc（之前 class=7346492957958099541 这类垃圾值即来自此）。
-- 保留 slide 校验。
+- 模块加载成功但 su 尚未生成时，App 会自动拉起所选管理器，并每 2 秒检查一次 su，最长等待 60 秒。
+- 已加载的印记包括 KSU_LOADED、loaded rc=0、[+] ksu ready、modules=1、ladder ok=1。
+- 成功后仍会执行 su -c id 验证，拿到 uid=0 才标记成功。

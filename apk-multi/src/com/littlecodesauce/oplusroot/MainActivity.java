@@ -1786,21 +1786,25 @@ public class MainActivity extends Activity {
                             .apply();
                     marked = true;
 
+                    String chainOut = "";
                     if ("wacom".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + " · " + opt.desc);
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 99491 WACOM 链，请保持 App 在前台…");
-                        append(runWacom(baseEnv));
+                        chainOut = runWacom(baseEnv);
+                        append(chainOut);
                     } else if ("uhidroot".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + " · " + opt.desc);
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 99491 标定链（Find N5）…");
-                        append(runUhidroot(baseEnv, opt.lib));
+                        chainOut = runUhidroot(baseEnv, opt.lib);
+                        append(chainOut);
                     } else if ("timer".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + " · " + opt.desc);
                         append("[*] 内核: " + release);
-                        append("[*] 开始执行 Timer 引擎（13T profile），最长等待 120 秒…");
-                        append(runTimer(baseEnv));
+                        append("[*] 开始执行 Timer 引擎（13T profile），最长等待 360 秒…");
+                        chainOut = runTimer(baseEnv);
+                        append(chainOut);
                     } else {
                         List<String> env = new ArrayList<String>();
                         env.add("PATH=/system/bin:/system/xbin:/data/adb/ksu/bin");
@@ -1841,6 +1845,43 @@ public class MainActivity extends Activity {
                             + "echo NO_SU_BINARY; command -v su || true";
                     String id = Shz.exec(new String[]{"/system/bin/sh", "-c", suCmd},
                             baseEnv, "/");
+                    /*
+                     * The module can be live while userspace su is still
+                     * missing (late-load does not install it).  The late-load
+                     * script leaves a note saying the App should bring up the
+                     * manager and wait for su, so do that here instead of
+                     * reporting failure right away.
+                     */
+                    boolean moduleLive = chainOut.contains("KSU_LOADED")
+                            || chainOut.contains("loaded rc=0")
+                            || chainOut.contains("[+] ksu ready")
+                            || chainOut.contains("modules=1")
+                            || chainOut.contains("ladder ok=1");
+                    if (!id.contains("uid=0") && moduleLive) {
+                        append("[*] 模块已加载，正在拉起管理器以生成 su…");
+                        try {
+                            final Intent mi = getPackageManager()
+                                    .getLaunchIntentForPackage(managerPkg);
+                            if (mi != null) {
+                                mi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                ui.post(new Runnable() {
+                                    @Override public void run() { startActivity(mi); }
+                                });
+                            } else {
+                                append("[!] 无法找到管理器启动入口");
+                            }
+                        } catch (Throwable t) {
+                            append("[!] 拉起管理器失败: " + t);
+                        }
+                        for (int i = 0; i < 30 && !id.contains("uid=0"); i++) {
+                            Thread.sleep(2000);
+                            id = Shz.exec(new String[]{"/system/bin/sh", "-c", suCmd},
+                                    baseEnv, "/");
+                            if (i == 0 || id.contains("uid=0")) {
+                                append("[*] 等待 su… " + ((i + 1) * 2) + "s");
+                            }
+                        }
+                    }
                     append("[*] su 检测:\n" + id);
                     ok = id.contains("uid=0");
                 } catch (Throwable t) {
