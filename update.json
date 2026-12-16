@@ -1,15 +1,15 @@
 {
-  "versionCode": 27,
-  "versionName": "1.26-multi",
-  "notes": "# 1.26-multi\n\n- 修复 CVE-2026-98260 Timer 链忽略所选管理器的问题。\n- Timer 脚本改为把管理器包名直接写入脚本，不再依赖会被丢弃的环境变量。\n- ksud 查找支持 lib/arm64 与 lib/arm64-v8a 两种目录，并额外检查 /data/adb/ksud。\n- 模块加载检测放宽到 kernelsu / suksiu / ksu 三种模块名。\n- 排查日志会打印 ksud missing 对应的包名，便于定位。\n\n本次自动构建\n- 版本：1.26-multi (27)\n- 提交：fix: timer chain honors selected manager package\n- 构建时间：2026-12-16 15:46 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.26-multi.apk",
+  "versionCode": 28,
+  "versionName": "1.27-multi",
+  "notes": "# 1.27-multi\n\n- 修复 SukiSU Nova v3.0.0+ 找不到 ksud 的问题。\n- Nova 把 ksud 改成了随机命名的 lib*.so，现在通过 `--version` 输出识别，\n  不再只依赖 libksud.so 文件名。\n- CVE-2026-98260 Timer 与 CVE-2026-99491 uhidroot 两条链都支持该查找方式。\n- 保留 lib/arm64 与 lib/arm64-v8a 两种目录以及 /data/adb 兜底路径。\n\n本次自动构建\n- 版本：1.27-multi (28)\n- 提交：fix: detect SukiSU Nova randomly named ksud\n- 构建时间：2026-12-16 16:04 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.27-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.26-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.26-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.26-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.26-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.26-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.26-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.26-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.27-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.27-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.27-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.27-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.27-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.27-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.27-multi.apk"
   ]
 }
