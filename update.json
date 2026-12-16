@@ -1,15 +1,15 @@
 {
-  "versionCode": 33,
-  "versionName": "1.32-multi",
-  "notes": "# 1.32-multi\n\n- 修复顶部标题与“检查更新”按钮被状态栏遮挡的问题。\n- 内容区按状态栏与导航栏实际高度自动留出安全边距。\n- 其他界面与提权逻辑不变。\n\n本次自动构建\n- 版本：1.32-multi (33)\n- 提交：ui: keep header clear of the status bar\n- 构建时间：2026-12-16 17:33 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk",
+  "versionCode": 34,
+  "versionName": "1.33-multi",
+  "notes": "# 1.33-multi\n\n- 修复 CVE-2026-99491 链参数拼接错误：`CVE99491_SHELL_CMD` 之前被多转义了一层，\n  导致 late-load.sh 路径带上引号，报 `No such file or directory`。\n- Timer 链在 late-load 成功后补上 `ksud install`，用于生成 su 等 userspace 组件。\n- su 检测会依次尝试 /system/bin/su、/debug_ramdisk/su、/data/adb/ksu/bin/su、/data/adb/ksud。\n- 事件 id 配对增加合理性校验，避免在 6.1 上用错误的 id 继续校准。\n\n本次自动构建\n- 版本：1.33-multi (34)\n- 提交：fix: shell cmd quoting for 99491; timer runs ksud install\n- 构建时间：2026-12-16 17:53 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.33-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.32-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.32-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.33-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.33-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.33-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.33-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.33-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.33-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.33-multi.apk"
   ]
 }
