@@ -1,15 +1,15 @@
 {
-  "versionCode": 39,
-  "versionName": "1.38-multi",
-  "notes": "# 1.38-multi\n\n- 回滚 Timer 链里的 `ksud install` 步骤。实机反馈显示该步骤会破坏原本成功的 late-load，\n  导致从 KSU_LOADED 退化为加载失败。\n- 现在只执行已验证的 late-load，并在加载成功后报告 su 是否存在，不再改动其他状态。\n- 保留 tracefs 双路径探测（/sys/kernel/tracing 与 /sys/kernel/debug/tracing）。\n\n本次自动构建\n- 版本：1.38-multi (39)\n- 提交：fix: drop ksud install from timer chain, keep late-load only\n- 构建时间：2026-12-16 19:53 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.38-multi.apk",
+  "versionCode": 40,
+  "versionName": "1.39-multi",
+  "notes": "# 1.39-multi\n\n- Timer 链在模块加载成功后直接探测 su_compat 是否应答：依次尝试\n  /system/bin/su、/system/xbin/su、/sbin/su、/debug_ramdisk/su、/data/adb/ksu/bin/su。\n- 不再执行 `ksud install`，避免破坏已加载的模块。\n- 追加 `ksud feature` 输出，便于确认 su_compat / shell_su_adb_only 等开关状态。\n- 已核对 SukiSU Nova v3.0.0-r1 与 SukiSU Ultra v4.3.0-r2：两者 ksud 均为随机命名\n  lib*.so，均自带 android12-5.10 到 android17-6.18 的 LKM，均支持\n  `late-load --kmi --allow-shell --package-name`。\n\n本次自动构建\n- 版本：1.39-multi (40)\n- 提交：feat: probe su_compat after late-load; record manager apk findings\n- 构建时间：2026-12-16 20:16 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.39-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.38-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.38-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.38-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.38-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.38-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.38-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.38-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.39-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.39-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.39-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.39-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.39-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.39-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.39-multi.apk"
   ]
 }
