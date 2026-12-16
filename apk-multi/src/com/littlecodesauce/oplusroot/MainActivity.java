@@ -2,6 +2,7 @@ package com.littlecodesauce.oplusroot;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -19,6 +20,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -33,6 +35,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -91,6 +94,7 @@ public class MainActivity extends Activity {
     private static final int MUTED = 0xFF8FA9BF;
     private static final int ACCENT = 0xFF5EEAD4;
     private static final int BLUE = 0xFF60A5FA;
+    private static final int ACTIVE_MUTED = 0xFF8FA9BF;
 
     /* release, runner library, runner argument, payload command (optional) */
     private static final String[][] MAP = {
@@ -787,31 +791,115 @@ public class MainActivity extends Activity {
     }
 
     private void showManagerDialog() {
-        final String[] labels = new String[MANAGERS.length + 1];
-        labels[0] = "自动检测已安装的管理器";
-        for (int i = 0; i < MANAGERS.length; i++) labels[i + 1] = MANAGERS[i][2] + "  ·  " + MANAGERS[i][1];
-        int checked = managerManual ? managerIndex + 1 : 0;
-        AlertDialog.Builder b = new AlertDialog.Builder(this)
-                .setTitle("选择 Root 管理器")
-                .setSingleChoiceItems(labels, checked, new android.content.DialogInterface.OnClickListener() {
-                    @Override public void onClick(android.content.DialogInterface d, int which) {
-                        if (which == 0) {
-                            managerManual = false;
-                        } else {
-                            managerManual = true;
-                            applyManager(which - 1);
-                        }
-                        prefs.edit()
-                                .putBoolean("manager_manual", managerManual)
-                                .putInt("manager_index", managerIndex)
-                                .apply();
-                        updateManagerUi();
-                        d.dismiss();
-                        refreshShizuku(false);
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18), dp(18), dp(18), dp(14));
+        root.setBackground(roundedStroke(0xFF0B1C2D, 20, CARD_STROKE));
+
+        TextView title = label("选择 Root 管理器", 17f, TEXT);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        root.addView(title);
+        TextView subtitle = label("用于 Shark、99491 与 Timer 提权链", 10.5f, MUTED);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(5);
+        root.addView(subtitle, slp);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        int rowCount = MANAGERS.length + 1;
+        for (int i = 0; i < rowCount; i++) {
+            final int which = i;
+            boolean selected = (i == 0) ? !managerManual : (managerManual && managerIndex == i - 1);
+            String name = (i == 0) ? "自动检测已安装的管理器" : MANAGERS[i - 1][2];
+            String pkg = (i == 0) ? "自动选择已安装的管理器" : MANAGERS[i - 1][1];
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10), dp(7), dp(10), dp(7));
+            row.setBackground(selected
+                    ? roundedStroke(0xFF123347, 12, ACCENT)
+                    : roundedStroke(0x0015293B, 12, 0x0015293B));
+
+            TextView radio = label(selected ? "●" : "○", 17f, selected ? ACCENT : 0xFF6F8AA3);
+            radio.setGravity(Gravity.CENTER);
+            row.addView(radio, new LinearLayout.LayoutParams(dp(28),
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            LinearLayout textBox = new LinearLayout(this);
+            textBox.setOrientation(LinearLayout.VERTICAL);
+            TextView nameView = label(name, 12.5f, selected ? TEXT : 0xFFD7E8F7);
+            nameView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            textBox.addView(nameView);
+            TextView pkgView = label(pkg, 9.5f, selected ? 0xFF9BC7DE : ACTIVE_MUTED);
+            pkgView.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+            pkgView.setSingleLine(true);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            plp.topMargin = dp(3);
+            textBox.addView(pkgView, plp);
+            row.addView(textBox, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            row.setClickable(true);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (which == 0) {
+                        managerManual = false;
+                    } else {
+                        managerManual = true;
+                        applyManager(which - 1);
                     }
-                })
-                .setNegativeButton("取消", null);
-        b.show();
+                    prefs.edit()
+                            .putBoolean("manager_manual", managerManual)
+                            .putInt("manager_index", managerIndex)
+                            .apply();
+                    updateManagerUi();
+                    dialog.dismiss();
+                    refreshShizuku(false);
+                }
+            });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rlp.topMargin = dp(5);
+            list.addView(row, rlp);
+        }
+        scroll.addView(list, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        int listHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.56f);
+        LinearLayout.LayoutParams scp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, listHeight);
+        scp.topMargin = dp(10);
+        root.addView(scroll, scp);
+
+        TextView cancel = label("取消", 12.5f, ACCENT);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setPadding(dp(14), dp(10), dp(14), dp(4));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dialog.dismiss(); }
+        });
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.gravity = Gravity.END;
+        clp.topMargin = dp(4);
+        root.addView(cancel, clp);
+
+        dialog.setContentView(root);
+        dialog.setCanceledOnTouchOutside(true);
+        dialog.show();
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(0x00000000));
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.9f);
+            w.setAttributes(lp);
+        }
     }
 
     private void requestPermission() {
