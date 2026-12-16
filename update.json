@@ -1,14 +1,14 @@
 {
-  "versionCode": 43,
-  "versionName": "1.42-multi",
-  "notes": "# 1.42-multi\n\n- APK 下载源按实测重排：testingcf.jsdelivr.net 首位（约 510 KB/s），\n  gcore.jsdelivr.net 次之，随后 gh.dpik.top、GitHub 直链、gh-proxy.com。\n- cdn.jsdelivr.net 当前会重置连接，降到末位备用。\n- 移除长期超时的 ghfast.top 与 ghproxy.net。\n\n本次自动构建\n- 版本：1.42-multi (43)\n- 提交：perf: rank apk mirrors by measured speed\n- 构建时间：2026-12-16 21:07 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.42-multi.apk",
+  "versionCode": 45,
+  "versionName": "1.44-multi",
+  "notes": "# 1.44-multi\n\n- 一加 Ace 6 / 13T / Reno17 所用的 ge106 profile，`spray_len` 由模板继承的 1584\n  改为该内核实测的 `input_dev_size` 1632，使 skb 喷射的对象大小与目标结构对齐。\n- 其它机型 profile 保持不变。\n- 同时包含 ring buffer 控制记录修正（padding / time_extend / time_stamp 不再中断遍历）。\n\n本次自动构建\n- 版本：1.44-multi (45)\n- 提交：test: align Ace 6 spray_len with input_dev_size (1632)\n- 构建时间：2026-12-16 21:24 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.44-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.42-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.42-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.42-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.42-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.42-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.42-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.44-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.44-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.44-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.44-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.44-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.44-multi.apk"
   ]
 }
