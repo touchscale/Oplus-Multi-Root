@@ -1,15 +1,15 @@
 {
-  "versionCode": 25,
-  "versionName": "1.24-multi",
-  "notes": "# 1.24-multi\n\n- 真我 GT8 Pro 17.0.0.106（`6.12.69-android16-6-g242e1a07f878`）新增 CVE-2026-99491 标定 profile。\n- 该构建现在同时提供 99491、98260 Timer、98260 Shark 三个入口。\n- 修正 g242 的 Timer profile：`selinux_blob_off` 由 0x8 改为 BTF 实测的 0x0。\n\n本次自动构建\n- 版本：1.24-multi (25)\n- 提交：feat: add GT8 Pro 106 99491 profile and fix g242 timer blob offset\n- 构建时间：2026-12-16 14:36 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.24-multi.apk",
+  "versionCode": 26,
+  "versionName": "1.25-multi",
+  "notes": "# 1.25-multi\n\n- 新增一加 Ace 3 Pro 17.0.1.200（`6.1.157-android14-11-o-gfa18a61ca1b1`）的 98260 Timer profile。\n- 该 6.1 构建的 99491 入口会显示未收录，SHA 不在现有 Shark runner 表内，避免误跑。\n\n本次自动构建\n- 版本：1.25-multi (26)\n- 提交：feat: add Ace 3 Pro 6.1.157 98260 timer profile\n- 构建时间：2026-12-16 15:10 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.25-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.24-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.24-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.24-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.24-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.24-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.24-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.24-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.25-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.25-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.25-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.25-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.25-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.25-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.25-multi.apk"
   ]
 }
