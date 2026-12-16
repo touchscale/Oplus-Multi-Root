@@ -1,6 +1,6 @@
-# 1.44-multi
+# 1.45-multi
 
-- 一加 Ace 6 / 13T / Reno17 所用的 ge106 profile，`spray_len` 由模板继承的 1584
-  改为该内核实测的 `input_dev_size` 1632，使 skb 喷射的对象大小与目标结构对齐。
-- 其它机型 profile 保持不变。
-- 同时包含 ring buffer 控制记录修正（padding / time_extend / time_stamp 不再中断遍历）。
+- 运行日志写入 App 私有目录的 last-run.log，重启后仍可导出上次记录。
+- 启动时把上次日志以“上次运行日志”分隔符载入界面。
+- 导出时若 Shizuku 未运行，跳过 /data/local/tmp 读取并注明，不再输出空指针异常。
+- 清空日志会同时删除持久化文件。

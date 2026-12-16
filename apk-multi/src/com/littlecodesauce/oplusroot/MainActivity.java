@@ -216,6 +216,7 @@ public class MainActivity extends Activity {
             rikka.shizuku.Shizuku.addRequestPermissionResultListener(permListener);
         } catch (Throwable ignored) {}
 
+        restoreLog();
         append("等待操作。请先检查 Shizuku 并授权。");
         if (switched) {
             append("上次漏洞 " + lastId + " 未成功或导致重启；检测到新开机，已默认切换到 "
@@ -577,6 +578,7 @@ public class MainActivity extends Activity {
         clear.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 log.setLength(0);
+                try { new File(getFilesDir(), "last-run.log").delete(); } catch (Throwable ignored) {}
                 append("日志已清空。");
             }
         });
@@ -753,6 +755,42 @@ public class MainActivity extends Activity {
         return null;
     }
 
+    private void persistLog(String line) {
+        try {
+            File f = new File(getFilesDir(), "last-run.log");
+            FileOutputStream fos = new FileOutputStream(f, true);
+            fos.write((line + "\n").getBytes("UTF-8"));
+            fos.close();
+            if (f.length() > 512 * 1024) {
+                /* keep the tail only */
+                FileInputStream fis = new FileInputStream(f);
+                byte[] all = new byte[(int) f.length()];
+                int n = fis.read(all);
+                fis.close();
+                int start = Math.max(0, n - 256 * 1024);
+                FileOutputStream cut = new FileOutputStream(f);
+                cut.write(all, start, n - start);
+                cut.close();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void restoreLog() {
+        try {
+            File f = new File(getFilesDir(), "last-run.log");
+            if (!f.exists() || f.length() == 0) return;
+            FileInputStream fis = new FileInputStream(f);
+            byte[] all = new byte[(int) f.length()];
+            int n = fis.read(all);
+            fis.close();
+            if (n <= 0) return;
+            String prev = new String(all, 0, n, "UTF-8");
+            log.append("===== 上次运行日志 =====\n").append(prev)
+                    .append("===== 本次运行 =====\n");
+            logView.setText(log.toString());
+        } catch (Throwable ignored) {}
+    }
+
     private void append(final String s) {
         ui.post(new Runnable() {
             @Override public void run() {
@@ -761,6 +799,7 @@ public class MainActivity extends Activity {
                 }
                 log.append(s).append('\n');
                 logView.setText(log.toString());
+                persistLog(s);
                 if (logAutoScroll) {
                     logScroll.post(new Runnable() {
                         @Override public void run() {
@@ -1587,9 +1626,13 @@ public class MainActivity extends Activity {
                     sb.append("===== ").append(f).append(" =====\n");
                     String out;
                     try {
-                        out = Shz.exec(new String[]{"/system/bin/sh", "-c",
-                                "cat " + f + " 2>&1 || echo '(missing)'"},
-                                new String[]{"PATH=/system/bin:/system/xbin", "HOME=/"}, "/");
+                        if (!Shz.ready()) {
+                            out = "(Shizuku 未运行，跳过 /data/local/tmp 日志读取)";
+                        } else {
+                            out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                                    "cat " + f + " 2>&1 || echo '(missing)'"},
+                                    new String[]{"PATH=/system/bin:/system/xbin", "HOME=/"}, "/");
+                        }
                     } catch (Throwable t) {
                         out = "(error) " + t;
                     }
