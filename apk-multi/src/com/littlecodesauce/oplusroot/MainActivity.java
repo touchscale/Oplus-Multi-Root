@@ -1001,6 +1001,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 6.6.118 标定 profile", "uhidroot",
                     "profile_ace6_ge10635625ae9.json", "", ""));
+        } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
+            out.add(new Option("cve99491-gt8pro", "CVE-2026-99491",
+                    "GT8 Pro 6.12.69 标定 profile", "uhidroot",
+                    "profile_gt8pro_g242e1a07f878.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
             out.add(new Option("cve99491-ec300", "CVE-2026-99491",
                     "Find X10 E / Reno17 Pro 6.6.118 标定 profile", "uhidroot",
@@ -1025,7 +1029,7 @@ public class MainActivity extends Activity {
             out.add(shark("shark98260-13t", "Shark-en 6.6.118 原生链", row));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
             out.add(shark("shark98260-g242", "Shark-en 6.12.69 原生链", row));
-            out.add(timer("timer98260-g242", "Timer 独立实现 · g242 profile"));
+            out.add(timer("timer98260-g242", "Timer 独立实现 · GT8 Pro profile"));
         } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
             out.add(timer("timer98260-ace6", "Timer 独立实现 · Ace 6 profile"));
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 专用）", row));
