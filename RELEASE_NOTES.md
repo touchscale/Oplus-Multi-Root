@@ -1,6 +1,6 @@
-# 1.45-multi
+# 1.46-multi
 
-- 运行日志写入 App 私有目录的 last-run.log，重启后仍可导出上次记录。
-- 启动时把上次日志以“上次运行日志”分隔符载入界面。
-- 导出时若 Shizuku 未运行，跳过 /data/local/tmp 读取并注明，不再输出空指针异常。
-- 清空日志会同时删除持久化文件。
+- 99491 tool 在 oracle 之前加入 KASLR slide 校验：
+  2MB 对齐、worker 落在内核镜像地址区间、低 21 位与 profile 符号一致。
+- 校验不通过会直接中止，不再带着错误地址进入 oracle 甚至写入内核。
+- 校验通过会打印 `slide check: aligned=yes low21=ok range=ok`。
