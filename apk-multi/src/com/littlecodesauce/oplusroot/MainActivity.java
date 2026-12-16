@@ -1255,17 +1255,31 @@ public class MainActivity extends Activity {
                 + " 2>&1 & echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
         StringBuilder sb = new StringBuilder(out);
-        for (int i = 0; i < 60; i++) {
+        /* The chain sprays and retries plants; on slower devices it needs more
+         * than the old 120s budget, and "plant finished" is not the same as
+         * "module loaded". */
+        for (int i = 0; i < 180; i++) {
             Thread.sleep(2000);
             String tail = Shz.exec(new String[]{"/system/bin/sh", "-c",
                     "tail -n 200 " + logPath + " 2>/dev/null"}, baseEnv, "/");
-            if (tail.contains("KSU_LOADED") || tail.contains("ROOT_SHELL_OK")
+            boolean done = tail.contains("KSU_LOADED")
+                    || tail.contains("KSU_MISSING")
+                    || tail.contains("ROOT_SHELL_OK")
+                    || tail.contains("child report uid=")
+                    || tail.contains("su works via")
+                    || tail.contains("no working su")
+                    || tail.contains("base calibration failed")
+                    || tail.contains("cred leak failed")
                     || tail.contains("kernel mismatch")
-                    || tail.contains("not supported")) {
+                    || tail.contains("not supported");
+            if (done) {
                 sb.append(tail);
                 return sb.toString();
             }
-            if (i == 59) sb.append(tail);
+            if (i > 0 && i % 15 == 0) {
+                append("[*] Timer 仍在执行，已等待 " + (i * 2) + " 秒…");
+            }
+            if (i == 179) sb.append(tail);
         }
         return sb.toString();
     }
