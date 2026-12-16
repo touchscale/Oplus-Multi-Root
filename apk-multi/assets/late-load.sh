@@ -140,6 +140,22 @@ for d in /data/app/*/"$MGR_PKG" /data/app/*/"$MGR_PKG"-* \
         KSUD_SRC="$f"
         break
     done
+    # SukiSU Nova v3.0.0+ renames ksud to a random lib*.so; identify it by
+    # its own --version output instead of trusting the file name.
+    if [ -z "$KSUD_SRC" ]; then
+        for _abi in arm64-v8a arm64; do
+            _dir="$d/lib/$_abi"
+            [ -d "$_dir" ] || continue
+            for f in "$_dir"/*.so; do
+                [ -f "$f" ] || continue
+                _v=$("$f" --version 2>&1 | head -n 1)
+                case "$_v" in
+                    *ksud*|*KernelSU*|*KernelSU*|*SukiSU*|*sukisu*|*ReSukiSU*)
+                        KSUD_SRC="$f"; break 2 ;;
+                esac
+            done
+        done
+    fi
     [ -n "$KSUD_SRC" ] && break
 done
 if [ -n "$KSUD_SRC" ]; then

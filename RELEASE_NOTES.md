@@ -1,7 +1,7 @@
-# 1.26-multi
+# 1.27-multi
 
-- 修复 CVE-2026-98260 Timer 链忽略所选管理器的问题。
-- Timer 脚本改为把管理器包名直接写入脚本，不再依赖会被丢弃的环境变量。
-- ksud 查找支持 lib/arm64 与 lib/arm64-v8a 两种目录，并额外检查 /data/adb/ksud。
-- 模块加载检测放宽到 kernelsu / suksiu / ksu 三种模块名。
-- 排查日志会打印 ksud missing 对应的包名，便于定位。
+- 修复 SukiSU Nova v3.0.0+ 找不到 ksud 的问题。
+- Nova 把 ksud 改成了随机命名的 lib*.so，现在通过 `--version` 输出识别，
+  不再只依赖 libksud.so 文件名。
+- CVE-2026-98260 Timer 与 CVE-2026-99491 uhidroot 两条链都支持该查找方式。
+- 保留 lib/arm64 与 lib/arm64-v8a 两种目录以及 /data/adb 兜底路径。
