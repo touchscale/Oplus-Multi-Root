@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.DownloadManager;
 import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
@@ -31,6 +32,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -1579,16 +1581,43 @@ public class MainActivity extends Activity {
                 }
                 sb.append("===== app console =====\n").append(log);
                 String path = null;
+                String name = "oplus-root-" + new java.text.SimpleDateFormat(
+                        "yyyyMMdd-HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".txt";
+                byte[] payload = sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                /* Prefer the shared Download folder so the file shows up in any
+                 * file manager; MediaStore is the only way to write there on
+                 * Android 11+ without MANAGE_EXTERNAL_STORAGE. */
                 try {
-                    File dir = new File(getExternalFilesDir(null), "logs");
-                    if (!dir.exists()) dir.mkdirs();
-                    File out = new File(dir, "run-" + System.currentTimeMillis() + ".txt");
-                    FileOutputStream fos = new FileOutputStream(out);
-                    fos.write(sb.toString().getBytes("UTF-8"));
-                    fos.close();
-                    path = out.getAbsolutePath();
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/OplusRootLogs");
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri != null) {
+                        OutputStream os = getContentResolver().openOutputStream(uri);
+                        if (os != null) {
+                            os.write(payload);
+                            os.close();
+                            path = "Download/OplusRootLogs/" + name;
+                        }
+                    }
                 } catch (Throwable t) {
-                    append("[log] 写入失败: " + t);
+                    append("[log] MediaStore 写入失败: " + t);
+                }
+                if (path == null) {
+                    try {
+                        File dir = new File(getExternalFilesDir(null), "logs");
+                        if (!dir.exists()) dir.mkdirs();
+                        File out = new File(dir, name);
+                        FileOutputStream fos = new FileOutputStream(out);
+                        fos.write(payload);
+                        fos.close();
+                        path = out.getAbsolutePath();
+                    } catch (Throwable t) {
+                        append("[log] 写入失败: " + t);
+                    }
                 }
                 final String p = path;
                 ui.post(new Runnable() {
