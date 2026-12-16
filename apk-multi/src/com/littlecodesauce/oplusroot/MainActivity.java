@@ -554,6 +554,12 @@ public class MainActivity extends Activity {
         busy.setIndeterminateTintList(ColorStateList.valueOf(ACCENT));
         busy.setVisibility(View.GONE);
         logHead.addView(busy, new LinearLayout.LayoutParams(dp(18), dp(18)));
+        TextView export = label("导出", 11f, 0xFF93C5FD);
+        export.setPadding(dp(10), dp(4), dp(8), dp(4));
+        export.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { exportRunLogs(); }
+        });
+        logHead.addView(export);
         TextView diag = label("复制", 11f, BLUE);
         diag.setPadding(dp(10), dp(4), dp(8), dp(4));
         diag.setOnClickListener(new View.OnClickListener() {
@@ -1206,7 +1212,7 @@ public class MainActivity extends Activity {
                 + " CVE99491_SHELL_CMD='" + shellCmd + "'"
                 + " ./tool --mode=real_cred --force-fire --spray 4096"
                 + " --spread 4096 300 --profile ./profile.json --workdir " + work
-                + " 2>&1; rc=$?; echo TOOL_RC=$rc; tail -n 80 tool.log 2>/dev/null; exit $rc";
+                + " 2>&1; rc=$?; echo TOOL_RC=$rc; tail -n 200 tool.log 2>/dev/null; exit $rc";
         return Shz.exec(new String[]{"/system/bin/sh", "-c", runCmd}, baseEnv, "/");
     }
 
@@ -1222,7 +1228,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < 60; i++) {
             Thread.sleep(2000);
             String tail = Shz.exec(new String[]{"/system/bin/sh", "-c",
-                    "tail -n 50 " + logPath + " 2>/dev/null"}, baseEnv, "/");
+                    "tail -n 200 " + logPath + " 2>/dev/null"}, baseEnv, "/");
             if (tail.contains("KSU_LOADED") || tail.contains("ROOT_SHELL_OK")
                     || tail.contains("kernel mismatch")
                     || tail.contains("not supported")) {
@@ -1507,6 +1513,68 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             toastOnUi("打开安装器失败，请到下载目录手动安装");
         }
+    }
+
+    /**
+     * Dumps every chain log to a user-visible file.  The on-screen console only
+     * keeps the tail, so this is the way to hand over a complete run.
+     */
+    private void exportRunLogs() {
+        append("[log] 正在收集完整日志…");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                StringBuilder sb = new StringBuilder();
+                sb.append("# Oplus Multi Root run log\n");
+                sb.append("kernel=").append(release).append('\n');
+                sb.append("manager=").append(managerLabel).append(" (").append(managerPkg).append(")\n");
+                sb.append("device=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+                        .append(" / ").append(Build.DEVICE).append('\n');
+                sb.append("android=").append(Build.VERSION.RELEASE)
+                        .append(" sdk=").append(Build.VERSION.SDK_INT).append("\n\n");
+                String[] files = {
+                        "/data/local/tmp/timer98260.log",
+                        "/data/local/tmp/cve99491_findn5/tool.log",
+                        "/data/local/tmp/cve99491_findn5/late-load.txt",
+                        "/data/local/tmp/cve99491/tool.log"
+                };
+                for (String f : files) {
+                    sb.append("===== ").append(f).append(" =====\n");
+                    String out;
+                    try {
+                        out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                                "cat " + f + " 2>&1 || echo '(missing)'"},
+                                new String[]{"PATH=/system/bin:/system/xbin", "HOME=/"}, "/");
+                    } catch (Throwable t) {
+                        out = "(error) " + t;
+                    }
+                    sb.append(out).append('\n');
+                }
+                sb.append("===== app console =====\n").append(log);
+                String path = null;
+                try {
+                    File dir = new File(getExternalFilesDir(null), "logs");
+                    if (!dir.exists()) dir.mkdirs();
+                    File out = new File(dir, "run-" + System.currentTimeMillis() + ".txt");
+                    FileOutputStream fos = new FileOutputStream(out);
+                    fos.write(sb.toString().getBytes("UTF-8"));
+                    fos.close();
+                    path = out.getAbsolutePath();
+                } catch (Throwable t) {
+                    append("[log] 写入失败: " + t);
+                }
+                final String p = path;
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        if (p == null) {
+                            toastOnUi("导出失败，可用“复制”");
+                        } else {
+                            append("[log] 已导出: " + p);
+                            toastOnUi("日志已导出到 " + p);
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     private void copyDiagnostics() {
