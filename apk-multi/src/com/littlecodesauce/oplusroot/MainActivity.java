@@ -69,12 +69,14 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final int REQ = 1001;
     private static final String[] UPDATE_URLS = {
-            "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            /* Ordered by measured reachability, not by preference:
+             * raw/ghfast/ghproxy routinely time out here, the two proxies below
+             * answer within a few seconds. */
             "https://gh.dpik.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
+            "https://gh-proxy.com/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
             "https://ghproxy.net/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json",
-            "https://github.com/touchscale/Oplus-Multi-Root/releases/latest/download/update.json"
+            "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
     };
 
     /* name passed to Shark, package name, display label */
