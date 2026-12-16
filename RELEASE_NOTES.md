@@ -1,5 +1,7 @@
-# 1.32-multi
+# 1.33-multi
 
-- 修复顶部标题与“检查更新”按钮被状态栏遮挡的问题。
-- 内容区按状态栏与导航栏实际高度自动留出安全边距。
-- 其他界面与提权逻辑不变。
+- 修复 CVE-2026-99491 链参数拼接错误：`CVE99491_SHELL_CMD` 之前被多转义了一层，
+  导致 late-load.sh 路径带上引号，报 `No such file or directory`。
+- Timer 链在 late-load 成功后补上 `ksud install`，用于生成 su 等 userspace 组件。
+- su 检测会依次尝试 /system/bin/su、/debug_ramdisk/su、/data/adb/ksu/bin/su、/data/adb/ksud。
+- 事件 id 配对增加合理性校验，避免在 6.1 上用错误的 id 继续校准。
