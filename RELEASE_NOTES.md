@@ -1,5 +1,7 @@
-# 1.36-multi
+# 1.37-multi
 
-- “导出”按钮改为把完整日志写到 `Download/OplusRootLogs/`，任意文件管理器都能看到。
-- 文件名带时间戳，失败时回退到 App 私有目录并在日志里说明。
-- 日志继续包含内核、管理器、机型、系统版本以及各链路完整输出。
+- Timer 引擎启动时自动探测 tracefs 挂载点：`/sys/kernel/tracing` 不存在时改用
+  `/sys/kernel/debug/tracing`。
+- 6.1.157 上原来所有 trace 写入都落在不存在的路径，trace 缓冲为空，
+  导致 `records=8192 pairs=0`、`page event ids not found`。
+- 日志首行会打印实际使用的 tracefs 路径，方便确认。
