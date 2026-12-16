@@ -279,6 +279,33 @@ public class MainActivity extends Activity {
         return new RippleDrawable(ColorStateList.valueOf(color), content, null);
     }
 
+    /** Status bar / navigation bar heights, so content never sits under them. */
+    private int[] systemBars() {
+        int[] out = new int[2];
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsets ins = getWindow().getDecorView().getRootWindowInsets();
+                if (ins != null) {
+                    android.graphics.Insets bars = ins.getInsets(
+                            android.view.WindowInsets.Type.systemBars());
+                    out[0] = bars.top;
+                    out[1] = bars.bottom;
+                }
+            }
+        } catch (Throwable ignored) {}
+        if (out[0] == 0) {
+            int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (id > 0) out[0] = getResources().getDimensionPixelSize(id);
+        }
+        if (out[1] == 0) {
+            int id = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+            if (id > 0) out[1] = getResources().getDimensionPixelSize(id);
+        }
+        if (out[0] == 0) out[0] = (int) (24 * dm.density);
+        return out;
+    }
+
     private TextView label(String text, float sizeSp, int color) {
         TextView t = new TextView(this);
         t.setText(text);
@@ -298,7 +325,8 @@ public class MainActivity extends Activity {
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(18), dp(20), dp(18), dp(26));
+        content.setPadding(dp(18), dp(20) + systemBars()[0], dp(18),
+                dp(26) + systemBars()[1]);
         root.addView(content, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
