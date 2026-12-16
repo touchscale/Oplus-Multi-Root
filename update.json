@@ -1,15 +1,15 @@
 {
-  "versionCode": 37,
-  "versionName": "1.36-multi",
-  "notes": "# 1.36-multi\n\n- “导出”按钮改为把完整日志写到 `Download/OplusRootLogs/`，任意文件管理器都能看到。\n- 文件名带时间戳，失败时回退到 App 私有目录并在日志里说明。\n- 日志继续包含内核、管理器、机型、系统版本以及各链路完整输出。\n\n本次自动构建\n- 版本：1.36-multi (37)\n- 提交：feat: export logs to Download/OplusRootLogs; add API pusher\n- 构建时间：2026-12-16 19:01 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.36-multi.apk",
+  "versionCode": 38,
+  "versionName": "1.37-multi",
+  "notes": "# 1.37-multi\n\n- Timer 引擎启动时自动探测 tracefs 挂载点：`/sys/kernel/tracing` 不存在时改用\n  `/sys/kernel/debug/tracing`。\n- 6.1.157 上原来所有 trace 写入都落在不存在的路径，trace 缓冲为空，\n  导致 `records=8192 pairs=0`、`page event ids not found`。\n- 日志首行会打印实际使用的 tracefs 路径，方便确认。\n\n本次自动构建\n- 版本：1.37-multi (38)\n- 提交：fix: probe both tracefs mount points for 6.1 timer\n- 构建时间：2026-12-16 19:46 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.37-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.36-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.36-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.36-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.36-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.36-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.36-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.36-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.37-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.37-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.37-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.37-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.37-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.37-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.37-multi.apk"
   ]
 }
