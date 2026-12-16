@@ -11,7 +11,7 @@
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)
 
-APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.24-multi`。
+APK：`com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.25-multi`。
 应用启动时会自动检查 GitHub 更新，也支持 jsDelivr、gh-proxy、ghfast、ghproxy、gh.dpik.top 等中转源；右上角可手动检查更新。
 需要预先安装一个受支持的 Root 管理器，APK 不内置管理器。
 
