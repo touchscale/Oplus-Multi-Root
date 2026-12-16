@@ -1,14 +1,14 @@
 {
-  "versionCode": 48,
-  "versionName": "1.47-multi",
-  "notes": "# 1.47-multi\n\n- 回滚 Ace 6 的 `spray_len` 回 1584：实测 1632 会让 skb 全部落入 kmalloc-4k\n  （own2k=0 own4k=67），根本进不了 input_dev 所在的 2k 缓存。\n- 99491 oracle 只把本进程的分配记录当作命中依据，避免把 kworker 的 kfree\n  记录误读成 alloc（之前 class=7346492957958099541 这类垃圾值即来自此）。\n- 保留 slide 校验。\n\n本次自动构建\n- 版本：1.47-multi (48)\n- 提交：fix: revert Ace6 spray_len to 1584; only own-pid allocs count in oracle\n- 构建时间：2026-12-16 21:46 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.47-multi.apk",
+  "versionCode": 49,
+  "versionName": "1.48-multi",
+  "notes": "# 1.48-multi\n\n- 模块加载成功但 su 尚未生成时，App 会自动拉起所选管理器，并每 2 秒检查一次 su，最长等待 60 秒。\n- 已加载的印记包括 KSU_LOADED、loaded rc=0、[+] ksu ready、modules=1、ladder ok=1。\n- 成功后仍会执行 su -c id 验证，拿到 uid=0 才标记成功。\n\n本次自动构建\n- 版本：1.48-multi (49)\n- 提交：feat: launch manager and poll su after module load\n- 构建时间：2026-12-16 21:58 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.48-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.47-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.47-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.47-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.47-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.47-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.47-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.48-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.48-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.48-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.48-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.48-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.48-multi.apk"
   ]
 }
