@@ -18,11 +18,15 @@ The kernel has `uhid_device_add_worker`, so the uhid path exists.
 
 ## 98260
 
-Timer profile for g242 was already present; re-derived from this boot image
-and matched field by field, except `selinux_blob_off`:
+Timer profile for g242 was already present and re-derived field by field.
 
-- BTF says `task_security_struct.osid = 0`, `sid = 4`, so the correct value is
-  `0x0` (writing sid at blob+0 / blob+4).
-- The old entry had `0x8`; it is corrected to `0x0` in this change.
+`selinux_blob_off` stays at the upstream measured `0x8`:
+
+- BTF reports `task_security_struct.osid = 0` / `sid = 4`, but that is the
+  offset *inside* `task_security_struct`. `cred->security` points at the LSM
+  blob, and SELinux's struct does not necessarily start at blob+0, so the
+  blob base offset must stay at the measured value.
+- An earlier change set it to `0x0` from the BTF numbers alone; that was
+  wrong and has been reverted.
 
 `timer_site = 0xffffffc0803718f4`, `copy_process_low21 = 0xe94a4`.
