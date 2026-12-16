@@ -1,15 +1,15 @@
 {
-  "versionCode": 41,
-  "versionName": "1.40-multi",
-  "notes": "# 1.40-multi\n\n- Timer 等待时间从 120 秒延长到 360 秒，每 30 秒输出一次进度。\n- 结束条件改为识别真实阶段标记：KSU_LOADED、KSU_MISSING、child report、\n  su works via、no working su、base calibration failed、cred leak failed。\n- 之前 120 秒截断会让仍在 plant 阶段的运行被误判为失败。\n\n本次自动构建\n- 版本：1.40-multi (41)\n- 提交：feat: wait up to 360s for timer chain and match stage markers\n- 构建时间：2026-12-16 20:31 (UTC+8)",
-  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.40-multi.apk",
+  "versionCode": 42,
+  "versionName": "1.41-multi",
+  "notes": "# 1.41-multi\n\n- Timer 的事件 id 改为按 ring buffer 记录结构解析：从每条记录的头部取长度、\n  从 trace_entry 取 type 与 pid，再只在该记录 payload 内找 pfn。\n- 这修复了固定偏移扫描把 mm_page_free 的 id 读成 1885300067 这类垃圾值的问题，\n  旧逻辑在 6.1.157 和 6.6.118-ge106 上都出现过。\n- 记录解析失败时才回退到原来的偏移扫描（8/12/16/4/20/24），6.6/6.12/6.18 不受影响。\n- 更新检查源的顺序按实测调整：raw / ghfast / ghproxy 经常超时，改为先请求\n  gh.dpik.top 与 gh-proxy.com。\n\n本次自动构建\n- 版本：1.41-multi (42)\n- 提交：fix: parse trace ring-buffer records for event ids; reorder update sources\n- 构建时间：2026-12-16 20:56 (UTC+8)",
+  "apk": "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.41-multi.apk",
   "mirrors": [
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.40-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.40-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.40-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.40-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.40-multi/Oplus-Multi-Root.apk",
-    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.40-multi/Oplus-Multi-Root.apk",
-    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.40-multi.apk"
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.41-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.41-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.41-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.41-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.41-multi/Oplus-Multi-Root.apk",
+    "https://ghfast.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.41-multi/Oplus-Multi-Root.apk",
+    "https://fastly.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.41-multi.apk"
   ]
 }
