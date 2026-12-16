@@ -217,6 +217,11 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
 
         restoreLog();
+        try {
+            PackageInfo startupPi = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0);
+            append("[app] " + startupPi.versionName + " (" + startupPi.versionCode + ")");
+        } catch (Throwable ignored) {}
         append("等待操作。请先检查 Shizuku 并授权。");
         if (switched) {
             append("上次漏洞 " + lastId + " 未成功或导致重启；检测到新开机，已默认切换到 "
@@ -1610,6 +1615,16 @@ public class MainActivity extends Activity {
             @Override public void run() {
                 StringBuilder sb = new StringBuilder();
                 sb.append("# Oplus Multi Root run log\n");
+                sb.append("app=").append(getPackageName());
+                try {
+                    PackageInfo pi = getPackageManager()
+                            .getPackageInfo(getPackageName(), 0);
+                    sb.append(" version=").append(pi.versionName)
+                      .append(" (").append(pi.versionCode).append(")");
+                } catch (Throwable t) {
+                    sb.append(" version=unknown");
+                }
+                sb.append('\n');
                 sb.append("kernel=").append(release).append('\n');
                 sb.append("manager=").append(managerLabel).append(" (").append(managerPkg).append(")\n");
                 sb.append("device=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
