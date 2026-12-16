@@ -1,14 +1,14 @@
 {
-  "versionCode": 46,
-  "versionName": "1.45-multi",
-  "notes": "# 1.45-multi\n\n- 运行日志写入 App 私有目录的 last-run.log，重启后仍可导出上次记录。\n- 启动时把上次日志以“上次运行日志”分隔符载入界面。\n- 导出时若 Shizuku 未运行，跳过 /data/local/tmp 读取并注明，不再输出空指针异常。\n- 清空日志会同时删除持久化文件。\n\n本次自动构建\n- 版本：1.45-multi (46)\n- 提交：fix: persist run logs across reboots; skip remote read when Shizuku is down\n- 构建时间：2026-12-16 21:33 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.45-multi.apk",
+  "versionCode": 47,
+  "versionName": "1.46-multi",
+  "notes": "# 1.46-multi\n\n- 99491 tool 在 oracle 之前加入 KASLR slide 校验：\n  2MB 对齐、worker 落在内核镜像地址区间、低 21 位与 profile 符号一致。\n- 校验不通过会直接中止，不再带着错误地址进入 oracle 甚至写入内核。\n- 校验通过会打印 `slide check: aligned=yes low21=ok range=ok`。\n\n本次自动构建\n- 版本：1.46-multi (47)\n- 提交：feat: validate KASLR slide before oracle\n- 构建时间：2026-12-16 21:36 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.46-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.45-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.45-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.45-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.45-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.45-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.45-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.46-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.46-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.46-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.46-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.46-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.46-multi.apk"
   ]
 }
