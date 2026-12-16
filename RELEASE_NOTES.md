@@ -1,7 +1,7 @@
-# 1.30-multi
+# 1.31-multi
 
-- 回滚 g242（OnePlus 15/15T、GT8 Pro 106）的 Timer `selinux_blob_off` 到上游实测值 0x8。
-  上一版按 BTF 改成 0x0 是误判：BTF 的 osid/sid 是 task_security_struct 内部偏移，
-  不是 cred->security 指向的 LSM blob 基址。
-- 保留 1.29 的多偏移 trace 探测（先试 8，不影响 6.6/6.12/6.18）。
-- 保留 BakaSU 命名与定时器链路的管理器包名修正。
+- Timer 引擎改为优先从 tracefs 的 `format` 文件读取 mm_page_alloc / mm_page_free 的事件 id，
+  这是权威来源，不再依赖记录字段布局。
+- 6.1.157 上原来的滑动窗口解析把 free id 读成了无意义的值，导致 base 校准失败；
+  现在会直接用 tracefs 给出的 id。
+- format 不可读时保留原有扫描，并继续按 8/12/16/4/20/24 尝试，6.6/6.12/6.18 仍优先用 8。
