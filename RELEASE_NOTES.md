@@ -1,6 +1,6 @@
-# 1.81-multi
+# 1.82-multi
 
-- 新增 OnePlus Turbo 7 Pro 17.0.2.301 适配：内核 6.12.69-android16-6-gb1d12d482d76-ab16966461-4k，
-  与已有 CPH2841 gb1d 为同一构建。
-- 为该构建补充 Timer profile（timer_site 0xffffffc080368534、copy_process 0xf5df4），
-  App 中新增 Timer 选项；原有 99491 WACOM 与 Shark 链保持不变。
+- 针对实际设备内核 6.12.69-g5fd39602326e-ab16372235（PLG110 17.0.2.301）新增：
+  - CVE-2026-99491 uhidroot 标定 profile（由官方 g5fd kernel.img 生成，ok=true problems=[]）
+  - CVE-2026-98260 Timer profile（timer_site 0xffffffc08035783c、copy_process 0xf4320）
+  - 保留原有 Shark 与旧 WACOM 选项。
