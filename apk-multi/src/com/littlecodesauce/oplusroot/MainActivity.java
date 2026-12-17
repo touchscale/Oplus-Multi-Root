@@ -1353,7 +1353,7 @@ public class MainActivity extends Activity {
         /* ---- CVE-2026-99491 ---- */
         if (rel.equals("6.12.69-android16-6-g5fd39602326e-ab16372235-4k")) {
             out.add(new Option("cve99491-g5fd", "CVE-2026-99491",
-                    "OPPO Find X9 Pro 17.0.2.301 g5fd 标定 profile", "uhidroot",
+                    "Find X9 Pro 301 / OnePlus Turbo 7 306 g5fd 标定 profile", "uhidroot",
                     "profile_g5fd_stock.json", "", ""));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
@@ -1428,7 +1428,7 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro / Find X8s 系列 profile"));
         } else if (rel.equals("6.12.69-android16-6-g5fd39602326e-ab16372235-4k")) {
             out.add(timer("timer98260-g5fd",
-                    "Timer 独立实现 · OPPO Find X9 Pro 17.0.2.301 g5fd profile"));
+                    "Timer 独立实现 · Find X9 Pro 301 / OnePlus Turbo 7 306 g5fd profile"));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             // The 6.12.69 runner also carries the gb1d 98260 profile.
             out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",

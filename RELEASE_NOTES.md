@@ -1,7 +1,5 @@
-# 1.83-multi
+# 1.84-multi
 
-- 移除 g5fd（OPPO Find X9 Pro 17.0.2.301）上已实测失败的旧选项：
-  - wacom99491-g5fd
-  - shark98260-libk61269.so
-- 只保留 uhidroot 99491 与 Timer 两条新链，并把机型文案改为 Find X9 Pro。
-- 修正 gb1d Timer 文案，去掉不准确的“OnePlus Turbo 7 Pro”标注。
+- 新增 OnePlus Turbo 7 17.0.2.306：内核 6.12.69-android16-6-g5fd39602326e-ab16372235-4k，
+  与 OPPO Find X9 Pro 17.0.2.301 为同一内核构建，直接复用现有 uhidroot 99491 与 Timer profiles。
+- g5fd 选项文案更新为 “Find X9 Pro 301 / OnePlus Turbo 7 306”。
