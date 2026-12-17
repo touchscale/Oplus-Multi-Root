@@ -1,14 +1,14 @@
 {
-  "versionCode": 75,
-  "versionName": "1.74-multi",
-  "notes": "# 1.74-multi\n\n- 配对成功后丢弃配对前的连接端口并重新用 mDNS 发现 `_adb-tls-connect._tcp`，\n  因为无线调试在配对后通常会重启连接服务、端口变化。\n- 连接失败时同样清空端口、重新发现再试，避免一直用旧端口。\n- wadb.log 记录 connect start/result 与异常。\n\n本次自动构建\n- 版本：1.74-multi (75)\n- 提交：fix: rediscover connect port after wireless pairing\n- 构建时间：2026-12-17 13:32 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.74-multi.apk",
+  "versionCode": 76,
+  "versionName": "1.75-multi",
+  "notes": "# 1.75-multi\n\n- 无线 ADB 连接成功后立即撤回配对通知，并停止配对服务。\n- 通过广播通知主界面刷新：Shizuku 芯片变为“无线 ADB 已连接”，运行状态变为“就绪”，并重新检查管理器。\n- 回到 App 时（onResume）也会按无线 ADB 状态刷新界面。\n\n本次自动构建\n- 版本：1.75-multi (76)\n- 提交：feat: update UI state and cancel notification after wireless ADB connects\n- 构建时间：2026-12-17 13:37 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.75-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.74-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.74-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.74-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.74-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.74-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.74-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.75-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.75-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.75-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.75-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.75-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.75-multi.apk"
   ]
 }
