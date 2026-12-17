@@ -1319,7 +1319,8 @@ public class MainActivity extends Activity {
         append("[*] 部署 99491 资产: " + prep.trim());
         String runCmd = "cd /data/local/tmp/cve99491 && CVE99491_KSU_MANAGER=" + managerPkg
                 + " ./exp --mode=real_cred --ksu "
-                + "--spread 6144 500 --profile ./profile.json 2>&1";
+                + "--spread 6144 500 --profile ./profile.json 2>&1"
+                + " | tee /data/local/tmp/cve99491/exp.log";
         return Shz.exec(new String[]{"/system/bin/sh", "-c", runCmd}, baseEnv, "/");
     }
 
@@ -1699,7 +1700,9 @@ public class MainActivity extends Activity {
                         "/data/local/tmp/timer98260.log",
                         "/data/local/tmp/cve99491_findn5/tool.log",
                         "/data/local/tmp/cve99491_findn5/late-load.txt",
-                        "/data/local/tmp/cve99491/tool.log"
+                        "/data/local/tmp/cve99491/tool.log",
+                        "/data/local/tmp/cve99491/exp.log",
+                        "/data/local/tmp/shark_last.log"
                 };
                 for (String f : files) {
                     sb.append("===== ").append(f).append(" =====\n");
@@ -1914,8 +1917,17 @@ public class MainActivity extends Activity {
                         append("[*] 内核: " + release);
                         append("[*] 引擎: " + opt.lib + " " + opt.arg);
                         append("[*] 开始执行，请保持 App 在前台…");
-                        append(Shz.exec(cmd.toArray(new String[0]),
-                                env.toArray(new String[0]), nativeDir));
+                        {
+                            StringBuilder sh = new StringBuilder();
+                            for (String c : cmd) {
+                                if (sh.length() > 0) sh.append(' ');
+                                sh.append('\'').append(c.replace("'", "'\\''")).append('\'');
+                            }
+                            sh.append(" 2>&1 | tee /data/local/tmp/shark_last.log");
+                            chainOut = Shz.exec(new String[]{"/system/bin/sh", "-c", sh.toString()},
+                                    env.toArray(new String[0]), nativeDir);
+                            append(chainOut);
+                        }
                     }
 
                     String suCmd = "for su in /system/bin/su /debug_ramdisk/su "
