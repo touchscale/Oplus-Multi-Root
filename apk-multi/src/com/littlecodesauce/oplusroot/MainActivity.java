@@ -1158,7 +1158,7 @@ public class MainActivity extends Activity {
                     "profile_ace6_ge10635625ae9.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(new Option("cve99491-ace3pro", "CVE-2026-99491",
-                    "一加 Ace 3 Pro 6.1 标定 profile", "uhidroot",
+                    "一加 Ace 3 Pro / GT Neo6 系列 6.1 标定 profile", "uhidroot",
                     "profile_ace3pro_gfa18a61ca1b1.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
             out.add(new Option("cve99491-gt5pro", "CVE-2026-99491",
@@ -1191,7 +1191,7 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-13t", "Timer 独立实现 · 一加13T 实测 profile"));
             out.add(shark("shark98260-13t", "Shark-en 6.6.118 原生链", row));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
-            out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro 6.1 profile"));
+            out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / GT Neo6 系列 6.1 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
             out.add(timer("timer98260-gt5pro", "Timer 独立实现 · realme GT5 Pro 6.1 profile"));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
