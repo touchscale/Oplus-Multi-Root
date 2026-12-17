@@ -1667,7 +1667,12 @@ public class MainActivity extends Activity {
                         @Override public String call() { return fetchText(url, 2000, 2800); }
                     });
                 }
-                long deadline = System.currentTimeMillis() + 4000;
+                /* Different mirrors can serve different cached update.json
+                 * versions.  Wait for every mirror (up to the deadline) and
+                 * pick the highest versionCode instead of stopping at the
+                 * first mirror that happens to report something newer. */
+                long deadline = System.currentTimeMillis() + 5000;
+                int received = 0;
                 for (int i = 0; i < UPDATE_URLS.length; i++) {
                     long remain = deadline - System.currentTimeMillis();
                     if (remain <= 0) break;
@@ -1675,6 +1680,7 @@ public class MainActivity extends Activity {
                         java.util.concurrent.Future<String> f =
                                 done.poll(remain, java.util.concurrent.TimeUnit.MILLISECONDS);
                         if (f == null) break;
+                        received++;
                         String body = f.get();
                         if (body == null) continue;
                         JSONObject o = new JSONObject(body);
@@ -1683,13 +1689,12 @@ public class MainActivity extends Activity {
                             best = o;
                             bestCode = code;
                         }
-                        if (code > current) break;
-                        if (best != null) {
-                            long soft = System.currentTimeMillis() + 1200;
-                            if (soft < deadline) deadline = soft;
-                        }
                     } catch (Throwable ignored) {
                     }
+                }
+                if (received > 0 && best != null && !silent) {
+                    append("[update] 已汇总 " + received + " 个更新源，最高版本 "
+                            + best.optString("versionName", "") + " (" + bestCode + ")");
                 }
                 pool.shutdownNow();
                 final JSONObject result = best;

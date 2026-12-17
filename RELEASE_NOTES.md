@@ -1,5 +1,4 @@
-# 1.78-multi
+# 1.79-multi
 
-- 新增 realme GT8 Pro 16.0.10.501 适配：内核 6.12.23-android16-5-gb2a876903b49-ab14541642-4k。
-- Timer profile 由 boot.img 推导；该内核在 dup_task_struct 中分配 task_struct，copy_process_low21=0xcfd98。
-- 新增 99491 标定 profile（ok=true problems=[]），提供 CVE-2026-99491 与 Timer 两条链。
+- 优化更新检查：多个更新源可能返回不同（缓存）版本的 update.json，现在会等全部源返回并选最高 versionCode 的版本，不再遇到第一个“比当前新”的就提前退出。
+- 手动检查时会打印汇总的更新源数量与最高版本。
