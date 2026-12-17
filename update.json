@@ -1,14 +1,14 @@
 {
-  "versionCode": 60,
-  "versionName": "1.59-multi",
-  "notes": "# 1.59-multi\n\n- 新增 realme GT5 Pro 17.0.0.120（6.1.157-android14-11-o-gdb34703cc893）的 Timer profile。\n- 该构建目前只有 CVE-2026-98260 Timer 链；99491 暂无 6.1 runner。\n- Timer 偏移由 boot.img 实测推导：timer_site 0xffffffc00844bc08、copy_process 0x1e7400。\n\n本次自动构建\n- 版本：1.59-multi (60)\n- 提交：feat: add realme GT5 Pro 120 timer profile\n- 构建时间：2026-12-17 09:47 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.59-multi.apk",
+  "versionCode": 61,
+  "versionName": "1.60-multi",
+  "notes": "# 1.60-multi\n\n- 为 6.1 内核加入 CVE-2026-99491 支持（一加 Ace 3 Pro、真我 GT5 Pro 120）。\n- 实测得到 6.1 的 KCFI typeid 与 6.6 相同：handler->events=0xc9803d90、handler->event=0xf756b983。\n- 用 boot.img 标定生成两份 6.1 profile，timer/符号/偏移由 BTF 与 kallsyms 推导；\n  6.1 上 input_handle 没有 handle_events 字段，沿用 6.6 的路径。\n- 标定器源码加入 6.1 家族与 KCFI 表，新增 templates/6.1.json。\n- 注意：6.1 的 99491 链还需要真机实测，未验证前有失败风险。\n\n本次自动构建\n- 版本：1.60-multi (61)\n- 提交：feat: 6.1 99491 profiles and KCFI typeids\n- 构建时间：2026-12-17 09:56 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.60-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.59-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.59-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.59-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.59-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.59-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.59-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.60-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.60-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.60-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.60-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.60-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.60-multi.apk"
   ]
 }
