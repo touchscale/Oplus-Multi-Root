@@ -60,6 +60,10 @@ public class WirelessDebugService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? ACTION_START : intent.getAction();
         if (ACTION_PAIR.equals(action)) {
+            if (!running) {
+                running = true;
+                startDiscovery();
+            }
             String code = intent.getStringExtra(KEY_CODE);
             if (code != null && !code.trim().isEmpty()) onPairReply(code.trim());
             return START_STICKY;
@@ -70,18 +74,6 @@ public class WirelessDebugService extends Service {
         if (!running) {
             running = true;
             startDiscovery();
-            final int[] tries = {0};
-            main.postDelayed(new Runnable() {
-                @Override public void run() {
-                    boolean need;
-                    synchronized (lock) { need = (pairPort <= 0 || connPort <= 0); }
-                    if (need && running && tries[0]++ < 20) {
-                        stopDiscovery();
-                        startDiscovery();
-                        main.postDelayed(this, 3000);
-                    }
-                }
-            }, 3000);
         }
         return START_STICKY;
     }
@@ -122,6 +114,10 @@ public class WirelessDebugService extends Service {
                             InetAddress a = i.getHost();
                             String h = a != null ? a.getHostAddress() : "127.0.0.1";
                             final int p = i.getPort();
+                            if (!isLocalAddress(h)) {
+                                Log.i(TAG, "ignore non-local service " + h + ":" + p);
+                                return;
+                            }
                             synchronized (lock) {
                                 if (forPair) { pairHost = h; pairPort = p; }
                                 else { connHost = h; connPort = p; }
@@ -145,6 +141,13 @@ public class WirelessDebugService extends Service {
             @Override public void onDiscoveryStopped(String t) {}
             @Override public void onStartDiscoveryFailed(String t, int err) {
                 Log.w(TAG, "discovery start fail " + err + " " + t);
+                final boolean fp = forPair;
+                main.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (running) discover(fp ? "_adb-tls-pairing._tcp"
+                                : "_adb-tls-connect._tcp", fp);
+                    }
+                }, 2000);
             }
             @Override public void onStopDiscoveryFailed(String t, int err) {}
         };
@@ -154,6 +157,21 @@ public class WirelessDebugService extends Service {
         } catch (Throwable t) {
             Log.w(TAG, "discover throw", t);
         }
+    }
+
+    private boolean isLocalAddress(String host) {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> ifs =
+                    java.net.NetworkInterface.getNetworkInterfaces();
+            while (ifs != null && ifs.hasMoreElements()) {
+                java.util.Enumeration<java.net.InetAddress> addrs =
+                        ifs.nextElement().getInetAddresses();
+                while (addrs.hasMoreElements()) {
+                    if (addrs.nextElement().getHostAddress().equals(host)) return true;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     // ---- pairing / connecting ---------------------------------------------
@@ -171,7 +189,12 @@ public class WirelessDebugService extends Service {
         final String host;
         final int port;
         synchronized (lock) {
-            if (pairing || paired || pendingCode == null || pairPort <= 0) return;
+            if (pairing || paired || pendingCode == null) return;
+            if (pairPort <= 0) {
+                updateNotification("等待配对端口",
+                        "请打开“使用配对码配对设备”弹窗，App 正在通过 mDNS 查找端口");
+                return;
+            }
             pairing = true;
             code = pendingCode;
             host = pairHost;
