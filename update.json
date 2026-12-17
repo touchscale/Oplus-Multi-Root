@@ -1,14 +1,14 @@
 {
-  "versionCode": 71,
-  "versionName": "1.70-multi",
-  "notes": "# 1.70-multi\n\n- 修复无线调试配对一直停在“正在配对”：\n  - mDNS 发现不再每 3 秒 stop/start（Android 17 上会不断取消查询，永远发现不到端口）。\n  - 只保留持续发现，启动失败时隔 2 秒重试。\n  - 配对端口未发现时通知会提示“请打开使用配对码配对设备弹窗”。\n  - 服务被系统重建时同样会重新开始发现。\n\n本次自动构建\n- 版本：1.70-multi (71)\n- 提交：fix: keep mDNS discovery running during wireless pairing\n- 构建时间：2026-12-17 13:13 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.70-multi.apk",
+  "versionCode": 72,
+  "versionName": "1.71-multi",
+  "notes": "# 1.71-multi\n\n- 无线调试配对地址固定使用 127.0.0.1，避免 mDNS 解析出的 IPv6 链路本地地址带 scope 导致连接失败。\n- Android 16+ 请求 ACCESS_LOCAL_NETWORK 运行时权限，权限结果返回后再启动配对通知与 mDNS 发现。\n- mDNS 事件写入 files/wadb.log，导出日志时一并附带，方便排查“等待配对端口”。\n\n本次自动构建\n- 版本：1.71-multi (72)\n- 提交：fix: wireless pairing loopback host, local network permission and wadb log\n- 构建时间：2026-12-17 13:19 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.71-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.70-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.70-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.70-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.70-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.70-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.70-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.71-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.71-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.71-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.71-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.71-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.71-multi.apk"
   ]
 }
