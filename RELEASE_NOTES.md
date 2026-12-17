@@ -1,4 +1,5 @@
-# 1.53-multi
+# 1.54-multi
 
-- 导出日志头部新增系统信息：`rom=`（ColorOS/RealmeUI 版本）、`display=`、`incremental=`、`fingerprint=`。
-- 启动时的运行日志新增 `[os] Android 17 (sdk 37) / <ROM> / <build display>`。
+- 导出日志新增 `name=` 字段，显示设备营销名（如“一加 Ace 6”）。
+- 启动日志和复制出的诊断信息同样带上设备名。
+- 优先读取系统属性 ro.product.marketname 等，取不到时按机型代号映射。

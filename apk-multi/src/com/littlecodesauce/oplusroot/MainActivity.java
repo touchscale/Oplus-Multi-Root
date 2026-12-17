@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
         append("[os] Android " + Build.VERSION.RELEASE + " (sdk " + Build.VERSION.SDK_INT
                 + ") / " + sysProp("ro.build.version.oplusrom", "unknown")
-                + " / " + Build.DISPLAY);
+                + " / " + Build.DISPLAY + " / " + deviceName());
         append("等待操作。请先检查 Shizuku 并授权。");
         if (switched) {
             append("上次漏洞 " + lastId + " 未成功或导致重启；检测到新开机，已默认切换到 "
@@ -761,6 +761,26 @@ public class MainActivity extends Activity {
             if (row[0].equals(release)) return row;
         }
         return null;
+    }
+
+    /** Marketing name for this device, e.g. "一加 Ace 6". */
+    private String deviceName() {
+        String[] keys = {
+                "ro.product.marketname", "ro.product.oplus.marketname",
+                "ro.product.vendor.marketname", "ro.vendor.product.marketname",
+                "ro.product.model.marketname", "ro.product.odm.marketname"
+        };
+        for (String k : keys) {
+            String v = sysProp(k, "");
+            if (!v.isEmpty() && !v.equalsIgnoreCase(Build.MODEL)) return v;
+        }
+        String m = Build.MODEL;
+        if (m.contains("PLQ110")) return "一加 Ace 6";
+        if (m.contains("PJX110")) return "一加 Ace 3 Pro";
+        if (m.contains("PLK110")) return "一加 15";
+        if (m.contains("PKX110")) return "一加 13T";
+        if (m.contains("CPH2649") || m.contains("CPH2653")) return "一加 13";
+        return m;
     }
 
     /** Read a system property through getprop; empty when the ROM lacks it. */
@@ -1650,6 +1670,7 @@ public class MainActivity extends Activity {
                 sb.append("manager=").append(managerLabel).append(" (").append(managerPkg).append(")\n");
                 sb.append("device=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                         .append(" / ").append(Build.DEVICE).append('\n');
+                sb.append("name=").append(deviceName()).append('\n');
                 sb.append("android=").append(Build.VERSION.RELEASE)
                         .append(" sdk=").append(Build.VERSION.SDK_INT).append('\n');
                 sb.append("rom=").append(sysProp("ro.build.version.oplusrom", "unknown"))
@@ -1738,6 +1759,7 @@ public class MainActivity extends Activity {
         String opt = options.isEmpty() ? "none" : options.get(selectedOption).title;
         String text = "kernel=" + release
                 + "\nmodel=" + Build.MANUFACTURER + " " + Build.MODEL
+                + "\nname=" + deviceName()
                 + "\ndevice=" + Build.DEVICE
                 + "\nproduct=" + Build.PRODUCT
                 + "\nmanager=" + managerLabel + " (" + managerName + ", " + managerPkg + ")"
