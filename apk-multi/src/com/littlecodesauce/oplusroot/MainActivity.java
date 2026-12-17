@@ -118,6 +118,8 @@ public class MainActivity extends Activity {
             {"6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k", "libk66118.so", "run", ""},
             // OnePlus 13T ColorOS 17.0.2.300
             {"6.6.118-android15-8-ge10635625ae9-abogki577807702-4k", "libk66118_13t.so", "run", ""},
+            // OnePlus 13 16.0.10.501 (6.6.118 g93e223c276e7)
+            {"6.6.118-android15-8-g93e223c276e7-abogki500782043-4k", "libk66118.so", "run", ""},
             {"6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k", "libk66118.so", "run", ""},
             // 6.12.38 - Ace6T / Realme Neo8
             {"6.12.38-android16-5-g844001fb8721-ab14552068-4k", "libk61238.so", "run", ""},
@@ -1156,6 +1158,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 6.6.118 标定 profile", "uhidroot",
                     "profile_ace6_ge10635625ae9.json", "", ""));
+        } else if (rel.equals("6.6.118-android15-8-g93e223c276e7-abogki500782043-4k")) {
+            out.add(new Option("cve99491-op13-501", "CVE-2026-99491",
+                    "一加 13 16.0.10.501 标定 profile", "uhidroot",
+                    "profile_op13_g93e223c276e7.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(new Option("cve99491-ace3pro", "CVE-2026-99491",
                     "一加 Ace 3 Pro / GT Neo6 系列 6.1 标定 profile", "uhidroot",
@@ -1199,6 +1205,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-g242", "Timer 独立实现 · GT8 Pro profile"));
         } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
             out.add(timer("timer98260-ace6", "Timer 独立实现 · Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 profile"));
+        } else if (rel.equals("6.6.118-android15-8-g93e223c276e7-abogki500782043-4k")) {
+            out.add(timer("timer98260-op13-501", "Timer 独立实现 · 一加 13 16.0.10.501 profile"));
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列）", row));
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(timer("timer98260-findn5", "Timer 独立实现 · Find N5 profile"));
