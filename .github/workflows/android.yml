@@ -58,6 +58,13 @@ jobs:
           chmod +x apk-multi/build_apk.sh
           apk-multi/build_apk.sh
 
+      - name: Name built APK with version
+        run: |
+          VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' apk-multi/AndroidManifest.xml | head -1)
+          test -f "dist/Oplus Root_${VERSION}.apk"
+          cp "dist/Oplus Root_${VERSION}.apk" dist/Oplus-Multi-Root.apk
+          ls -l dist/*.apk
+
       - name: Generate update manifest
         id: meta
         run: |
@@ -125,7 +132,7 @@ jobs:
         with:
           name: Oplus-Multi-Root-apk
           path: |
-            dist/Oplus-Multi-Root.apk
+            dist/Oplus*.apk
             dist/update.json
           if-no-files-found: error
 
