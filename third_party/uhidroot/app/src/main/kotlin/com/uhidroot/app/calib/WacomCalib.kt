@@ -95,6 +95,7 @@ internal object WacomCalib {
      */
     val KCFI_BY_FAMILY: Map<String, Pair<Long, Long>> = mapOf(
         // family -> (kcfi_handle_events, kcfi_handler_event)
+        "6.1" to (0xc9803d90L to 0xf756b983L),
         "6.6" to (0xc9803d90L to 0xf756b983L),
         "6.12" to (0xb87c5ccbL to 0x76675260L),
         "6.18" to (0xb87c5ccbL to 0x76675260L),
