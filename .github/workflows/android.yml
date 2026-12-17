@@ -144,7 +144,7 @@ jobs:
           name: ${{ steps.meta.outputs.version_name }}
           body_path: dist/RELEASE_NOTES.md
           files: |
-            dist/Oplus-Multi-Root.apk
+            dist/Oplus*.apk
             dist/update.json
           make_latest: true
 
