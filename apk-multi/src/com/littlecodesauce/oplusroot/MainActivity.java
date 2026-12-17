@@ -222,6 +222,9 @@ public class MainActivity extends Activity {
                     .getPackageInfo(getPackageName(), 0);
             append("[app] " + startupPi.versionName + " (" + startupPi.versionCode + ")");
         } catch (Throwable ignored) {}
+        append("[os] Android " + Build.VERSION.RELEASE + " (sdk " + Build.VERSION.SDK_INT
+                + ") / " + sysProp("ro.build.version.oplusrom", "unknown")
+                + " / " + Build.DISPLAY);
         append("等待操作。请先检查 Shizuku 并授权。");
         if (switched) {
             append("上次漏洞 " + lastId + " 未成功或导致重启；检测到新开机，已默认切换到 "
@@ -758,6 +761,24 @@ public class MainActivity extends Activity {
             if (row[0].equals(release)) return row;
         }
         return null;
+    }
+
+    /** Read a system property through getprop; empty when the ROM lacks it. */
+    private String sysProp(String key, String fallback) {
+        try {
+            Process p = new ProcessBuilder("/system/bin/getprop", key)
+                    .redirectErrorStream(true).start();
+            java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(p.getInputStream(), "UTF-8"));
+            String line = br.readLine();
+            br.close();
+            p.waitFor();
+            if (line != null) {
+                line = line.trim();
+                if (!line.isEmpty()) return line;
+            }
+        } catch (Throwable ignored) {}
+        return fallback;
     }
 
     private void persistLog(String line) {
@@ -1630,7 +1651,12 @@ public class MainActivity extends Activity {
                 sb.append("device=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                         .append(" / ").append(Build.DEVICE).append('\n');
                 sb.append("android=").append(Build.VERSION.RELEASE)
-                        .append(" sdk=").append(Build.VERSION.SDK_INT).append("\n\n");
+                        .append(" sdk=").append(Build.VERSION.SDK_INT).append('\n');
+                sb.append("rom=").append(sysProp("ro.build.version.oplusrom", "unknown"))
+                        .append('\n');
+                sb.append("display=").append(Build.DISPLAY).append('\n');
+                sb.append("incremental=").append(Build.VERSION.INCREMENTAL).append('\n');
+                sb.append("fingerprint=").append(Build.FINGERPRINT).append("\n\n");
                 String[] files = {
                         "/data/local/tmp/timer98260.log",
                         "/data/local/tmp/cve99491_findn5/tool.log",
