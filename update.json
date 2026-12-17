@@ -1,14 +1,14 @@
 {
-  "versionCode": 64,
-  "versionName": "1.63-multi",
-  "notes": "# 1.63-multi\n\n- OPPO Find X8s / Find X8s+ 17.0.2.300 与 Find X10 E / Reno17 Pro 同为 6.6.118 gec30016c2cfd，\n  复用已有 99491 与 Timer profile；两份 boot 重标定与 ec300 profile 逐键一致。\n- 选项文案补充 Find X8s 系列。\n\n本次自动构建\n- 版本：1.63-multi (64)\n- 提交：docs: include Find X8s series in ec300 labels\n- 构建时间：2026-12-17 10:08 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.63-multi.apk",
+  "versionCode": 65,
+  "versionName": "1.64-multi",
+  "notes": "# 1.64-multi\n\n- OPPO Find X8 Ultra / 卫星通信版 17.0.2.300 为一加 Ace 6 同款内核 6.6.118 ge10635625ae9，\n  复用已有 99491、Timer、Shark 6.6.118 原生链；两份 boot 重标定与现有 profile 逐键一致。\n- 选项文案补充 Find X8 Ultra 系列。\n\n本次自动构建\n- 版本：1.64-multi (65)\n- 提交：docs: include Find X8 Ultra series in ge106 labels\n- 构建时间：2026-12-17 10:23 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.64-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.63-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.63-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.63-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.63-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.63-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.63-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.64-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.64-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.64-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.64-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.64-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.64-multi.apk"
   ]
 }
