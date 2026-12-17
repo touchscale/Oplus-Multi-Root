@@ -110,6 +110,8 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-gaf313efe1149", "libkace5.so", "ksu", "yes"},
             // OnePlus Ace 3 Pro ColorOS 17.0.1.200 (98260 Timer only)
             {"6.1.157-android14-11-o-gfa18a61ca1b1", "libtimer98260.so", "timer", ""},
+            // realme GT5 Pro ColorOS 17.0.0.120 (98260 Timer only)
+            {"6.1.157-android14-11-o-gdb34703cc893", "libtimer98260.so", "timer", ""},
             // 6.6.118 - OnePlus 13 / Ace6 / Find X8 Ultra / Realme GT8 / K13 ...
             {"6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k", "libk66118.so", "run", ""},
             {"6.6.118-android15-8-gb1422e39c313-abogki552867473-4k", "libk66118.so", "run", ""},
@@ -1157,6 +1159,9 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(new Option("cve99491-ace3pro", "CVE-2026-99491",
                     "该 6.1 构建暂无 99491 runner", "unavailable", "", "", "", false));
+        } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
+            out.add(new Option("cve99491-gt5pro", "CVE-2026-99491",
+                    "该 6.1 构建暂无 99491 runner", "unavailable", "", "", "", false));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
             out.add(new Option("cve99491-gt8pro", "CVE-2026-99491",
                     "GT8 Pro 6.12.69 标定 profile", "uhidroot",
@@ -1185,6 +1190,8 @@ public class MainActivity extends Activity {
             out.add(shark("shark98260-13t", "Shark-en 6.6.118 原生链", row));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro 6.1 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
+            out.add(timer("timer98260-gt5pro", "Timer 独立实现 · realme GT5 Pro 6.1 profile"));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
             out.add(shark("shark98260-g242", "Shark-en 6.12.69 原生链", row));
             out.add(timer("timer98260-g242", "Timer 独立实现 · GT8 Pro profile"));

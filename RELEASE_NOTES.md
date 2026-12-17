@@ -1,5 +1,5 @@
-# 1.58-multi
+# 1.59-multi
 
-- 提权成功（su -c id 返回 uid=0）后自动打开所选管理器，方便查看授权与模块状态。
-- 之前只在“模块已加载但 su 尚未生成”时才会拉起管理器，su 直接可用时不会跳转。
-- 管理器已在等待 su 时打开过则不重复拉起。
+- 新增 realme GT5 Pro 17.0.0.120（6.1.157-android14-11-o-gdb34703cc893）的 Timer profile。
+- 该构建目前只有 CVE-2026-98260 Timer 链；99491 暂无 6.1 runner。
+- Timer 偏移由 boot.img 实测推导：timer_site 0xffffffc00844bc08、copy_process 0x1e7400。
