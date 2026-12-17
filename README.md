@@ -149,3 +149,7 @@ apk-multi/build_apk.sh
 - [Shark-en](https://github.com/kpgc10kai/Shark-en)：GPL-3.0
 - [uhidroot](https://github.com/aapplle/uhidroot)：GPL-2.0
 - [Zjns/CVE-2026-98260](https://github.com/Zjns/CVE-2026-98260)：MIT
+- [woshigenm/CVE-2026-99491](https://github.com/woshigenm/CVE-2026-99491)：GPL-2.0
+- Shizuku API：Apache-2.0
+
+详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
