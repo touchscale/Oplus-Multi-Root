@@ -1920,6 +1920,7 @@ public class MainActivity extends Activity {
                             || chainOut.contains("[+] ksu ready")
                             || chainOut.contains("modules=1")
                             || chainOut.contains("ladder ok=1");
+                    boolean managerOpened = false;
                     if (!id.contains("uid=0") && moduleLive) {
                         append("[*] 模块已加载，正在拉起管理器以生成 su…");
                         try {
@@ -1930,6 +1931,7 @@ public class MainActivity extends Activity {
                                 ui.post(new Runnable() {
                                     @Override public void run() { startActivity(mi); }
                                 });
+                                managerOpened = true;
                             } else {
                                 append("[!] 无法找到管理器启动入口");
                             }
@@ -1947,6 +1949,19 @@ public class MainActivity extends Activity {
                     }
                     append("[*] su 检测:\n" + id);
                     ok = id.contains("uid=0");
+                    if (ok && !managerOpened) {
+                        append("[*] 提权成功，正在打开管理器…");
+                        try {
+                            final Intent mi2 = getPackageManager()
+                                    .getLaunchIntentForPackage(managerPkg);
+                            if (mi2 != null) {
+                                mi2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                ui.post(new Runnable() {
+                                    @Override public void run() { startActivity(mi2); }
+                                });
+                            }
+                        } catch (Throwable ignored) {}
+                    }
                 } catch (Throwable t) {
                     append("[-] 异常: " + t);
                 } finally {
