@@ -1,5 +1,5 @@
-# 1.61-multi
+# 1.62-multi
 
-- 真我 GT Neo6 / GT Neo6 SE 17.0.1.200 与一加 Ace 3 Pro 同为 6.1.157 gfa18a61ca1b1，
-  直接复用已有 99491 与 Timer profile；实测两份 boot 的标定结果与 Ace 3 Pro 逐键一致。
-- 选项文案补充 GT Neo6 系列说明。
+- 真我 GT7 Pro / GT7 Pro 竞速版 17.0.2.300 与一加 Ace 6 同为 6.6.118 ge10635625ae9，
+  直接复用现有 99491、Timer 与 Shark 6.6.118 原生链；两份 boot 重标定与 Ace 6 profile 逐键一致。
+- 选项文案补充 GT7 Pro 系列。
