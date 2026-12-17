@@ -2089,13 +2089,13 @@ public class MainActivity extends Activity {
                     } else if ("uhidroot".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + " · " + opt.desc);
                         append("[*] 内核: " + release);
-                        append("[*] 开始执行 99491 标定链（Find N5）…");
+                        append("[*] 开始执行 99491 标定链…");
                         chainOut = runUhidroot(baseEnv, opt.lib);
                         append(chainOut);
                     } else if ("timer".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + " · " + opt.desc);
                         append("[*] 内核: " + release);
-                        append("[*] 开始执行 Timer 引擎（13T profile），最长等待 360 秒…");
+                        append("[*] 开始执行 Timer 引擎，最长等待 360 秒…");
                         chainOut = runTimer(baseEnv);
                         append(chainOut);
                     } else {
