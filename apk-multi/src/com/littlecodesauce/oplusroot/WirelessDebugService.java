@@ -210,6 +210,7 @@ public class WirelessDebugService extends Service {
             host = pairHost;
             port = pairPort;
         }
+        dlog("pair start host=" + host + " port=" + port + " codeLen=" + code.length());
         io.execute(new Runnable() {
             @Override public void run() {
                 boolean ok = false;
@@ -226,8 +227,12 @@ public class WirelessDebugService extends Service {
                     if (okFinal) {
                         paired = true;
                         pendingCode = null;
+                    } else {
+                        pendingCode = null;
                     }
                 }
+                dlog("pair result ok=" + okFinal
+                        + (errFinal != null ? " err=" + errFinal : ""));
                 Log.i(TAG, "pair host=" + host + ":" + port + " ok=" + okFinal,
                         errFinal);
                 main.post(new Runnable() {
@@ -236,9 +241,13 @@ public class WirelessDebugService extends Service {
                             updateNotification("配对成功", "正在连接无线 ADB…");
                             maybeConnect();
                         } else {
+                            /* Pairing port changes every time the dialog is opened;
+                             * refresh discovery so a stale port does not stick. */
+                            stopDiscovery();
+                            startDiscovery();
                             updateNotification("配对失败",
-                                    "核对配对码后重试（需保持“使用配对码配对设备”弹窗打开）"
-                                            + (errFinal != null ? "：" + errFinal : ""));
+                                    "请保持“使用配对码配对设备”弹窗打开后重新输入配对码"
+                                            + (errFinal != null ? "（" + errFinal + "）" : ""));
                         }
                     }
                 });
