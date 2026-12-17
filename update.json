@@ -1,14 +1,14 @@
 {
-  "versionCode": 83,
-  "versionName": "1.82-multi",
-  "notes": "# 1.82-multi\n\n- 针对实际设备内核 6.12.69-g5fd39602326e-ab16372235（PLG110 17.0.2.301）新增：\n  - CVE-2026-99491 uhidroot 标定 profile（由官方 g5fd kernel.img 生成，ok=true problems=[]）\n  - CVE-2026-98260 Timer profile（timer_site 0xffffffc08035783c、copy_process 0xf4320）\n  - 保留原有 Shark 与旧 WACOM 选项。\n\n本次自动构建\n- 版本：1.82-multi (83)\n- 提交：feat: add g5fd uhidroot 99491 and timer profiles\n- 构建时间：2026-12-18 00:12 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.82-multi.apk",
+  "versionCode": 85,
+  "versionName": "1.84-multi",
+  "notes": "# 1.84-multi\n\n- 新增 OnePlus Turbo 7 17.0.2.306：内核 6.12.69-android16-6-g5fd39602326e-ab16372235-4k，\n  与 OPPO Find X9 Pro 17.0.2.301 为同一内核构建，直接复用现有 uhidroot 99491 与 Timer profiles。\n- g5fd 选项文案更新为 “Find X9 Pro 301 / OnePlus Turbo 7 306”。\n\n本次自动构建\n- 版本：1.84-multi (85)\n- 提交：feat: label g5fd support for OnePlus Turbo 7 306\n- 构建时间：2026-12-18 00:42 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.84-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.82-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.82-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.82-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.82-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.82-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.82-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.84-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.84-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.84-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.84-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.84-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.84-multi.apk"
   ]
 }
