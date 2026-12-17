@@ -35,7 +35,7 @@ public final class Shz {
             f.setBoolean(null, granted);
         } catch (Throwable ignored) {}
     }
-    public static boolean ready() { return pingOK() && permGranted(); }
+    public static boolean ready() { return (pingOK() && permGranted()) || WirelessAdb.isConnected(); }
 
     public static void requestPermission(int code) {
         try { Shizuku.requestPermission(code); } catch (Throwable ignored) {}
@@ -60,6 +60,7 @@ public final class Shz {
     }
 
     public static String exec(String[] argv, String[] env, String dir) {
+        if (WirelessAdb.isConnected()) return WirelessAdb.exec(argv, env, dir);
         final StringBuilder sb = new StringBuilder();
         try {
             IShizukuService svc = IShizukuService.Stub.asInterface(Shizuku.getBinder());

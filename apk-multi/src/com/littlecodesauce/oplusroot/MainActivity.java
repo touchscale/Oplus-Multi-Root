@@ -188,6 +188,7 @@ public class MainActivity extends Activity {
         match = findRelease(release);
         options = buildOptions(match);
         prefs = getSharedPreferences("oplus_root", MODE_PRIVATE);
+        WirelessAdb.init(this);
         managerManual = prefs.getBoolean("manager_manual", false);
         managerIndex = prefs.getInt("manager_index", 0);
         if (managerIndex < 0 || managerIndex >= MANAGERS.length) managerIndex = 0;
@@ -525,6 +526,15 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(0, dp(44), 1f);
         pblp.leftMargin = dp(6);
         secondaryRow.addView(permBtn, pblp);
+
+        Button wadbBtn = pillButton("无线调试", false);
+        wadbBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showWirelessDialog(); }
+        });
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(44));
+        wlp.topMargin = dp(8);
+        actionCard.addView(wadbBtn, wlp);
 
         runBtn = pillButton("一键提权", true);
         runBtn.setTextSize(16f);
@@ -1059,7 +1069,115 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void showWirelessDialog() {
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(20);
+        box.setPadding(pad, dp(8), pad, 0);
+        final android.widget.EditText pairPort = new android.widget.EditText(this);
+        pairPort.setHint("配对端口（配对码弹窗里的端口）");
+        pairPort.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        pairPort.setText(prefs.getString("wadb_pair_port", ""));
+        final android.widget.EditText code = new android.widget.EditText(this);
+        code.setHint("配对码（6 位数字）");
+        code.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        final android.widget.EditText connPort = new android.widget.EditText(this);
+        connPort.setHint("连接端口（无线调试主界面的端口）");
+        connPort.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        connPort.setText(prefs.getString("wadb_conn_port", ""));
+        box.addView(pairPort);
+        box.addView(code);
+        box.addView(connPort);
+
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle("无线调试（ADB）")
+                .setMessage("先在系统的开发者选项里打开“无线调试”。\n"
+                        + "1. 点“使用配对码配对设备”，把弹窗里的端口和配对码填到前两栏。\n"
+                        + "2. 无线调试主界面“IP 地址和端口”的端口填到第三栏。\n"
+                        + "3. 点“配对并连接”。")
+                .setView(box)
+                .setPositiveButton("配对并连接", null)
+                .setNeutralButton("仅连接", null)
+                .setNegativeButton("取消", null)
+                .create();
+        dlg.show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                final String pp = pairPort.getText().toString().trim();
+                final String cd = code.getText().toString().trim();
+                final String cp = connPort.getText().toString().trim();
+                if (pp.isEmpty() || cd.isEmpty() || cp.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "请填齐配对端口、配对码、连接端口",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                prefs.edit().putString("wadb_pair_port", pp)
+                        .putString("wadb_conn_port", cp).apply();
+                dlg.dismiss();
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            append("[*] 无线调试配对 127.0.0.1:" + pp);
+                            boolean paired = WirelessAdb.pair(MainActivity.this, "127.0.0.1",
+                                    Integer.parseInt(pp), cd);
+                            append(paired ? "[+] 配对成功，正在连接 127.0.0.1:" + cp
+                                    : "[-] 配对失败（核对配对码与端口，保持无线调试界面）");
+                            if (paired) {
+                                connectWireless(Integer.parseInt(cp));
+                            }
+                        } catch (Throwable t) {
+                            append("[-] 无线调试异常: " + t);
+                        }
+                    }
+                }).start();
+            }
+        });
+        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                final String cp = connPort.getText().toString().trim();
+                if (cp.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "请填写连接端口", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                prefs.edit().putString("wadb_conn_port", cp).apply();
+                dlg.dismiss();
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            connectWireless(Integer.parseInt(cp));
+                        } catch (Throwable t) {
+                            append("[-] 无线连接异常: " + t);
+                        }
+                    }
+                }).start();
+            }
+        });
+    }
+
+    private void connectWireless(int port) {
+        try {
+            append("[*] 连接无线 ADB 127.0.0.1:" + port);
+            boolean ok = WirelessAdb.connect(MainActivity.this, "127.0.0.1", port);
+            append(ok ? "[+] 无线 ADB 已连接，返回 App 后可直接提权"
+                    : "[-] 无线 ADB 连接失败");
+            if (ok) {
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        setChip(shizukuChip, "无线 ADB 已连接", CHIP_GREEN);
+                    }
+                });
+            }
+        } catch (Throwable t) {
+            append("[-] 无线 ADB 连接异常: " + t);
+        }
+    }
+
     private void requestPermission() {
+        if (WirelessAdb.isConnected()) {
+            setStatus(CHIP_GREEN, "无线 ADB 已连接");
+            append("[*] 当前使用无线 ADB 通道，无需 Shizuku 授权。");
+            return;
+        }
         if (!Shz.pingOK()) {
             setStatus(CHIP_RED, "Shizuku 未运行");
             append("[-] Shizuku 未运行，请先启动 Shizuku 服务。");
