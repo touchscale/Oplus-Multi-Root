@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -189,6 +191,10 @@ public class MainActivity extends Activity {
         options = buildOptions(match);
         prefs = getSharedPreferences("oplus_root", MODE_PRIVATE);
         WirelessAdb.init(this);
+        try {
+            registerReceiver(wadbStateReceiver, new IntentFilter(
+                    WirelessDebugService.ACTION_STATE), Context.RECEIVER_NOT_EXPORTED);
+        } catch (Throwable ignored) {}
         managerManual = prefs.getBoolean("manager_manual", false);
         managerIndex = prefs.getInt("manager_index", 0);
         if (managerIndex < 0 || managerIndex >= MANAGERS.length) managerIndex = 0;
@@ -253,8 +259,16 @@ public class MainActivity extends Activity {
         try {
             rikka.shizuku.Shizuku.removeRequestPermissionResultListener(permListener);
         } catch (Throwable ignored) {}
+        try { unregisterReceiver(wadbStateReceiver); } catch (Throwable ignored) {}
         super.onDestroy();
     }
+
+    private final BroadcastReceiver wadbStateReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            append("[+] 无线 ADB 已连接，状态已更新。");
+            refreshShizuku(false);
+        }
+    };
 
     private void styleWindow() {
         Window w = getWindow();
@@ -890,9 +904,19 @@ public class MainActivity extends Activity {
                 if (verbose) append("\n--- Shizuku ---\n" + st);
                 final boolean ping = Shz.pingOK();
                 final boolean granted = Shz.permGranted();
+                final boolean wadb = WirelessAdb.isConnected();
+                if (verbose && wadb) append("\n--- 无线 ADB ---\n" + WirelessAdb.status());
                 ui.post(new Runnable() {
                     @Override public void run() {
-                        if (!ping) {
+                        if (wadb) {
+                            setChip(shizukuChip, "无线 ADB 已连接", CHIP_GREEN);
+                            if (!running) {
+                                String st = statusChip.getText().toString();
+                                if (st.equals("待检查") || st.equals("未就绪")
+                                        || st.equals("就绪") || st.equals("请先授权"))
+                                    setChip(statusChip, "就绪", CHIP_BLUE);
+                            }
+                        } else if (!ping) {
                             setChip(shizukuChip, "Shizuku 未运行", CHIP_RED);
                             setChip(managerChip, "管理器待检查", CHIP_GRAY);
                             if (statusChip.getText().toString().equals("待检查"))
@@ -910,7 +934,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 });
-                if (ping && granted) checkManager(verbose);
+                if (wadb || (ping && granted)) checkManager(verbose);
             }
         }).start();
     }

@@ -29,6 +29,7 @@ public class WirelessDebugService extends Service {
     public static final String ACTION_START = "com.littlecodesauce.oplusroot.WADB_START";
     public static final String ACTION_PAIR = "com.littlecodesauce.oplusroot.WADB_PAIR";
     public static final String KEY_CODE = "code";
+    public static final String ACTION_STATE = "com.littlecodesauce.oplusroot.WADB_STATE";
     private static final String TAG = "WadbService";
     private static final String CHANNEL = "wadb_pairing";
     private static final int NID = 0x5741;
@@ -293,9 +294,14 @@ public class WirelessDebugService extends Service {
                 main.post(new Runnable() {
                     @Override public void run() {
                         if (okFinal) {
-                            updateNotification("无线调试已连接",
-                                    "现在可以返回 Oplus Root 进行提权，无需 Shizuku");
-                            appendBusy(host + ":" + port);
+                            try {
+                                sendBroadcast(new Intent(ACTION_STATE)
+                                        .setPackage(getPackageName()));
+                            } catch (Throwable ignored) {}
+                            NotificationManager nm = (NotificationManager)
+                                    getSystemService(NOTIFICATION_SERVICE);
+                            if (nm != null) nm.cancel(NID);
+                            stopSelf();
                         } else {
                             synchronized (lock) { connPort = -1; }
                             try {
