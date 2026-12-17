@@ -134,6 +134,8 @@ public class MainActivity extends Activity {
             {"6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k", "libk66118.so", "run", ""},
             {"6.12.69-android16-6-g242e1a07f878-ab15865446-4k", "libk61269.so", "run", ""},
             {"6.12.69-android16-6-g5fd39602326e-ab16372235-4k", "libk61269.so", "run", ""},
+            // OPPO K13 Turbo 16.0.3.501 (6.6.89 ge6068c2aa11d)
+            {"6.6.89-android15-8-ge6068c2aa11d-abogki454747580-4k", "libk66118.so", "run", ""},
             {"6.12.69-android16-6-gb1d12d482d76-ab16966461-4k", "libcph2841.so", "run", ""},
             // realme GT8 Pro 16.0.10.501 (6.12.23 gb2a876903b49)
             {"6.12.23-android16-5-gb2a876903b49-ab14541642-4k", "libk61238.so", "run", ""},
@@ -1355,6 +1357,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-g5fd", "CVE-2026-99491",
                     "Find X9 Pro 301 / OnePlus Turbo 7 306 g5fd 标定 profile", "uhidroot",
                     "profile_g5fd_stock.json", "", ""));
+        } else if (rel.equals("6.6.89-android15-8-ge6068c2aa11d-abogki454747580-4k")) {
+            out.add(new Option("cve99491-k13turbo-501", "CVE-2026-99491",
+                    "OPPO K13 Turbo 16.0.3.501 标定 profile", "uhidroot",
+                    "profile_k13turbo_ge6068c2aa11d.json", "", ""));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
                     "realme GT8 Pro 16.0.10.501 标定 profile", "uhidroot",
@@ -1419,6 +1425,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-ace6", "Timer 独立实现 · Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 profile"));
         } else if (rel.equals("6.6.118-android15-8-g93e223c276e7-abogki500782043-4k")) {
             out.add(timer("timer98260-op13-501", "Timer 独立实现 · 一加 13 16.0.10.501 profile"));
+        } else if (rel.equals("6.6.89-android15-8-ge6068c2aa11d-abogki454747580-4k")) {
+            out.add(timer("timer98260-k13turbo-501", "Timer 独立实现 · OPPO K13 Turbo 16.0.3.501 profile"));
         } else if (rel.equals("6.6.30-android15-8-g013ec21bba94-abogki383916444-4k")) {
             out.add(timer("timer98260-gt7pro-510", "Timer 独立实现 · realme GT7 Pro 15.0.0.510 profile"));
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列）", row));

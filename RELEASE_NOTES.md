@@ -1,5 +1,7 @@
-# 1.84-multi
+# 1.85-multi
 
-- 新增 OnePlus Turbo 7 17.0.2.306：内核 6.12.69-android16-6-g5fd39602326e-ab16372235-4k，
-  与 OPPO Find X9 Pro 17.0.2.301 为同一内核构建，直接复用现有 uhidroot 99491 与 Timer profiles。
-- g5fd 选项文案更新为 “Find X9 Pro 301 / OnePlus Turbo 7 306”。
+- 新增 OPPO K13 Turbo 16.0.3.501 适配：
+  内核 6.6.89-android15-8-ge6068c2aa11d-abogki454747580-4k。
+- 新增 CVE-2026-99491 uhidroot 标定 profile（ok=true problems=[]）。
+- 新增 Timer profile（timer_site 0xffffffc0801a21d4、copy_process 0xaa5e0）。
+- 该构建没有 Shark 选项，仅提供 99491 与 Timer 两条链。
