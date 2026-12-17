@@ -1088,9 +1088,25 @@ public class MainActivity extends Activity {
                 perms.add("android.permission.NEARBY_WIFI_DEVICES");
             }
         }
+        if (Build.VERSION.SDK_INT >= 36 && checkSelfPermission(
+                "android.permission.ACCESS_LOCAL_NETWORK")
+                != PackageManager.PERMISSION_GRANTED) {
+            perms.add("android.permission.ACCESS_LOCAL_NETWORK");
+        }
         if (!perms.isEmpty()) {
             requestPermissions(perms.toArray(new String[0]), 42);
+            return;
         }
+        launchWirelessPairing();
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                                     int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 42) launchWirelessPairing();
+    }
+
+    private void launchWirelessPairing() {
         try {
             Intent dev = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
             dev.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1101,8 +1117,7 @@ public class MainActivity extends Activity {
         try {
             Intent svc = new Intent(this, WirelessDebugService.class)
                     .setAction(WirelessDebugService.ACTION_START);
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
-            else startService(svc);
+            startService(svc);
             append("[*] 已打开开发者选项并发布配对通知。");
             append("[*] 打开“无线调试”和“使用配对码配对设备”，在通知里输入 6 位配对码即可。");
             append("[*] 长按“无线调试”按钮可改用手动填写端口。");
@@ -1880,6 +1895,17 @@ public class MainActivity extends Activity {
                     }
                     sb.append(out).append('\n');
                 }
+                try {
+                    java.io.File wl = new java.io.File(getFilesDir(), "wadb.log");
+                    if (wl.exists()) {
+                        sb.append("===== app files/wadb.log =====\n");
+                        java.io.FileInputStream fis = new java.io.FileInputStream(wl);
+                        byte[] all = new byte[(int) wl.length()];
+                        int n = fis.read(all);
+                        fis.close();
+                        if (n > 0) sb.append(new String(all, 0, n, "UTF-8")).append('\n');
+                    }
+                } catch (Throwable ignored) {}
                 sb.append("===== app console =====\n").append(log);
                 String path = null;
                 String name = "oplus-root-" + new java.text.SimpleDateFormat(

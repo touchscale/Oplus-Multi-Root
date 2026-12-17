@@ -71,10 +71,9 @@ public class WirelessDebugService extends Service {
         NotificationManager nm0 = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm0 != null) nm0.notify(NID, buildNotification("等待配对码",
                 "请在系统通知里输入无线调试的 6 位配对码"));
-        if (!running) {
-            running = true;
-            startDiscovery();
-        }
+        if (running) stopDiscovery();
+        running = true;
+        startDiscovery();
         return START_STICKY;
     }
 
@@ -86,6 +85,17 @@ public class WirelessDebugService extends Service {
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
+
+    private void dlog(String msg) {
+        Log.i(TAG, msg);
+        try {
+            java.io.File f = new java.io.File(getFilesDir(), "wadb.log");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(f, true);
+            fos.write((new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
+                    .format(new java.util.Date()) + " " + msg + "\n").getBytes("UTF-8"));
+            fos.close();
+        } catch (Throwable ignored) {}
+    }
 
     // ---- mDNS discovery ----------------------------------------------------
 
@@ -105,19 +115,19 @@ public class WirelessDebugService extends Service {
         if (nsd == null) return;
         NsdManager.DiscoveryListener l = new NsdManager.DiscoveryListener() {
             @Override public void onServiceFound(NsdServiceInfo info) {
+                dlog("service found " + info.getServiceName());
                 try {
                     nsd.resolveService(info, new NsdManager.ResolveListener() {
                         @Override public void onResolveFailed(NsdServiceInfo i, int err) {
-                            Log.w(TAG, "resolve fail " + err + " " + i.getServiceName());
+                            dlog("resolve fail " + err + " " + i.getServiceName());
                         }
                         @Override public void onServiceResolved(NsdServiceInfo i) {
-                            InetAddress a = i.getHost();
-                            String h = a != null ? a.getHostAddress() : "127.0.0.1";
                             final int p = i.getPort();
-                            if (!isLocalAddress(h)) {
-                                Log.i(TAG, "ignore non-local service " + h + ":" + p);
-                                return;
-                            }
+                            /* adb wireless always listens on loopback as well; using
+                             * 127.0.0.1 avoids link-local IPv6 scope surprises. */
+                            String h = "127.0.0.1";
+                            dlog("resolved " + (forPair ? "pair" : "conn") + " port=" + p
+                                    + " host=" + (i.getHost() == null ? "?" : i.getHost().getHostAddress()));
                             synchronized (lock) {
                                 if (forPair) { pairHost = h; pairPort = p; }
                                 else { connHost = h; connPort = p; }
@@ -136,11 +146,11 @@ public class WirelessDebugService extends Service {
                     Log.w(TAG, "resolve throw", t);
                 }
             }
-            @Override public void onServiceLost(NsdServiceInfo i) {}
-            @Override public void onDiscoveryStarted(String t) {}
-            @Override public void onDiscoveryStopped(String t) {}
+            @Override public void onServiceLost(NsdServiceInfo i) { dlog("service lost " + i.getServiceName()); }
+            @Override public void onDiscoveryStarted(String t) { dlog("discovery started " + t); }
+            @Override public void onDiscoveryStopped(String t) { dlog("discovery stopped " + t); }
             @Override public void onStartDiscoveryFailed(String t, int err) {
-                Log.w(TAG, "discovery start fail " + err + " " + t);
+                dlog("discovery start fail " + err + " " + t);
                 final boolean fp = forPair;
                 main.postDelayed(new Runnable() {
                     @Override public void run() {
