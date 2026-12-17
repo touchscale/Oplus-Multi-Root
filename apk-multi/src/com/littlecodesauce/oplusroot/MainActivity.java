@@ -567,7 +567,7 @@ public class MainActivity extends Activity {
         rblp.topMargin = dp(12);
         actionCard.addView(runBtn, rblp);
 
-        TextView hint = label("需要 KernelSU 分支管理器与 Shizuku 授权；建议冷启动后只执行一次。", 10.5f, 0xFF6F8AA3);
+        TextView hint = label("需要 Root 管理器与 Shizuku / 无线 ADB 授权；建议冷启动后只执行一次。", 10.5f, 0xFF6F8AA3);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         hlp.topMargin = dp(10);
@@ -917,7 +917,7 @@ public class MainActivity extends Activity {
                                     setChip(statusChip, "就绪", CHIP_BLUE);
                             }
                         } else if (!ping) {
-                            setChip(shizukuChip, "Shizuku 未运行", CHIP_RED);
+                            setChip(shizukuChip, "Shizuku 未运行（可用无线调试）", CHIP_RED);
                             setChip(managerChip, "管理器待检查", CHIP_GRAY);
                             if (statusChip.getText().toString().equals("待检查"))
                                 setChip(statusChip, "未就绪", CHIP_RED);
@@ -1260,8 +1260,8 @@ public class MainActivity extends Activity {
             return;
         }
         if (!Shz.pingOK()) {
-            setStatus(CHIP_RED, "Shizuku 未运行");
-            append("[-] Shizuku 未运行，请先启动 Shizuku 服务。");
+            setStatus(CHIP_RED, "需要授权通道");
+            append("[-] Shizuku 未运行，请启动 Shizuku 或点“无线调试”连接 ADB。");
             return;
         }
         if (Shz.permGranted()) {
@@ -2006,7 +2006,7 @@ public class MainActivity extends Activity {
         if (running) return;
         if (!Shz.ready()) {
             setStatus(CHIP_AMBER, "请先授权");
-            append("[-] Shizuku 尚未授权。");
+            append("[-] Shizuku 尚未授权，也未连接无线 ADB。");
             return;
         }
         if (match == null || options.isEmpty()) {
