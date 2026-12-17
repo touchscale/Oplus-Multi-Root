@@ -227,6 +227,9 @@ public class WirelessDebugService extends Service {
                     if (okFinal) {
                         paired = true;
                         pendingCode = null;
+                        /* Wireless debugging restarts its connect service after
+                         * pairing; the pre-pairing port is often stale. */
+                        connPort = -1;
                     } else {
                         pendingCode = null;
                     }
@@ -239,6 +242,11 @@ public class WirelessDebugService extends Service {
                     @Override public void run() {
                         if (okFinal) {
                             updateNotification("配对成功", "正在连接无线 ADB…");
+                            try {
+                                if (nsd != null && connListener != null)
+                                    nsd.stopServiceDiscovery(connListener);
+                            } catch (Throwable ignored) {}
+                            discover("_adb-tls-connect._tcp", false);
                             maybeConnect();
                         } else {
                             /* Pairing port changes every time the dialog is opened;
@@ -264,6 +272,7 @@ public class WirelessDebugService extends Service {
             host = connHost;
             port = connPort;
         }
+        dlog("connect start host=" + host + " port=" + port);
         io.execute(new Runnable() {
             @Override public void run() {
                 boolean ok = false;
@@ -273,6 +282,7 @@ public class WirelessDebugService extends Service {
                 } catch (Throwable t) {
                     err = t;
                 }
+                dlog("connect result ok=" + ok + (err != null ? " err=" + err : ""));
                 final boolean okFinal = ok;
                 final Throwable errFinal = err;
                 if (!okFinal) {
@@ -287,8 +297,15 @@ public class WirelessDebugService extends Service {
                                     "现在可以返回 Oplus Root 进行提权，无需 Shizuku");
                             appendBusy(host + ":" + port);
                         } else {
+                            synchronized (lock) { connPort = -1; }
+                            try {
+                                if (nsd != null && connListener != null)
+                                    nsd.stopServiceDiscovery(connListener);
+                            } catch (Throwable ignored) {}
+                            discover("_adb-tls-connect._tcp", false);
                             updateNotification("连接失败",
-                                    "配对已成功但连接失败：" + (errFinal != null ? errFinal : ""));
+                                    "配对已成功但连接失败，正在重新发现连接端口"
+                                            + (errFinal != null ? "（" + errFinal + "）" : ""));
                         }
                     }
                 });
