@@ -1,14 +1,14 @@
 {
-  "versionCode": 53,
-  "versionName": "1.52-multi",
-  "notes": "# 1.52-multi\n\n- 6.6.118 原生 Shark 链的源码 profile 表加入 ge10635625ae9 条目\n  （一加 13T / Ace 6 / Reno17，17.0.2.300）。\n- 用该源码重新编译 libk66118_13t.so，包含 ge106 以及原有 b1422 等条目。\n- 之前该 runner 在 Ace 6 上报 `FAIL=probe REASON=kernel mismatch`，\n  即匹配表里没有这台设备的内核构建。\n\n本次自动构建\n- 版本：1.52-multi (53)\n- 提交：feat: add ge106 build to Shark 6.6.118 runner\n- 构建时间：2026-12-17 03:43 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.52-multi.apk",
+  "versionCode": 54,
+  "versionName": "1.53-multi",
+  "notes": "# 1.53-multi\n\n- 导出日志头部新增系统信息：`rom=`（ColorOS/RealmeUI 版本）、`display=`、`incremental=`、`fingerprint=`。\n- 启动时的运行日志新增 `[os] Android 17 (sdk 37) / <ROM> / <build display>`。\n\n本次自动构建\n- 版本：1.53-multi (54)\n- 提交：feat: include ROM/display versions in logs\n- 构建时间：2026-12-17 08:07 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.53-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.52-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.52-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.52-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.52-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.52-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.52-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.53-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.53-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.53-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.53-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.53-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.53-multi.apk"
   ]
 }
