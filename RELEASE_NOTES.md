@@ -1,4 +1,6 @@
-# 1.72-multi
+# 1.73-multi
 
-- 无线调试配对失败后自动清除旧配对码并重新启动 mDNS 发现，避免继续用失效的配对端口重试。
-- 配对结果与异常写入 files/wadb.log；失败通知带上具体原因。
+- 修复无线调试配对报 `ArrayIndexOutOfBoundsException: length=7; index=7`：
+  AdbKey 生成自签证书时 OID 编码缓冲区按弧数量分配，其中 sha256WithRSAEncryption
+  OID（7 段、编码超过 7 字节）越界，导致密钥证书生成失败、配对永远不成功。
+- 现在 OID 缓冲区按 5 倍长度分配，证书可正常生成。

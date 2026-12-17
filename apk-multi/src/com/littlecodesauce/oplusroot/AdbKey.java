@@ -218,7 +218,7 @@ public final class AdbKey {
         return out;
     }
     private static byte[] oid(int[] arcs) {
-        byte[] out = new byte[arcs.length];
+        byte[] out = new byte[arcs.length * 5];
         out[0] = (byte) (arcs[0] * 40 + arcs[1]);
         int n = 1;
         for (int i = 2; i < arcs.length; i++) {
