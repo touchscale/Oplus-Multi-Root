@@ -1,5 +1,5 @@
-# 1.62-multi
+# 1.63-multi
 
-- 真我 GT7 Pro / GT7 Pro 竞速版 17.0.2.300 与一加 Ace 6 同为 6.6.118 ge10635625ae9，
-  直接复用现有 99491、Timer 与 Shark 6.6.118 原生链；两份 boot 重标定与 Ace 6 profile 逐键一致。
-- 选项文案补充 GT7 Pro 系列。
+- OPPO Find X8s / Find X8s+ 17.0.2.300 与 Find X10 E / Reno17 Pro 同为 6.6.118 gec30016c2cfd，
+  复用已有 99491 与 Timer profile；两份 boot 重标定与 ec300 profile 逐键一致。
+- 选项文案补充 Find X8s 系列。

@@ -1170,7 +1170,7 @@ public class MainActivity extends Activity {
                     "profile_gt8pro_g242e1a07f878.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
             out.add(new Option("cve99491-ec300", "CVE-2026-99491",
-                    "Find X10 E / Reno17 Pro 6.6.118 标定 profile", "uhidroot",
+                    "Find X10 E / Reno17 Pro / Find X8s 系列 6.6.118 标定 profile", "uhidroot",
                     "profile_ec300_gec30016c2cfd.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(new Option("cve99491-findn5", "CVE-2026-99491",
@@ -1203,7 +1203,7 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(timer("timer98260-findn5", "Timer 独立实现 · Find N5 profile"));
         } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
-            out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro profile"));
+            out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro / Find X8s 系列 profile"));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             // The 6.12.69 runner also carries the gb1d 98260 profile.
             out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
