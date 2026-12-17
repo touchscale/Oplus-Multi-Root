@@ -1,6 +1,7 @@
-# 1.82-multi
+# 1.83-multi
 
-- 针对实际设备内核 6.12.69-g5fd39602326e-ab16372235（PLG110 17.0.2.301）新增：
-  - CVE-2026-99491 uhidroot 标定 profile（由官方 g5fd kernel.img 生成，ok=true problems=[]）
-  - CVE-2026-98260 Timer profile（timer_site 0xffffffc08035783c、copy_process 0xf4320）
-  - 保留原有 Shark 与旧 WACOM 选项。
+- 移除 g5fd（OPPO Find X9 Pro 17.0.2.301）上已实测失败的旧选项：
+  - wacom99491-g5fd
+  - shark98260-libk61269.so
+- 只保留 uhidroot 99491 与 Timer 两条新链，并把机型文案改为 Find X9 Pro。
+- 修正 gb1d Timer 文案，去掉不准确的“OnePlus Turbo 7 Pro”标注。

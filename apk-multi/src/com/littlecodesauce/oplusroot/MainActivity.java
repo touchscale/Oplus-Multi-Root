@@ -1353,10 +1353,8 @@ public class MainActivity extends Activity {
         /* ---- CVE-2026-99491 ---- */
         if (rel.equals("6.12.69-android16-6-g5fd39602326e-ab16372235-4k")) {
             out.add(new Option("cve99491-g5fd", "CVE-2026-99491",
-                    "6.12.69 g5fd 标定 profile", "uhidroot",
+                    "OPPO Find X9 Pro 17.0.2.301 g5fd 标定 profile", "uhidroot",
                     "profile_g5fd_stock.json", "", ""));
-            out.add(new Option("wacom99491-g5fd", "CVE-2026-99491",
-                    "WACOM UAF · g5fd profile（旧）", "wacom", "", "", ""));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
                     "realme GT8 Pro 16.0.10.501 标定 profile", "uhidroot",
@@ -1429,18 +1427,15 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
             out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro / Find X8s 系列 profile"));
         } else if (rel.equals("6.12.69-android16-6-g5fd39602326e-ab16372235-4k")) {
-            out.add(new Option("shark98260-libk61269.so", "CVE-2026-98260 · Shark",
-                    "Shark-en 6.12.69 原生链", "shark",
-                    "libk61269.so", "run", ""));
             out.add(timer("timer98260-g5fd",
-                    "Timer 独立实现 · OnePlus 15 / Turbo 7 Pro g5fd profile"));
+                    "Timer 独立实现 · OPPO Find X9 Pro 17.0.2.301 g5fd profile"));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             // The 6.12.69 runner also carries the gb1d 98260 profile.
             out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
                     "Shark-en 6.12.69 原生链", "shark",
                     "libk61269.so", "run", ""));
             out.add(timer("timer98260-gb1d",
-                    "Timer 独立实现 · CPH2841 / OnePlus Turbo 7 Pro gb1d profile"));
+                    "Timer 独立实现 · CPH2841 gb1d profile"));
         } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
             out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
