@@ -1430,6 +1430,8 @@ public class MainActivity extends Activity {
             out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
                     "Shark-en 6.12.69 原生链", "shark",
                     "libk61269.so", "run", ""));
+            out.add(timer("timer98260-gb1d",
+                    "Timer 独立实现 · CPH2841 / OnePlus Turbo 7 Pro gb1d profile"));
         } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
             out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {

@@ -1,5 +1,6 @@
-# 1.80-multi
+# 1.81-multi
 
-- 新增 realme GT7 Pro 15.0.0.510 适配：内核 6.6.30-android15-8-g013ec21bba94-abogki383916444-4k。
-- Timer profile：timer_site 0xffffffc080192e74、copy_process 0xa9bdc 等，由 boot.img 推导。
-- 新增 99491 标定 profile（ok=true problems=[]），提供 CVE-2026-99491 与 Timer 两条链。
+- 新增 OnePlus Turbo 7 Pro 17.0.2.301 适配：内核 6.12.69-android16-6-gb1d12d482d76-ab16966461-4k，
+  与已有 CPH2841 gb1d 为同一构建。
+- 为该构建补充 Timer profile（timer_site 0xffffffc080368534、copy_process 0xf5df4），
+  App 中新增 Timer 选项；原有 99491 WACOM 与 Shark 链保持不变。
