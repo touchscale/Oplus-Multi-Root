@@ -1,14 +1,14 @@
 {
-  "versionCode": 68,
-  "versionName": "1.67-multi",
-  "notes": "# 1.67-multi\n\n- Manifest 声明 android.permission.POST_NOTIFICATIONS，修复 Android 13+ 通知权限开关灰色不可点。\n- 用户可在系统设置中开启“允许通知”。\n\n本次自动构建\n- 版本：1.67-multi (68)\n- 提交：fix: declare POST_NOTIFICATIONS so the toggle is not greyed out\n- 构建时间：2026-12-17 12:54 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.67-multi.apk",
+  "versionCode": 69,
+  "versionName": "1.68-multi",
+  "notes": "# 1.68-multi\n\n- 新增“无线调试”入口：在 App 内完成 Android 无线调试配对并连接 ADB shell。\n- 连接成功后作为 Shizuku 之外的 Shell 通道使用，无需 Shizuku 授权即可执行后续流程。\n- 支持手动填写配对端口、配对码、连接端口；配对与仅连接两个按钮。\n- 加入 libadb.so 提供 SPAKE2 配对，ADB 密钥与证书本地生成。\n\n本次自动构建\n- 版本：1.68-multi (69)\n- 提交：feat: in-app wireless debugging pairing and ADB shell backend\n- 构建时间：2026-12-17 13:01 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.68-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.67-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.67-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.67-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.67-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.67-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.67-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.68-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.68-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.68-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.68-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.68-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.68-multi.apk"
   ]
 }
