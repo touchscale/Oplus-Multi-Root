@@ -1,14 +1,14 @@
 {
-  "versionCode": 62,
-  "versionName": "1.61-multi",
-  "notes": "# 1.61-multi\n\n- 真我 GT Neo6 / GT Neo6 SE 17.0.1.200 与一加 Ace 3 Pro 同为 6.1.157 gfa18a61ca1b1，\n  直接复用已有 99491 与 Timer profile；实测两份 boot 的标定结果与 Ace 3 Pro 逐键一致。\n- 选项文案补充 GT Neo6 系列说明。\n\n本次自动构建\n- 版本：1.61-multi (62)\n- 提交：docs: include GT Neo6 series in 6.1 labels\n- 构建时间：2026-12-17 10:04 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.61-multi.apk",
+  "versionCode": 63,
+  "versionName": "1.62-multi",
+  "notes": "# 1.62-multi\n\n- 真我 GT7 Pro / GT7 Pro 竞速版 17.0.2.300 与一加 Ace 6 同为 6.6.118 ge10635625ae9，\n  直接复用现有 99491、Timer 与 Shark 6.6.118 原生链；两份 boot 重标定与 Ace 6 profile 逐键一致。\n- 选项文案补充 GT7 Pro 系列。\n\n本次自动构建\n- 版本：1.62-multi (63)\n- 提交：docs: include GT7 Pro series in 6.6.118 labels\n- 构建时间：2026-12-17 10:06 (UTC+8)",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.62-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.61-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.61-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.61-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.61-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.61-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.61-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.62-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.62-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.62-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.62-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.62-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.62-multi.apk"
   ]
 }
