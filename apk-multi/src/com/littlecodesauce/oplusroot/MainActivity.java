@@ -529,7 +529,13 @@ public class MainActivity extends Activity {
 
         Button wadbBtn = pillButton("无线调试", false);
         wadbBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { showWirelessDialog(); }
+            @Override public void onClick(View v) { startWirelessDebugFlow(); }
+        });
+        wadbBtn.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                showWirelessDialog();
+                return true;
+            }
         });
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(44));
@@ -1066,6 +1072,42 @@ public class MainActivity extends Activity {
             WindowManager.LayoutParams lp = w.getAttributes();
             lp.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.9f);
             w.setAttributes(lp);
+        }
+    }
+
+    /** Shizuku-style flow: open wireless debugging, post a pairing notification. */
+    private void startWirelessDebugFlow() {
+        java.util.List<String> perms = new java.util.ArrayList<String>();
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != PackageManager.PERMISSION_GRANTED) {
+                perms.add("android.permission.POST_NOTIFICATIONS");
+            }
+            if (checkSelfPermission("android.permission.NEARBY_WIFI_DEVICES")
+                    != PackageManager.PERMISSION_GRANTED) {
+                perms.add("android.permission.NEARBY_WIFI_DEVICES");
+            }
+        }
+        if (!perms.isEmpty()) {
+            requestPermissions(perms.toArray(new String[0]), 42);
+        }
+        try {
+            Intent dev = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            dev.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(dev);
+        } catch (Throwable t) {
+            append("[!] 打开开发者选项失败: " + t);
+        }
+        try {
+            Intent svc = new Intent(this, WirelessDebugService.class)
+                    .setAction(WirelessDebugService.ACTION_START);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+            else startService(svc);
+            append("[*] 已打开开发者选项并发布配对通知。");
+            append("[*] 打开“无线调试”和“使用配对码配对设备”，在通知里输入 6 位配对码即可。");
+            append("[*] 长按“无线调试”按钮可改用手动填写端口。");
+        } catch (Throwable t) {
+            append("[-] 无线调试服务启动失败: " + t);
         }
     }
 

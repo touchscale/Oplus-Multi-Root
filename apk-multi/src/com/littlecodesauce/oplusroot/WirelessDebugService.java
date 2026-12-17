@@ -1,0 +1,293 @@
+package com.littlecodesauce.oplusroot;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.RemoteInput;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.drawable.Icon;
+import android.net.nsd.NsdManager;
+import android.net.nsd.NsdServiceInfo;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.util.Log;
+
+import java.net.InetAddress;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Wireless debugging pairing service, modelled on Shizuku's starter:
+ * discovers the ADB pairing/connect ports over mDNS, posts a notification with
+ * a RemoteInput for the 6-digit code, then pairs and connects automatically.
+ */
+public class WirelessDebugService extends Service {
+    public static final String ACTION_START = "com.littlecodesauce.oplusroot.WADB_START";
+    public static final String ACTION_PAIR = "com.littlecodesauce.oplusroot.WADB_PAIR";
+    public static final String KEY_CODE = "code";
+    private static final String TAG = "WadbService";
+    private static final String CHANNEL = "wadb_pairing";
+    private static final int NID = 0x5741;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Object lock = new Object();
+    private String pairHost = "127.0.0.1";
+    private int pairPort = -1;
+    private String connHost = "127.0.0.1";
+    private int connPort = -1;
+    private String pendingCode;
+    private boolean pairing;
+    private boolean paired;
+    private boolean connected;
+    private boolean running;
+    private NsdManager nsd;
+    private NsdManager.DiscoveryListener pairListener;
+    private NsdManager.DiscoveryListener connListener;
+
+    @Override public void onCreate() {
+        super.onCreate();
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "无线调试配对",
+                NotificationManager.IMPORTANCE_DEFAULT);
+        if (nm != null) nm.createNotificationChannel(ch);
+    }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent == null ? ACTION_START : intent.getAction();
+        if (ACTION_PAIR.equals(action)) {
+            String code = intent.getStringExtra(KEY_CODE);
+            if (code != null && !code.trim().isEmpty()) onPairReply(code.trim());
+            return START_STICKY;
+        }
+        NotificationManager nm0 = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm0 != null) nm0.notify(NID, buildNotification("等待配对码",
+                "请在系统通知里输入无线调试的 6 位配对码"));
+        if (!running) {
+            running = true;
+            startDiscovery();
+            final int[] tries = {0};
+            main.postDelayed(new Runnable() {
+                @Override public void run() {
+                    boolean need;
+                    synchronized (lock) { need = (pairPort <= 0 || connPort <= 0); }
+                    if (need && running && tries[0]++ < 20) {
+                        stopDiscovery();
+                        startDiscovery();
+                        main.postDelayed(this, 3000);
+                    }
+                }
+            }, 3000);
+        }
+        return START_STICKY;
+    }
+
+    @Override public void onDestroy() {
+        running = false;
+        stopDiscovery();
+        io.shutdownNow();
+        super.onDestroy();
+    }
+
+    @Override public IBinder onBind(Intent intent) { return null; }
+
+    // ---- mDNS discovery ----------------------------------------------------
+
+    private void startDiscovery() {
+        if (nsd == null) nsd = (NsdManager) getSystemService(Context.NSD_SERVICE);
+        if (nsd == null) return;
+        discover("_adb-tls-pairing._tcp", true);
+        discover("_adb-tls-connect._tcp", false);
+    }
+
+    private void stopDiscovery() {
+        try { if (nsd != null && pairListener != null) nsd.stopServiceDiscovery(pairListener); } catch (Throwable ignored) {}
+        try { if (nsd != null && connListener != null) nsd.stopServiceDiscovery(connListener); } catch (Throwable ignored) {}
+    }
+
+    private void discover(String type, final boolean forPair) {
+        if (nsd == null) return;
+        NsdManager.DiscoveryListener l = new NsdManager.DiscoveryListener() {
+            @Override public void onServiceFound(NsdServiceInfo info) {
+                try {
+                    nsd.resolveService(info, new NsdManager.ResolveListener() {
+                        @Override public void onResolveFailed(NsdServiceInfo i, int err) {
+                            Log.w(TAG, "resolve fail " + err + " " + i.getServiceName());
+                        }
+                        @Override public void onServiceResolved(NsdServiceInfo i) {
+                            InetAddress a = i.getHost();
+                            String h = a != null ? a.getHostAddress() : "127.0.0.1";
+                            final int p = i.getPort();
+                            synchronized (lock) {
+                                if (forPair) { pairHost = h; pairPort = p; }
+                                else { connHost = h; connPort = p; }
+                            }
+                            Log.i(TAG, "resolved " + (forPair ? "pair" : "conn") + " "
+                                    + h + ":" + p);
+                            main.post(new Runnable() {
+                                @Override public void run() {
+                                    maybePair();
+                                    maybeConnect();
+                                }
+                            });
+                        }
+                    });
+                } catch (Throwable t) {
+                    Log.w(TAG, "resolve throw", t);
+                }
+            }
+            @Override public void onServiceLost(NsdServiceInfo i) {}
+            @Override public void onDiscoveryStarted(String t) {}
+            @Override public void onDiscoveryStopped(String t) {}
+            @Override public void onStartDiscoveryFailed(String t, int err) {
+                Log.w(TAG, "discovery start fail " + err + " " + t);
+            }
+            @Override public void onStopDiscoveryFailed(String t, int err) {}
+        };
+        if (forPair) pairListener = l; else connListener = l;
+        try {
+            nsd.discoverServices(type, NsdManager.PROTOCOL_DNS_SD, l);
+        } catch (Throwable t) {
+            Log.w(TAG, "discover throw", t);
+        }
+    }
+
+    // ---- pairing / connecting ---------------------------------------------
+
+    private void onPairReply(String code) {
+        synchronized (lock) {
+            pendingCode = code;
+        }
+        updateNotification("收到配对码", "正在配对…");
+        maybePair();
+    }
+
+    private void maybePair() {
+        final String code;
+        final String host;
+        final int port;
+        synchronized (lock) {
+            if (pairing || paired || pendingCode == null || pairPort <= 0) return;
+            pairing = true;
+            code = pendingCode;
+            host = pairHost;
+            port = pairPort;
+        }
+        io.execute(new Runnable() {
+            @Override public void run() {
+                boolean ok = false;
+                Throwable err = null;
+                try {
+                    ok = WirelessAdb.pair(WirelessDebugService.this, host, port, code);
+                } catch (Throwable t) {
+                    err = t;
+                }
+                final boolean okFinal = ok;
+                final Throwable errFinal = err;
+                synchronized (lock) {
+                    pairing = false;
+                    if (okFinal) {
+                        paired = true;
+                        pendingCode = null;
+                    }
+                }
+                Log.i(TAG, "pair host=" + host + ":" + port + " ok=" + okFinal,
+                        errFinal);
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (okFinal) {
+                            updateNotification("配对成功", "正在连接无线 ADB…");
+                            maybeConnect();
+                        } else {
+                            updateNotification("配对失败",
+                                    "核对配对码后重试（需保持“使用配对码配对设备”弹窗打开）"
+                                            + (errFinal != null ? "：" + errFinal : ""));
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void maybeConnect() {
+        final String host;
+        final int port;
+        synchronized (lock) {
+            if (!paired || connected || connPort <= 0) return;
+            connected = true; // mark in progress
+            host = connHost;
+            port = connPort;
+        }
+        io.execute(new Runnable() {
+            @Override public void run() {
+                boolean ok = false;
+                Throwable err = null;
+                try {
+                    ok = WirelessAdb.connect(WirelessDebugService.this, host, port);
+                } catch (Throwable t) {
+                    err = t;
+                }
+                final boolean okFinal = ok;
+                final Throwable errFinal = err;
+                if (!okFinal) {
+                    synchronized (lock) { connected = false; }
+                }
+                Log.i(TAG, "connect host=" + host + ":" + port + " ok=" + okFinal,
+                        errFinal);
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (okFinal) {
+                            updateNotification("无线调试已连接",
+                                    "现在可以返回 Oplus Root 进行提权，无需 Shizuku");
+                            appendBusy(host + ":" + port);
+                        } else {
+                            updateNotification("连接失败",
+                                    "配对已成功但连接失败：" + (errFinal != null ? errFinal : ""));
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void appendBusy(String addr) {
+        /* Activity logs the connection lazily; nothing else to do here. */
+    }
+
+    private void updateNotification(String title, String text) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(NID, buildNotification(title, text));
+    }
+
+    private Notification buildNotification(String title, String text) {
+        int icon = getApplicationInfo().icon;
+        Intent reply = new Intent(this, WirelessPairReceiver.class)
+                .setAction(WirelessPairReceiver.ACTION_REPLY);
+        PendingIntent pi = PendingIntent.getBroadcast(this, 1, reply,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+        RemoteInput ri = new RemoteInput.Builder("code")
+                .setLabel("输入 6 位配对码")
+                .build();
+        Notification.Action action = new Notification.Action.Builder(
+                Icon.createWithResource(this, icon), "输入配对码", pi)
+                .addRemoteInput(ri)
+                .build();
+
+        Intent stop = new Intent(this, WirelessDebugService.class)
+                .setAction(ACTION_START); // placeholder; cancel removes service
+        PendingIntent stopPi = PendingIntent.getService(this, 2, stop,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Notification.Builder b = new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(icon)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setOngoing(true)
+                .addAction(action);
+        return b.build();
+    }
+}
