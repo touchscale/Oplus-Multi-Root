@@ -2114,22 +2114,33 @@ public class MainActivity extends Activity {
         TextView sec = label("更新内容", 12f, MUTED);
         box.addView(sec);
 
-        ScrollView sv = new ScrollView(this);
-        sv.setFillViewport(false);
-        sv.setVerticalScrollBarEnabled(true);
         TextView nt = new TextView(this);
         nt.setText(notes.isEmpty() ? "检测到新版本，是否下载更新？" : notes);
         nt.setTextSize(14f);
         nt.setTextColor(0xFFD6E6F5);
         nt.setLineSpacing(dp(4), 1.05f);
-        sv.addView(nt, new android.view.ViewGroup.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        int lineCount = notes.split("\n").length;
-        int noteHeight = dp(Math.min(320, Math.max(90, lineCount * 22 + 18)));
+        /* Measure the rendered height: short changelogs expand in full with
+         * no scroll container; only very long ones get a capped ScrollView. */
+        int contentWidth = (int) (getResources().getDisplayMetrics().widthPixels * 0.92f) - dp(44);
+        if (contentWidth < dp(160)) contentWidth = dp(160);
+        nt.measure(View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int measured = nt.getMeasuredHeight();
+        int maxNoteHeight = dp(320);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, noteHeight);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(8);
-        box.addView(sv, slp);
+        if (measured > maxNoteHeight) {
+            ScrollView sv = new ScrollView(this);
+            sv.setFillViewport(false);
+            sv.setVerticalScrollBarEnabled(true);
+            sv.addView(nt, new android.view.ViewGroup.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            slp.height = maxNoteHeight;
+            box.addView(sv, slp);
+        } else {
+            box.addView(nt, slp);
+        }
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
