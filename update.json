@@ -1,12 +1,12 @@
 {
-  "versionCode": 126,
-  "versionName": "2.25-multi",
-  "notes": "# 2.25-multi\n\n- 修复 vivo Y500 Timer 的 child report missing：\n  - wait-child 被唤醒后先写回 4 字节 CHILD_WOKE 标记并输出\n    \"[child] wake signal received\"；父进程先验证标记，再读取 child_report，\n    轮询超时从 10s 增加到 30s。\n  - child 的 read(3) 对 EINTR 重试，避免被信号打断时直接退出。\n  - 这样可以区分“从未被唤醒/读 go 失败”与“被唤醒后 getuid/report 失败”。\n- App 的 Timer 轮询遇到 child report missing、parking without reap、\n  cred leak failed、stage ... failed 时提前结束，不再空等 360 秒。\n\n本次自动构建\n- 版本：2.25-multi (126)\n- 提交：fix: add child wake handshake and timer poll early-stop\n- 构建时间：2026-12-18 20:50 (UTC+8)",
+  "versionCode": 127,
+  "versionName": "2.26-multi",
+  "notes": "# 2.26-multi\n\n- 适配一加平板2 Pro 16.0.10.600：\n  内核 6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k。\n- 该内核与 OPPO PKB110 17.0.1.200 共用：\n  - Shark 使用 libk66118.so；\n  - 新增 Timer profile（timer_site 0xffffffc080195d48、copy_process 0xab93c）；\n  - 新增 99491 uhidroot 选项，使用内置 gc4127a25dcf3 profile。\n\n本次自动构建\n- 版本：2.26-multi (127)\n- 提交：feat: adapt OnePlus Pad 2 Pro 16.0.10.600\n- 构建时间：2026-12-18 21:00 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.26-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.26-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.26-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.26-multi/Oplus-Multi-Root.apk"
   ]
 }
