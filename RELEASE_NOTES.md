@@ -1,8 +1,8 @@
-# 2.06-multi
+# 2.07-multi
 
-- 提高 CVE-2026-99491 bootstrap oracle capture 成功率（Ace 3 Pro 6.1.157 等）：
-  - oracle 生命周期内把过小的 ftrace per-CPU 缓冲申请到 8MB（不支持则 4MB），
-    退出时恢复原值，减少三个 input_dev 分配记录被覆盖导致失败。
-  - 每次 trace 读取缓冲上限从 4MB 提高到 16MB。
-  - capture 重试次数从 4 次增加到 8 次。
-  - 保留 oracle 必须命中的保护，失败时仍不会 blind reclaim。
+- 新增一加 Ace5 竞速版 17.0.x.101 适配（镜像文件名 17.0.0.101）：
+  内核 6.1.157-android14-11-o-ga05da223fb30。
+- 新增 CVE-2026-99491 uhidroot profile：由同版本 6.1.157 模板克隆，
+  替换本内核 8 个符号地址和 prepare_creds 分配点，BTF 校验结构偏移一致。
+- 新增 Timer profile（timer_site 0xffffffc00859ab50、copy_process 0x1cc10c）。
+- 该构建提供 99491 与 Timer 两条链，无 Shark。
