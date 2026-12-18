@@ -1,8 +1,9 @@
-# 2.17-multi
+# 2.18-multi
 
-- 修复蓝奏云下载"蓝奏文件页解析失败"：
-  文件页不再提供旧的 var urlpt / var link，而是用
-  link.href = '/tp/<id>?webtp=...'。
-  现在解析文件页的 /tp/ 路径，再解析 /tp/ 页中的
-  vkjxld + hyggid + lanosso 组合，并跟随到最终
-  window.location.href / *.apk 直链；旧 urlpt/link 页面仍兼容。
+- 99491 KASLR leak 失败修复（Ace6 200 / gb1422）：
+  - 每个 anchor 的 MSC_SERIAL 等待 500ms→1000ms，新增 20ms 稳定等待与重试日志。
+  - leak_word 尝试 4→6 次，KASLR low/high 外层尝试 5→8 次。
+- Timer selinux 阶段 spray miss 修复：
+  - 保留 10000 次、50us 的快速 burst 不变；
+  - 快速 burst 后增加 8000 次、1.5ms 的尾部慢速 spray，覆盖约
+    12 秒的迟到释放窗口，避免 15 秒观察期内线程早已停止。
