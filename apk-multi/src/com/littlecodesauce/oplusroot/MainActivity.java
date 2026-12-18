@@ -147,6 +147,8 @@ public class MainActivity extends Activity {
             {"6.6.89-android15-8-ge6068c2aa11d-abogki454747580-4k", "libk66118.so", "run", ""},
             // OnePlus 13T 16.0.3.501 (6.6.89 gf4dc45704e54)
             {"6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k", "libk66118.so", "run", ""},
+            // OnePlus 13T 16.0.5.701 / 7.200 / 8.300 (6.6.89 g7e1f3c083cc6)
+            {"6.6.89-android15-8-g7e1f3c083cc6-abogki467167594-4k", "libk66118.so", "run", ""},
             // OPPO Find X6 Pro / OnePlus 11 17.0.1.200 (5.15.197 g5db9a745ae6b)
             {"5.15.197-android13-8-o-01222-g5db9a745ae6b", "libk66118.so", "run", ""},
             // OPPO Find X6 17.0.1.200 (5.15.197 ge6333e77a9d9)
@@ -1383,8 +1385,12 @@ public class MainActivity extends Activity {
                     "profile_k13turbo_ge6068c2aa11d.json", "", ""));
         } else if (rel.equals("6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k")) {
             out.add(new Option("cve99491-op13t-501", "CVE-2026-99491",
-                    "一加 13T 16.0.3.501 标定 profile", "uhidroot",
+                    "一加 13T 16.0.3.501/502 标定 profile", "uhidroot",
                     "profile_op13t_gf4dc45704e54.json", "", ""));
+        } else if (rel.equals("6.6.89-android15-8-g7e1f3c083cc6-abogki467167594-4k")) {
+            out.add(new Option("cve99491-op13t-701", "CVE-2026-99491",
+                    "一加 13T 16.0.5.701/7.200/8.300 标定 profile", "uhidroot",
+                    "profile_op13t_g7e1f3c083cc6.json", "", ""));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
                     "realme GT8 Pro 501 / 一加 15 16.0.10.502 标定 profile", "uhidroot",
@@ -1402,7 +1408,7 @@ public class MainActivity extends Activity {
                     "profile_ace6_ge10635625ae9.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-g93e223c276e7-abogki500782043-4k")) {
             out.add(new Option("cve99491-op13-501", "CVE-2026-99491",
-                    "一加 13 16.0.10.501 标定 profile", "uhidroot",
+                    "一加 13 / 13T 16.0.9.400~10.500 标定 profile", "uhidroot",
                     "profile_op13_g93e223c276e7.json", "", ""));
         } else if (rel.equals("6.6.30-android15-8-g013ec21bba94-abogki383916444-4k")) {
             out.add(new Option("cve99491-gt7pro-510", "CVE-2026-99491",
@@ -1452,11 +1458,13 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
             out.add(timer("timer98260-ace6", "Timer 独立实现 · Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 profile"));
         } else if (rel.equals("6.6.118-android15-8-g93e223c276e7-abogki500782043-4k")) {
-            out.add(timer("timer98260-op13-501", "Timer 独立实现 · 一加 13 16.0.10.501 profile"));
+            out.add(timer("timer98260-op13-501", "Timer 独立实现 · 一加 13 / 13T 16.0.9.400~10.500 profile"));
         } else if (rel.equals("6.6.89-android15-8-ge6068c2aa11d-abogki454747580-4k")) {
             out.add(timer("timer98260-k13turbo-501", "Timer 独立实现 · OPPO K13 Turbo 16.0.3.501 profile"));
         } else if (rel.equals("6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k")) {
-            out.add(timer("timer98260-op13t-501", "Timer 独立实现 · 一加 13T 16.0.3.501 profile"));
+            out.add(timer("timer98260-op13t-501", "Timer 独立实现 · 一加 13T 16.0.3.501/502 profile"));
+        } else if (rel.equals("6.6.89-android15-8-g7e1f3c083cc6-abogki467167594-4k")) {
+            out.add(timer("timer98260-op13t-701", "Timer 独立实现 · 一加 13T 16.0.5.701/7.200/8.300 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01222-g5db9a745ae6b")) {
             out.add(timer("timer98260-findx6pro-701", "Timer 独立实现 · OPPO Find X6 Pro / OnePlus 11 17.0.1.200 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-ge6333e77a9d9")) {
