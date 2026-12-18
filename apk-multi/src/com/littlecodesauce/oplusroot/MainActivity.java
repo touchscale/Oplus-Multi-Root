@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
             {"6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k", "libk66118.so", "run", ""},
             // 6.12.38 - Ace6T / Realme Neo8
             {"6.12.38-android16-5-g844001fb8721-ab14552068-4k", "libk61238.so", "run", ""},
-            // 6.12.58 - OnePlus 15 / Pad3 Pro / Find X9 JP / Pad Mini
+            // 6.12.58 - OnePlus 15 / Pad3 Pro / Find X9 JP / Pad Mini / Ace6 Ultimate 16.0.10.500
             {"6.12.58-android16-6-g925a103d123c-ab15898589-4k", "libk61258.so", "run", ""},
             {"6.12.58-android16-6-g7704a1ae279b-ab15213644-4k", "libk61258.so", "run", ""},
             // 6.12.69 - OnePlus 15/15T/Ace6T/Ace6 Ultra/Ace7, Find X9 series, RMX5200 ...
@@ -1411,9 +1411,16 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-op15-701", "CVE-2026-99491",
                     "一加 15 16.0.5.701 标定 profile", "uhidroot",
                     "profile_op15_g188c695beb6d.json", "", ""));
+        } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
+            out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
+            out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
                     "CPH2841 WACOM 链", "shark", row[1], row[2], ""));
+        } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
+            out.add(new Option("cve99491-ace6ult", "CVE-2026-99491",
+                    "一加 Ace6 至尊版 16.0.10.500 标定 profile", "uhidroot",
+                    "profile_ace6ult_g7704a1ae279b.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 6.6.118 标定 profile", "uhidroot",
