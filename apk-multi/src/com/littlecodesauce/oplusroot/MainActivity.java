@@ -1764,17 +1764,36 @@ public class MainActivity extends Activity {
         return a.compareTo(b);
     }
 
+    private static String parseJsVar(String html, String name) {
+        return findFirst(html, "var\\s+" + java.util.regex.Pattern.quote(name)
+                + "\\s*=\\s*'([^']*)'");
+    }
+
+    /* Lanzou randomises the names of the two JS variables that hold the
+     * filemoreajax t/k nonce on every page load (e.g. ibfbhx/_hdnjq became
+     * ibhgnp/_hfspi). Resolve them through the object literal that uses
+     * them, with an inline-literal fallback. */
+    private static String resolveLanzouParam(String html, String key) {
+        String v = findFirst(html, "'" + key + "'\\s*:\\s*'([^']*)'");
+        if (v != null) return v;
+        String var = findFirst(html,
+                "'" + key + "'\\s*:\\s*([A-Za-z_$][A-Za-z0-9_$]*)");
+        if (var != null) return parseJsVar(html, var);
+        return null;
+    }
+
     private String fetchLanzouLatestName(String folder) throws Exception {
         folder = folder.trim();
         java.net.URL fu = new java.net.URL(folder);
         String host = fu.getProtocol() + "://" + fu.getHost()
                 + (fu.getPort() > 0 ? ":" + fu.getPort() : "");
         String html = httpGetText(folder, null, 6000, 9000);
-        String t = findFirst(html, "var ibfbhx = '([0-9]+)'");
-        String k = findFirst(html, "var _hdnjq = '([0-9a-fA-F]+)'");
+        String t = resolveLanzouParam(html, "t");
+        String k = resolveLanzouParam(html, "k");
         String fid = findFirst(html, "filemoreajax\\.php\\?file=([0-9]+)");
-        String uid = findFirst(html, "'uid':'([^']*)'");
-        String puid = findFirst(html, "'puid':'([^']*)'");
+        if (fid == null) fid = findFirst(html, "'fid'\\s*:\\s*([0-9]+)");
+        String uid = resolveLanzouParam(html, "uid");
+        String puid = resolveLanzouParam(html, "puid");
         if (t == null || k == null || fid == null || uid == null || puid == null) {
             throw new java.io.IOException("蓝奏文件夹页面解析失败");
         }
@@ -1804,11 +1823,12 @@ public class MainActivity extends Activity {
         String host = fu.getProtocol() + "://" + fu.getHost()
                 + (fu.getPort() > 0 ? ":" + fu.getPort() : "");
         String html = httpGetText(folder, null, 8000, 12000);
-        String t = findFirst(html, "var ibfbhx = '([0-9]+)'");
-        String k = findFirst(html, "var _hdnjq = '([0-9a-fA-F]+)'");
+        String t = resolveLanzouParam(html, "t");
+        String k = resolveLanzouParam(html, "k");
         String fid = findFirst(html, "filemoreajax\\.php\\?file=([0-9]+)");
-        String uid = findFirst(html, "'uid':'([^']*)'");
-        String puid = findFirst(html, "'puid':'([^']*)'");
+        if (fid == null) fid = findFirst(html, "'fid'\\s*:\\s*([0-9]+)");
+        String uid = resolveLanzouParam(html, "uid");
+        String puid = resolveLanzouParam(html, "puid");
         if (t == null || k == null || fid == null || uid == null || puid == null) {
             throw new java.io.IOException("蓝奏文件夹页面解析失败");
         }
