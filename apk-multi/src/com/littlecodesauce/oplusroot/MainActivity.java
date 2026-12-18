@@ -208,6 +208,8 @@ public class MainActivity extends Activity {
         options = buildOptions(match);
         prefs = getSharedPreferences("oplus_root", MODE_PRIVATE);
         WirelessAdb.init(this);
+        cleanupOldUpdateApks(this, false);
+        scheduleUpdateCleanup(this);
         try {
             registerReceiver(wadbStateReceiver, new IntentFilter(
                     WirelessDebugService.ACTION_STATE), Context.RECEIVER_NOT_EXPORTED);
@@ -268,6 +270,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        cleanupOldUpdateApks(this, false);
         if (shizukuChip != null && !running) refreshShizuku(false);
     }
 
@@ -1893,6 +1896,51 @@ public class MainActivity extends Activity {
         if (finalUrl == null) throw new java.io.IOException("蓝奏最终下载地址解析失败");
         finalUrl = finalUrl.replace("&amp;", "&");
         return finalUrl;
+    }
+
+    /* Remove downloaded update APKs once they are older than 24h. Runs from
+     * the daily alarm receiver and as a 24h-gated check when the app is
+     * opened; a freshly downloaded file is never touched immediately. */
+    static void cleanupOldUpdateApks(Context context, boolean fromAlarm) {
+        try {
+            android.content.SharedPreferences sp = context.getSharedPreferences(
+                    "oplus_root", Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long day = 24L * 60L * 60L * 1000L;
+            long last = sp.getLong("update_cleanup_at", 0L);
+            if (!fromAlarm && now - last < day) return;
+            File dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            int deleted = 0;
+            if (dir != null && dir.isDirectory()) {
+                File[] files = dir.listFiles();
+                if (files != null) {
+                    for (File f : files) {
+                        if (!f.isFile()) continue;
+                        String n = f.getName().toLowerCase();
+                        if (!n.endsWith(".apk")) continue;
+                        if (now - f.lastModified() >= day && f.delete()) deleted++;
+                    }
+                }
+            }
+            sp.edit().putLong("update_cleanup_at", now).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void scheduleUpdateCleanup(Context context) {
+        try {
+            android.app.AlarmManager am = (android.app.AlarmManager)
+                    context.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            long day = 24L * 60L * 60L * 1000L;
+            Intent i = new Intent(context, UpdateCleanupReceiver.class);
+            android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(
+                    context, 9071, i, android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                            | android.app.PendingIntent.FLAG_IMMUTABLE);
+            am.setInexactRepeating(android.app.AlarmManager.RTC,
+                    System.currentTimeMillis() + day, day, pi);
+        } catch (Throwable ignored) {
+        }
     }
 
     private void toastOnUi(final String msg) {

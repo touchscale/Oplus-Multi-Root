@@ -1,8 +1,6 @@
-# 1.97-multi
+# 1.98-multi
 
-- 清理仓库无用内容：
-  - 删除 apk-assets 目录以及 CI 中生成 jsDelivr 副本的步骤；update.json 只保留
-    gh.dpik.top / GitHub Release / gh-proxy.com 回退镜像。
-  - 删除旧版顶层 Makefile、src、profiles、旧 tools 脚本与 SHARK_SOURCE_ANALYSIS.md。
-  - 删除已无入口的 WACOM 链运行代码及 exp/kernelsu.ko/ksud/profile 等旧资产。
-- 检查更新与下载继续优先使用蓝奏云。
+- 新增更新包自动清理：
+  - 通过 AlarmManager 每 24 小时检查一次 App 专属 Download 目录，删除其中超过 24 小时的 .apk 更新包。
+  - 打开 App 时也会执行 24 小时限频的检查。
+  - 刚下载的更新包在 24 小时内不会被删除，不影响安装。
