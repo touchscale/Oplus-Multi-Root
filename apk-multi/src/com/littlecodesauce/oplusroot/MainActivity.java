@@ -1999,9 +1999,39 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private static String cleanUpdateNotes(String notes) {
+        if (notes == null) return "";
+        String n = notes.replace("\r\n", "\n").replace('\r', '\n').trim();
+        String[] lines = n.split("\n");
+        StringBuilder sb = new StringBuilder();
+        boolean inAuto = false;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.startsWith("本次自动构建")) { inAuto = true; continue; }
+            if (inAuto) continue;
+            if (line.startsWith("# ")) continue;
+            sb.append(lines[i]).append('\n');
+        }
+        return sb.toString().trim();
+    }
+
+    private TextView dialogButton(String text, int textColor, int fill, boolean primary) {
+        TextView b = new TextView(this);
+        b.setText(text);
+        b.setTextSize(15f);
+        b.setTextColor(textColor);
+        b.setGravity(android.view.Gravity.CENTER);
+        b.setPadding(dp(16), dp(12), dp(16), dp(12));
+        b.setBackground(rounded(fill, 14));
+        b.setClickable(true);
+        b.setFocusable(true);
+        if (primary) b.setTypeface(null, android.graphics.Typeface.BOLD);
+        return b;
+    }
+
     private void showUpdateDialog(final JSONObject info) {
         final String versionName = info.optString("versionName", "新版本");
-        String notes = info.optString("notes", "");
+        final String notes = cleanUpdateNotes(info.optString("notes", ""));
         final List<String> urls = new ArrayList<String>();
         String apk = info.optString("apk", "");
         if (apk.length() > 0) urls.add(apk);
@@ -2021,16 +2051,103 @@ public class MainActivity extends Activity {
             toastOnUi("更新信息缺少下载地址");
             return;
         }
-        new AlertDialog.Builder(this)
-                .setTitle("发现新版本 " + versionName)
-                .setMessage(notes.length() == 0 ? "检测到新版本，是否下载更新？" : notes)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("下载更新", new android.content.DialogInterface.OnClickListener() {
-                    @Override public void onClick(android.content.DialogInterface d, int w) {
-                        downloadUpdate(urls, versionName);
-                    }
-                })
-                .show();
+        String curVer = "";
+        try {
+            curVer = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable ignored) {}
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(22), dp(22), dp(18));
+        box.setBackground(roundedStroke(CARD, 22, CARD_STROKE));
+
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView title = label("发现新版本", 21f, TEXT);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        top.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView ver = label(versionName, 12f, ACCENT);
+        ver.setTypeface(null, android.graphics.Typeface.BOLD);
+        ver.setPadding(dp(10), dp(4), dp(10), dp(4));
+        ver.setBackground(rounded(0xFF173B34, 20));
+        top.addView(ver);
+        box.addView(top);
+
+        TextView cur = label("当前版本 " + curVer, 12f, MUTED);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(8);
+        box.addView(cur, clp);
+
+        View div = new View(this);
+        div.setBackgroundColor(0xFF1E3A52);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        dlp.topMargin = dp(16);
+        dlp.bottomMargin = dp(14);
+        box.addView(div, dlp);
+
+        TextView sec = label("更新内容", 12f, MUTED);
+        box.addView(sec);
+
+        ScrollView sv = new ScrollView(this);
+        sv.setFillViewport(false);
+        sv.setVerticalScrollBarEnabled(true);
+        TextView nt = new TextView(this);
+        nt.setText(notes.isEmpty() ? "检测到新版本，是否下载更新？" : notes);
+        nt.setTextSize(14f);
+        nt.setTextColor(0xFFD6E6F5);
+        nt.setLineSpacing(dp(4), 1.05f);
+        sv.addView(nt, new android.view.ViewGroup.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        int lineCount = notes.split("\n").length;
+        int noteHeight = dp(Math.min(320, Math.max(90, lineCount * 22 + 18)));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, noteHeight);
+        slp.topMargin = dp(8);
+        box.addView(sv, slp);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(18);
+        final AlertDialog[] holder = new AlertDialog[1];
+        TextView later = dialogButton("稍后", MUTED, 0xFF163047, false);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        blp.rightMargin = dp(10);
+        row.addView(later, blp);
+        TextView go = dialogButton("下载更新", 0xFF04201C, ACCENT, true);
+        row.addView(go, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
+        box.addView(row, rlp);
+
+        final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
+        holder[0] = dlg;
+        later.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dlg.dismiss(); }
+        });
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dlg.dismiss();
+                downloadUpdate(urls, versionName);
+            }
+        });
+        dlg.show();
+        try {
+            Window w = dlg.getWindow();
+            if (w != null) {
+                w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
+                        android.graphics.Color.TRANSPARENT));
+                WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+                lp.copyFrom(w.getAttributes());
+                lp.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.92f);
+                lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+                w.setAttributes(lp);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void downloadUpdate(final List<String> urls, final String versionName) {
