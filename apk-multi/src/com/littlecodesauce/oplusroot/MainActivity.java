@@ -1411,16 +1411,17 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-op15-701", "CVE-2026-99491",
                     "一加 15 16.0.5.701 标定 profile", "uhidroot",
                     "profile_op15_g188c695beb6d.json", "", ""));
-        } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
-            out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
-            out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
-        } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
-            out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
-                    "CPH2841 WACOM 链", "shark", row[1], row[2], ""));
+        } else if (rel.equals("6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k")) {
+            out.add(new Option("cve99491-pad2pro", "CVE-2026-99491",
+                    "一加平板2 Pro 16.0.10.600 / OPPO PKB110 标定 profile", "uhidroot",
+                    "profile_pad2pro_gc4127a25dcf3.json", "", ""));
         } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
             out.add(new Option("cve99491-ace6ult", "CVE-2026-99491",
                     "一加 Ace6 至尊版 16.0.10.500 标定 profile", "uhidroot",
                     "profile_ace6ult_g7704a1ae279b.json", "", ""));
+        } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
+            out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
+                    "CPH2841 WACOM 链", "shark", row[1], row[2], ""));
         } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 6.6.118 标定 profile", "uhidroot",
@@ -1483,6 +1484,12 @@ public class MainActivity extends Activity {
                 || rel.equals("6.6.118-android15-8-gb1422e39c313-abogki552867473-4k")) {
             out.add(timer("timer98260-13t", "Timer 独立实现 · 一加13T / 一加 Ace6 / OPPO Reno14 Pro 17.0.1.200 profile"));
             out.add(shark("shark98260-13t", "Shark-en 6.6.118 原生链", row));
+        } else if (rel.equals("6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k")) {
+            out.add(shark("shark98260-pad2pro", "Shark-en 6.6.118 原生链", row));
+            out.add(timer("timer98260-pad2pro", "Timer 独立实现 · 一加平板2 Pro 16.0.10.600 profile"));
+        } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
+            out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
+            out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / GT Neo6 系列 6.1 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
