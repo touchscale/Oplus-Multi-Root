@@ -1,14 +1,15 @@
 {
-  "versionCode": 90,
-  "versionName": "1.89-multi",
-  "notes": "# 1.89-multi\n\n- 新增一加 15 16.0.5.701 适配：内核 6.12.23-android16-5-g188c695beb6d-ab14367805-4k。\n- 新增 CVE-2026-99491 uhidroot 标定 profile（ok=true problems=[]）。\n- 新增 Timer profile（timer_site 0xffffffc0801dfb20、copy_process 0xcfd98）。\n- 该构建没有 Shark 选项，仅提供 99491 与 Timer 两条链。\n\n本次自动构建\n- 版本：1.89-multi (90)\n- 提交：feat: add OnePlus 15 16.0.5.701 profiles\n- 构建时间：2026-12-18 09:40 (UTC+8)",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.89-multi.apk",
+  "versionCode": 91,
+  "versionName": "1.90-multi",
+  "notes": "# 1.90-multi\n\n- 更新下载接入蓝奏云文件夹解析：\n  检查更新仍读取 update.json（现增加 lanzou 字段），下载时优先在蓝奏文件夹中找到\n  与版本号对应的 `Oplus Root_<versionName>.apk`，解析成直链后交给系统下载器。\n- 蓝奏解析失败时自动回退到原有 jsDelivr / GitHub / gh-proxy 镜像。\n- update.json 由 CI 生成时写入 lanzou 文件夹链接；App 内也保留默认链接。\n\n本次自动构建\n- 版本：1.90-multi (91)\n- 提交：feat: resolve Lanzou folder as primary APK update source\n- 构建时间：2026-12-18 09:50 (UTC+8)",
+  "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.90-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.89-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.89-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.89-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.89-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.89-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.89-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.90-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.90-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.90-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.90-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.90-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.90-multi.apk"
   ]
 }
