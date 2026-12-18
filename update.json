@@ -1,12 +1,12 @@
 {
-  "versionCode": 103,
-  "versionName": "2.02-multi",
-  "notes": "# 2.02-multi\n\n- 新增一加 13T 16.0.3.501 适配：\n  内核 6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k。\n- 新增 CVE-2026-99491 uhidroot 标定 profile（ok=true problems=[]）。\n- 新增 Timer profile（timer_site 0xffffffc0801a20c8、copy_process 0xaa5e0）。\n- 该构建仅提供 99491 与 Timer 两条链，无 Shark。\n- 2.01 中恢复的 1.79 libk66118.so 保持不变。\n\n本次自动构建\n- 版本：2.02-multi (103)\n- 提交：feat: add OnePlus 13T 16.0.3.501 profiles\n- 构建时间：2026-12-18 14:25 (UTC+8)",
+  "versionCode": 104,
+  "versionName": "2.03-multi",
+  "notes": "# 2.03-multi\n\n- 新放入的一加 13T 镜像批次处理：\n  - 6.6.89 g7e1f3c083cc6（16.0.5.701 / 7.200 / 8.300）：新增 99491 uhidroot 与 Timer profile。\n  - 16.0.3.502 复用 16.0.3.501 的 gf4dc45704e54 profile（同内核）。\n  - 16.0.9.400 / 9.401 / 10.500 复用 g93e223c276e7（同内核，与一加 13 共用）。\n  - 17.0.0.104 / 17.0.1.201 复用 g9bc34d5b0c79 / gb1422e39c313（已有 Timer + Shark）。\n- 保持 2.01 恢复的 1.79 libk66118.so。\n\n本次自动构建\n- 版本：2.03-multi (104)\n- 提交：feat: add OnePlus 13T 16.0.5/7/8 series profiles\n- 构建时间：2026-12-18 14:32 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.02-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.03-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.02-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.02-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.02-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.03-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.03-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.03-multi/Oplus-Multi-Root.apk"
   ]
 }
