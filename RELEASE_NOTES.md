@@ -1,7 +1,5 @@
-# 1.86-multi
+# 1.87-multi
 
-- uhidroot 99491 工具加入调试日志：
-  - pchain_first 记录 payload 参数、uhid_input2 返回值、pad 触发返回值、touch 地址与 oracle_live 状态
-  - pchain_re 记录每次重试的目标、input2/pad 触发结果和 oracle 重确认结果
-  - pc_write 记录每次写前后状态与 outq 高半部 priming 结果
-- 这些日志用于判断事件是否真正进入伪造的 input_dev 链，不改变原有执行逻辑。
+- 修复 6.1 内核 99491 uhidroot 在 "fake cred" 之后重启的问题：
+  6.1 的 selinux_state.initialized 在 byte 2，旧代码写入固定常量 0x01010000 只清掉了 byte1，导致 cred swap 窗口内 SELinux 钩子仍然激活并解引用损坏的 real_cred。
+- 现在 permissive 写入按 profile 的 selinux_enforcing_off / selinux_initialized_off 动态构造，并保留读到的 policycap 字。
