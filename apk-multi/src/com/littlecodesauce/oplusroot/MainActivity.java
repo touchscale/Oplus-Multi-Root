@@ -1941,6 +1941,61 @@ public class MainActivity extends Activity {
         return match;
     }
 
+    private static String lanzouFinalFromPage(String html) {
+        String u = findFirst(html,
+                "window\\.location\\.href\\s*=\\s*\"([^\"]+)\"");
+        if (u == null)
+            u = findFirst(html,
+                    "window\\.location\\.href\\s*=\\s*'([^']+)'");
+        if (u == null)
+            u = findFirst(html, "id=\"ding\"[^>]*href=\"([^\"]+)\"");
+        if (u == null)
+            u = findFirst(html, "href=\"([^\"]+\\.apk[^\"]*)\"");
+        return u == null ? null : u.replace("&amp;", "&");
+    }
+
+    /* 新版蓝奏 /tp/<id>?webtp=... 中间页会动态拼出
+     *   vkjxld + hyggid + lanosso
+     * 并在返回页里放 window.location.href / a.apk 直链。 */
+    private String resolveLanzouTp(String tpUrl, String referer, String host)
+            throws Exception {
+        String tp = "";
+        try {
+            tp = httpGetText(tpUrl, referer, 8000, 12000);
+        } catch (Throwable t) {
+            return null;
+        }
+        String f = lanzouFinalFromPage(tp);
+        if (f != null) return f;
+        String hyggid = findFirst(tp, "var\\s+hyggid\\s*=\\s*'([^']*)'");
+        if (hyggid == null) return null;
+        java.util.ArrayList<String> bases = new java.util.ArrayList<String>();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("vkjxld\\s*=\\s*'([^']*)'").matcher(tp);
+        while (m.find()) {
+            String b = m.group(1);
+            if (b != null && !b.isEmpty() && !bases.contains(b))
+                bases.add(b);
+        }
+        if (bases.isEmpty()) return null;
+        java.util.Collections.reverse(bases);
+        String[] sufs = {"&lanosso2", ""};
+        String last = null;
+        for (String b : bases) {
+            for (String sfx : sufs) {
+                String cand = b + hyggid + sfx;
+                try {
+                    String mid = httpGetText(cand, tpUrl, 6000, 10000);
+                    String ff = lanzouFinalFromPage(mid);
+                    if (ff != null) return ff;
+                    last = cand;
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return last;
+    }
+
     private String resolveLanzou(String folder, String versionName) throws Exception {
         folder = folder.trim();
         java.net.URL fu = new java.net.URL(folder);
@@ -1991,18 +2046,27 @@ public class MainActivity extends Activity {
         }
         String filePage = host + "/" + fileId;
         String page = httpGetText(filePage, folder, 8000, 12000);
-        String urlpt = findFirst(page, "var urlpt = '([^']+)'");
-        String link = findFirst(page, "var link = '([^']+)'");
-        if (urlpt == null || link == null) {
-            throw new java.io.IOException("蓝奏文件页解析失败");
+        String finalUrl = null;
+        /* 2026-12 新版文件页: <script> link.href = '/tp/<id>?webtp=...' </script> */
+        String tpPath = findFirst(page,
+                "\\.href\\s*=\\s*['\"](/tp/[^'\"]+)['\"]");
+        if (tpPath != null) {
+            String tpUrl = tpPath.startsWith("http") ? tpPath : host + tpPath;
+            finalUrl = resolveLanzouTp(tpUrl, filePage, host);
         }
-        String mid = httpGetText(urlpt + link, filePage, 8000, 15000);
-        String finalUrl = findFirst(mid, "window\\.location\\.href=\"([^\"]+)\"");
         if (finalUrl == null) {
-            finalUrl = findFirst(mid, "id=\"ding\"[^>]*href=\"([^\"]+)\"");
+            /* 旧页面: var urlpt + var link */
+            String urlpt = findFirst(page, "var urlpt = '([^']+)'");
+            String link = findFirst(page, "var link = '([^']+)'");
+            if (urlpt != null && link != null) {
+                try {
+                    String mid = httpGetText(urlpt + link, filePage, 8000, 15000);
+                    finalUrl = lanzouFinalFromPage(mid);
+                } catch (Throwable ignored) {
+                }
+            }
         }
-        if (finalUrl == null) throw new java.io.IOException("蓝奏最终下载地址解析失败");
-        finalUrl = finalUrl.replace("&amp;", "&");
+        if (finalUrl == null) throw new java.io.IOException("蓝奏文件页解析失败");
         return finalUrl;
     }
 
