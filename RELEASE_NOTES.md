@@ -1,9 +1,8 @@
-# 2.11-multi
+# 2.12-multi
 
-- 修复 K13 Turbo 上 Timer 已到 uid=0 但 late-load 停在
-  "[ksu] ksud missing for me.weishu.kernelsu" 的问题：
-  随 APK 附带 KernelSU 3.3.2 的 ksud（含 android15-6.6 模块），
-  Timer 启动前自动复制到 /data/local/tmp/ksud，管理器 APK 没有
-  libksud 时脚本会使用它完成 late-load。
-- 2.09 的 Timer spray 时序修复在 2.10 日志中已验证：K13 Turbo
-  stage fake_cred/selinux/fake_uid 全部命中，child woke uid=0。
+- 管理器的 APK 其实带 libksud.so，但 Timer 子进程的 ksu_stage.sh 在
+  最小 envp 下用 pm path 解析 APK 目录，在这台 ColorOS/Android 16
+  上拿不到正确 PDIR，于是误报 "[ksu] ksud missing for ..."。
+- App 现在直接把 PackageManager 里管理器的 nativeLibraryDir/libksud.so
+  通过 MGR_KSUD 环境传入 Timer，脚本优先使用该路径，再回退到
+  pm path、App 随附的 /data/local/tmp/ksud 等原有路径。

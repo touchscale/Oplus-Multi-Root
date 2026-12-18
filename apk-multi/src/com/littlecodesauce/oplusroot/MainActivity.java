@@ -1645,10 +1645,17 @@ public class MainActivity extends Activity {
     private String runTimer(String[] baseEnv) throws Exception {
         String nativeDir = getApplicationInfo().nativeLibraryDir;
         String logPath = "/data/local/tmp/timer98260.log";
+        String mgrKsu = "";
+        try {
+            mgrKsu = getPackageManager()
+                    .getApplicationInfo(managerPkg, 0).nativeLibraryDir
+                    + "/libksud.so";
+        } catch (Throwable ignored) {}
         String cmd = "rm -f " + logPath + "; ( cp '" + nativeDir
                 + "/libksud.so' /data/local/tmp/ksud && chmod 755 "
                 + "/data/local/tmp/ksud 2>/dev/null; cd " + nativeDir
                 + " && MGR_PKG=" + managerPkg
+                + (mgrKsu.isEmpty() ? "" : " MGR_KSUD='" + mgrKsu + "'")
                 + " setsid ./libtimer98260.so fake > " + logPath
                 + " 2>&1 ) >/dev/null 2>&1 & echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
