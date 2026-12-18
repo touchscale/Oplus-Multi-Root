@@ -127,6 +127,8 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-ga05da223fb30", "libtimer98260.so", "timer", ""},
             // vivo Y500 6.1.145 (g02f12e7bde97)
             {"6.1.145-android14-11-g02f12e7bde97", "libtimer98260.so", "timer", ""},
+            // OPPO Find X8s+ PLB110 15.0.1.605 (6.6.66 g4dc61d72e02f)
+            {"6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k", "libtimer98260.so", "timer", ""},
             // 6.6.118 - OnePlus 13 / Ace6 / Find X8 Ultra / Realme GT8 / K13 ...
             {"6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k", "libk66118.so", "run", ""},
             {"6.6.118-android15-8-gb1422e39c313-abogki552867473-4k", "libk66118.so", "run", ""},
@@ -1416,6 +1418,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 6.6.118 标定 profile", "uhidroot",
                     "profile_ace6_ge10635625ae9.json", "", ""));
+        } else if (rel.equals("6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k")) {
+            out.add(new Option("cve99491-findx8s-605", "CVE-2026-99491",
+                    "OPPO Find X8s+ 15.0.1.605 标定 profile", "uhidroot",
+                    "profile_plb110_g4dc61d72e02f.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k")) {
             out.add(new Option("cve99491-13t-ace6", "CVE-2026-99491",
                     "一加 13T / 一加 Ace6 / OPPO Reno14 Pro 17.0.1.200 标定 profile", "uhidroot",
@@ -1478,6 +1484,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-ace5race", "Timer 独立实现 · 一加 Ace5 竞速版 17.0.x.101 profile"));
         } else if (rel.equals("6.1.145-android14-11-g02f12e7bde97")) {
             out.add(timer("timer98260-vivoy500", "Timer 独立实现 · vivo Y500 profile"));
+        } else if (rel.equals("6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k")) {
+            out.add(timer("timer98260-findx8s-605", "Timer 独立实现 · OPPO Find X8s+ 15.0.1.605 profile"));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
             out.add(shark("shark98260-g242", "Shark-en 6.12.69 原生链", row));
             out.add(timer("timer98260-g242", "Timer 独立实现 · GT8 Pro profile"));
