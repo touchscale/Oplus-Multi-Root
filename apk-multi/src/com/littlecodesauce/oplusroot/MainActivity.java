@@ -1639,8 +1639,8 @@ public class MainActivity extends Activity {
                 throw new Exception("99491 部署失败: " + out.trim());
         }
         String launch = "";
-        String bg = "setsid sh " + work + "/run.sh > " + logPath
-                + " 2>&1 & echo UHIDROOT_STARTED";
+        String bg = "setsid sh " + work + "/run.sh </dev/null > " + logPath
+                + " 2>&1 & sleep 1; echo UHIDROOT_STARTED";
         for (int attempt = 0; attempt < 3; attempt++) {
             if (attempt > 0) Thread.sleep(500);
             launch = Shz.exec(new String[]{"/system/bin/sh", "-c", bg},
@@ -1672,13 +1672,18 @@ public class MainActivity extends Activity {
                     .getApplicationInfo(managerPkg, 0).nativeLibraryDir
                     + "/libksud.so";
         } catch (Throwable ignored) {}
-        String cmd = "rm -f " + logPath + "; ( cp '" + nativeDir
-                + "/libksud.so' /data/local/tmp/ksud && chmod 755 "
-                + "/data/local/tmp/ksud 2>/dev/null; cd " + nativeDir
+        String[] ksrc = { mgrKsu, nativeDir + "/libksud.so" };
+        for (String ks : ksrc) {
+            if (ks.isEmpty()) continue;
+            String out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cp '" + ks + "' /data/local/tmp/ksud; chmod 755 "
+                    + "/data/local/tmp/ksud 2>/dev/null"}, baseEnv, "/");
+            if (out.contains("__EXIT__0")) break;
+        }
+        String cmd = "rm -f " + logPath + "; cd " + nativeDir
                 + " && MGR_PKG=" + managerPkg
-                + (mgrKsu.isEmpty() ? "" : " MGR_KSUD='" + mgrKsu + "'")
-                + " setsid ./libtimer98260.so fake > " + logPath
-                + " 2>&1 ) >/dev/null 2>&1 & echo TIMER_STARTED";
+                + " setsid ./libtimer98260.so fake </dev/null > " + logPath
+                + " 2>&1 & sleep 1; echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
         StringBuilder sb = new StringBuilder(out);
         /* The chain sprays and retries plants; on slower devices it needs more
