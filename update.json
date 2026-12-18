@@ -1,12 +1,12 @@
 {
-  "versionCode": 107,
-  "versionName": "2.06-multi",
-  "notes": "# 2.06-multi\n\n- 提高 CVE-2026-99491 bootstrap oracle capture 成功率（Ace 3 Pro 6.1.157 等）：\n  - oracle 生命周期内把过小的 ftrace per-CPU 缓冲申请到 8MB（不支持则 4MB），\n    退出时恢复原值，减少三个 input_dev 分配记录被覆盖导致失败。\n  - 每次 trace 读取缓冲上限从 4MB 提高到 16MB。\n  - capture 重试次数从 4 次增加到 8 次。\n  - 保留 oracle 必须命中的保护，失败时仍不会 blind reclaim。\n\n本次自动构建\n- 版本：2.06-multi (107)\n- 提交：fix: enlarge trace buffer and retries for 99491 oracle capture\n- 构建时间：2026-12-18 15:16 (UTC+8)",
+  "versionCode": 108,
+  "versionName": "2.07-multi",
+  "notes": "# 2.07-multi\n\n- 新增一加 Ace5 竞速版 17.0.x.101 适配（镜像文件名 17.0.0.101）：\n  内核 6.1.157-android14-11-o-ga05da223fb30。\n- 新增 CVE-2026-99491 uhidroot profile：由同版本 6.1.157 模板克隆，\n  替换本内核 8 个符号地址和 prepare_creds 分配点，BTF 校验结构偏移一致。\n- 新增 Timer profile（timer_site 0xffffffc00859ab50、copy_process 0x1cc10c）。\n- 该构建提供 99491 与 Timer 两条链，无 Shark。\n\n本次自动构建\n- 版本：2.07-multi (108)\n- 提交：feat: add OnePlus Ace5 Race 6.1.157 ga05da223fb30 profiles\n- 构建时间：2026-12-18 15:23 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.06-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.07-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.06-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.06-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.06-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.07-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.07-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.07-multi/Oplus-Multi-Root.apk"
   ]
 }
