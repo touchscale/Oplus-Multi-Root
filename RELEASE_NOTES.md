@@ -1,7 +1,8 @@
-# 2.01-multi
+# 2.02-multi
 
-- 修复 2.00 的 6.6.118 Shark 回归（OPPO PKB110 等）：
-  1.99 为了 reliability 调整重新编译了 libk66118.so，新二进制导致 gc4127 等
-  构建不成功；现已恢复为 1.79 随附的已验证 libk66118.so。
-- 同时撤回 1.99 对 gb1422 profile 的 reliability 标志修改，保持源码与二进制一致。
-- 1.99 的 Timer 调整（trace buffer/spray）与 2.00 的 5.15 Timer profile 保留。
+- 新增一加 13T 16.0.3.501 适配：
+  内核 6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k。
+- 新增 CVE-2026-99491 uhidroot 标定 profile（ok=true problems=[]）。
+- 新增 Timer profile（timer_site 0xffffffc0801a20c8、copy_process 0xaa5e0）。
+- 该构建仅提供 99491 与 Timer 两条链，无 Shark。
+- 2.01 中恢复的 1.79 libk66118.so 保持不变。
