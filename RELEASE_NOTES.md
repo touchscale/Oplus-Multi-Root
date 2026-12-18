@@ -1,8 +1,7 @@
-# 2.03-multi
+# 2.04-multi
 
-- 新放入的一加 13T 镜像批次处理：
-  - 6.6.89 g7e1f3c083cc6（16.0.5.701 / 7.200 / 8.300）：新增 99491 uhidroot 与 Timer profile。
-  - 16.0.3.502 复用 16.0.3.501 的 gf4dc45704e54 profile（同内核）。
-  - 16.0.9.400 / 9.401 / 10.500 复用 g93e223c276e7（同内核，与一加 13 共用）。
-  - 17.0.0.104 / 17.0.1.201 复用 g9bc34d5b0c79 / gb1422e39c313（已有 Timer + Shark）。
-- 保持 2.01 恢复的 1.79 libk66118.so。
+- 新增 OPPO Find X8 17.0.2.300 适配：
+  内核 6.6.118-android15-8-g443a198f58bf-ab16467009-4k。
+- 新增 CVE-2026-99491 uhidroot 标定 profile（ok=true problems=[]）。
+- 新增 Timer profile（timer_site 0xffffffc080195d6c、copy_process 0xab93c）。
+- 该构建仅提供 99491 与 Timer，保持 2.03 的其他调整不变。
