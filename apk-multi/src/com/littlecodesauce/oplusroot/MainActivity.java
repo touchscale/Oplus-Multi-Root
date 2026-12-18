@@ -1363,7 +1363,7 @@ public class MainActivity extends Activity {
                     "profile_k13turbo_ge6068c2aa11d.json", "", ""));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
-                    "realme GT8 Pro 16.0.10.501 标定 profile", "uhidroot",
+                    "realme GT8 Pro 501 / 一加 15 16.0.10.502 标定 profile", "uhidroot",
                     "profile_gt8pro_gb2a876903b49.json", "", ""));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
@@ -1447,7 +1447,7 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
             out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
-            out.add(timer("timer98260-gt8pro-501", "Timer 独立实现 · realme GT8 Pro 16.0.10.501 profile"));
+            out.add(timer("timer98260-gt8pro-501", "Timer 独立实现 · realme GT8 Pro 501 / 一加 15 16.0.10.502 profile"));
         } else {
             out.add(shark("shark98260-" + row[1], "Shark-en 原生引擎", row));
         }
