@@ -1,12 +1,12 @@
 {
-  "versionCode": 116,
-  "versionName": "2.15-multi",
-  "notes": "# 2.15-multi\n\n- 新镜像 Find X8 Pro 17.0.2.301 / Find X8 Pro 卫星通信版 17.0.2.301 适配：\n  两个镜像内核均为 6.6.118-android15-8-g443a198f58bf-ab16467009-4k，\n  与 17.0.2.300 完全相同，无需新增 profile。\n- 更新选项文案为 Find X8 / X8 Pro / Pro 卫星通信版 17.0.2.300/301。\n\n本次自动构建\n- 版本：2.15-multi (116)\n- 提交：feat: label Find X8 Pro 17.0.2.301 profiles\n- 构建时间：2026-12-18 17:52 (UTC+8)",
+  "versionCode": 117,
+  "versionName": "2.16-multi",
+  "notes": "# 2.16-multi\n\n- 适配一加 Ace6 17.0.1.200：内核 6.6.118-android15-8-gb1422e39c313-abogki552867473-4k。\n  与一加 13T 共用内核，Timer/Shark 沿用现有 profile。\n- 新增 13T / Ace6（g9bc34d5b0c79、gb1422e39c313）的 99491 uhidroot 选项，\n  使用内置已验证的 gb1422/g9bc profile。\n- Timer 文案更新为 一加13T / 一加 Ace6 17.0.1.200。\n\n本次自动构建\n- 版本：2.16-multi (117)\n- 提交：feat: adapt OnePlus Ace6 17.0.1.200 and add 99491 for gb1422/g9bc\n- 构建时间：2026-12-18 18:12 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.16-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.16-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.16-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.16-multi/Oplus-Multi-Root.apk"
   ]
 }
