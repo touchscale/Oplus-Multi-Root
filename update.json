@@ -1,12 +1,12 @@
 {
-  "versionCode": 115,
-  "versionName": "2.14-multi",
-  "notes": "# 2.14-multi\n\n- 2.13 在无线 ADB 下 99491/Timer 都没有启动：\n  命令用后台 & 启动后立即返回 __WADB_RC__，AdbClient 随即关闭连接，\n  后台子进程在 setsid 完成前就被杀掉，所以 /data/local/tmp/timer98260.log\n  和 tool.log 都不存在。\n- 现在所有后台启动都改为 setsid + stdin=/dev/null，并在返回 marker 前\n  sleep 1 秒，让子进程先脱离会话，再关闭通道。\n- ksud 复制改为启动 Timer 前的独立短命令：优先复制管理器\n  nativeLibraryDir/libksud.so 到 /data/local/tmp/ksud，失败再回退到\n  App 随附的 libksud.so，移除 Timer 启动命令里的长 MGR_KSUD 参数。\n\n本次自动构建\n- 版本：2.14-multi (115)\n- 提交：fix: detach background launch before closing wireless adb channel\n- 构建时间：2026-12-18 17:38 (UTC+8)",
+  "versionCode": 116,
+  "versionName": "2.15-multi",
+  "notes": "# 2.15-multi\n\n- 新镜像 Find X8 Pro 17.0.2.301 / Find X8 Pro 卫星通信版 17.0.2.301 适配：\n  两个镜像内核均为 6.6.118-android15-8-g443a198f58bf-ab16467009-4k，\n  与 17.0.2.300 完全相同，无需新增 profile。\n- 更新选项文案为 Find X8 / X8 Pro / Pro 卫星通信版 17.0.2.300/301。\n\n本次自动构建\n- 版本：2.15-multi (116)\n- 提交：feat: label Find X8 Pro 17.0.2.301 profiles\n- 构建时间：2026-12-18 17:52 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.14-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.14-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.14-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.14-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.15-multi/Oplus-Multi-Root.apk"
   ]
 }
