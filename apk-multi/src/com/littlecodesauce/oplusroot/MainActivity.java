@@ -1817,6 +1817,42 @@ public class MainActivity extends Activity {
         return best;
     }
 
+    /* Used only after Lanzou reports a newer version: fetch a single
+     * matching update.json to borrow its release notes/mirrors. The
+     * up-to-date path still never touches update.json. */
+    private JSONObject fetchUpdateMetaForVersion(final String versionName) {
+        java.util.concurrent.ExecutorService pool =
+                java.util.concurrent.Executors.newFixedThreadPool(UPDATE_URLS.length);
+        java.util.concurrent.ExecutorCompletionService<String> done =
+                new java.util.concurrent.ExecutorCompletionService<String>(pool);
+        for (final String url : UPDATE_URLS) {
+            done.submit(new java.util.concurrent.Callable<String>() {
+                @Override public String call() { return fetchText(url, 1500, 2000); }
+            });
+        }
+        JSONObject match = null;
+        long deadline = System.currentTimeMillis() + 2800;
+        for (int i = 0; i < UPDATE_URLS.length; i++) {
+            long remain = deadline - System.currentTimeMillis();
+            if (remain <= 0) break;
+            try {
+                java.util.concurrent.Future<String> f =
+                        done.poll(remain, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (f == null) break;
+                String body = f.get();
+                if (body == null) continue;
+                JSONObject o = new JSONObject(body);
+                if (versionName.equals(o.optString("versionName", ""))) {
+                    match = o;
+                    break;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        pool.shutdownNow();
+        return match;
+    }
+
     private String resolveLanzou(String folder, String versionName) throws Exception {
         folder = folder.trim();
         java.net.URL fu = new java.net.URL(folder);
@@ -1922,6 +1958,11 @@ public class MainActivity extends Activity {
                 }
                 if (lan != null) {
                     final String finalLan = lan;
+                    JSONObject meta = null;
+                    if (compareVersionNames(finalLan, curName) > 0) {
+                        meta = fetchUpdateMetaForVersion(finalLan);
+                    }
+                    final JSONObject finalMeta = meta;
                     ui.post(new Runnable() {
                         @Override public void run() {
                             updateChecking = false;
@@ -1932,6 +1973,14 @@ public class MainActivity extends Activity {
                                     JSONObject j = new JSONObject();
                                     j.put("versionName", finalLan);
                                     j.put("lanzou", LANZOU_FOLDER_DEFAULT);
+                                    if (finalMeta != null) {
+                                        String n = finalMeta.optString("notes", "");
+                                        if (n.length() > 0) j.put("notes", n);
+                                        String apk = finalMeta.optString("apk", "");
+                                        if (apk.length() > 0) j.put("apk", apk);
+                                        JSONArray ms = finalMeta.optJSONArray("mirrors");
+                                        if (ms != null) j.put("mirrors", ms);
+                                    }
                                     showUpdateDialog(j);
                                 } catch (Throwable ignored) {}
                             } else if (!silent) {
