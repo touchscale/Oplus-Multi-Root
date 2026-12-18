@@ -1,12 +1,12 @@
 {
-  "versionCode": 119,
-  "versionName": "2.18-multi",
-  "notes": "# 2.18-multi\n\n- 99491 KASLR leak 失败修复（Ace6 200 / gb1422）：\n  - 每个 anchor 的 MSC_SERIAL 等待 500ms→1000ms，新增 20ms 稳定等待与重试日志。\n  - leak_word 尝试 4→6 次，KASLR low/high 外层尝试 5→8 次。\n- Timer selinux 阶段 spray miss 修复：\n  - 保留 10000 次、50us 的快速 burst 不变；\n  - 快速 burst 后增加 8000 次、1.5ms 的尾部慢速 spray，覆盖约\n    12 秒的迟到释放窗口，避免 15 秒观察期内线程早已停止。\n\n本次自动构建\n- 版本：2.18-multi (119)\n- 提交：fix: retry 99491 leak and extend timer tail spray\n- 构建时间：2026-12-18 18:36 (UTC+8)",
+  "versionCode": 120,
+  "versionName": "2.19-multi",
+  "notes": "# 2.19-multi\n\n- 适配 OPPO Reno14 Pro 17.0.1.200：\n  内核 6.6.118-android15-8-gb1422e39c313-abogki552867473-4k，\n  与一加 13T / Ace6 200 共用同一内核构建，沿用现有 Timer / Shark / 99491 profile。\n- 更新 gb1422 选项文案以包含 OPPO Reno14 Pro 17.0.1.200。\n\n本次自动构建\n- 版本：2.19-multi (120)\n- 提交：feat: adapt OPPO Reno14 Pro 17.0.1.200 shared gb1422 profile\n- 构建时间：2026-12-18 18:51 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.18-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.19-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.18-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.18-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.18-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.19-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.19-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.19-multi/Oplus-Multi-Root.apk"
   ]
 }
