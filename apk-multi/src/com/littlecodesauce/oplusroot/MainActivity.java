@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
             {"6.6.89-android15-8-gf4dc45704e54-abogki446052083-4k", "libk66118.so", "run", ""},
             // OnePlus 13T 16.0.5.701 / 7.200 / 8.300 (6.6.89 g7e1f3c083cc6)
             {"6.6.89-android15-8-g7e1f3c083cc6-abogki467167594-4k", "libk66118.so", "run", ""},
-            // OPPO Find X8 17.0.2.300 (6.6.118 g443a198f58bf)
+            // OPPO Find X8 / X8 Pro 17.0.2.300/301 (6.6.118 g443a198f58bf)
             {"6.6.118-android15-8-g443a198f58bf-ab16467009-4k", "libk66118.so", "run", ""},
             // OPPO Find X6 Pro / OnePlus 11 17.0.1.200 (5.15.197 g5db9a745ae6b)
             {"5.15.197-android13-8-o-01222-g5db9a745ae6b", "libk66118.so", "run", ""},
@@ -1397,7 +1397,7 @@ public class MainActivity extends Activity {
                     "profile_op13t_g7e1f3c083cc6.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-g443a198f58bf-ab16467009-4k")) {
             out.add(new Option("cve99491-findx8-300", "CVE-2026-99491",
-                    "OPPO Find X8 17.0.2.300 标定 profile", "uhidroot",
+                    "OPPO Find X8 / X8 Pro / Pro 卫星通信版 17.0.2.300/301 标定 profile", "uhidroot",
                     "profile_opfindx8_g443a198f58bf.json", "", ""));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
@@ -1480,7 +1480,7 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.89-android15-8-g7e1f3c083cc6-abogki467167594-4k")) {
             out.add(timer("timer98260-op13t-701", "Timer 独立实现 · 一加 13T 16.0.5.701/7.200/8.300 profile"));
         } else if (rel.equals("6.6.118-android15-8-g443a198f58bf-ab16467009-4k")) {
-            out.add(timer("timer98260-findx8-300", "Timer 独立实现 · OPPO Find X8 17.0.2.300 profile"));
+            out.add(timer("timer98260-findx8-300", "Timer 独立实现 · OPPO Find X8 / X8 Pro 17.0.2.300/301 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01222-g5db9a745ae6b")) {
             out.add(timer("timer98260-findx6pro-701", "Timer 独立实现 · OPPO Find X6 Pro / OnePlus 11 17.0.1.200 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-ge6333e77a9d9")) {
