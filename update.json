@@ -1,12 +1,12 @@
 {
-  "versionCode": 122,
-  "versionName": "2.21-multi",
-  "notes": "# 2.21-multi\n\n- 新增 OPPO Find X8s+ 15.0.1.605 适配：\n  内核 6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k。\n- 新增 Timer profile（timer_site 0xffffffc0801a01c4、copy_process 0xa9b9c）。\n- 新增 CVE-2026-99491 uhidroot 选项，使用内置 profile g4dc61d72e02f\n  （verified=0，尚未写回真机验证）。\n\n本次自动构建\n- 版本：2.21-multi (122)\n- 提交：feat: add OPPO Find X8s+ 15.0.1.605 profiles\n- 构建时间：2026-12-18 19:47 (UTC+8)",
+  "versionCode": 123,
+  "versionName": "2.22-multi",
+  "notes": "# 2.22-multi\n\n- 修复 vivo Y500 (6.1.145 g02f12e7bde97) Timer cred leak failed：\n  cred_jar 的 bytes_req/bytes_alloc 与该 profile 原硬匹配不一致时，\n  scan_cred_allocs 改为按 prepare_creds 分配点低 21 位 0xe9450 匹配。\n  新字段 cred_site_low21 仅对 vivo Y500 设置，其他 profile 保持原逻辑。\n\n本次自动构建\n- 版本：2.22-multi (123)\n- 提交：fix: match vivo cred allocation by prepare_creds site\n- 构建时间：2026-12-18 19:54 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.21-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.22-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.21-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.21-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.21-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.22-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.22-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.22-multi/Oplus-Multi-Root.apk"
   ]
 }
