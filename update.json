@@ -1,12 +1,12 @@
 {
-  "versionCode": 112,
-  "versionName": "2.11-multi",
-  "notes": "# 2.11-multi\n\n- 修复 K13 Turbo 上 Timer 已到 uid=0 但 late-load 停在\n  \"[ksu] ksud missing for me.weishu.kernelsu\" 的问题：\n  随 APK 附带 KernelSU 3.3.2 的 ksud（含 android15-6.6 模块），\n  Timer 启动前自动复制到 /data/local/tmp/ksud，管理器 APK 没有\n  libksud 时脚本会使用它完成 late-load。\n- 2.09 的 Timer spray 时序修复在 2.10 日志中已验证：K13 Turbo\n  stage fake_cred/selinux/fake_uid 全部命中，child woke uid=0。\n\n本次自动构建\n- 版本：2.11-multi (112)\n- 提交：fix: bundle ksud for timer late-load when manager lacks it\n- 构建时间：2026-12-18 17:04 (UTC+8)",
+  "versionCode": 113,
+  "versionName": "2.12-multi",
+  "notes": "# 2.12-multi\n\n- 管理器的 APK 其实带 libksud.so，但 Timer 子进程的 ksu_stage.sh 在\n  最小 envp 下用 pm path 解析 APK 目录，在这台 ColorOS/Android 16\n  上拿不到正确 PDIR，于是误报 \"[ksu] ksud missing for ...\"。\n- App 现在直接把 PackageManager 里管理器的 nativeLibraryDir/libksud.so\n  通过 MGR_KSUD 环境传入 Timer，脚本优先使用该路径，再回退到\n  pm path、App 随附的 /data/local/tmp/ksud 等原有路径。\n\n本次自动构建\n- 版本：2.12-multi (113)\n- 提交：fix: pass manager native libksud path to timer script\n- 构建时间：2026-12-18 17:09 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.11-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.12-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.11-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.11-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.11-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.12-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.12-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.12-multi/Oplus-Multi-Root.apk"
   ]
 }
