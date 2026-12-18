@@ -125,6 +125,8 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-gdb34703cc893", "libtimer98260.so", "timer", ""},
             // OnePlus Ace5 Race 17.0.x.101 (6.1.157 ga05da223fb30)
             {"6.1.157-android14-11-o-ga05da223fb30", "libtimer98260.so", "timer", ""},
+            // vivo Y500 6.1.145 (g02f12e7bde97)
+            {"6.1.145-android14-11-g02f12e7bde97", "libtimer98260.so", "timer", ""},
             // 6.6.118 - OnePlus 13 / Ace6 / Find X8 Ultra / Realme GT8 / K13 ...
             {"6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k", "libk66118.so", "run", ""},
             {"6.6.118-android15-8-gb1422e39c313-abogki552867473-4k", "libk66118.so", "run", ""},
@@ -1474,6 +1476,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-gt5pro", "Timer 独立实现 · realme GT5 Pro 6.1 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-ga05da223fb30")) {
             out.add(timer("timer98260-ace5race", "Timer 独立实现 · 一加 Ace5 竞速版 17.0.x.101 profile"));
+        } else if (rel.equals("6.1.145-android14-11-g02f12e7bde97")) {
+            out.add(timer("timer98260-vivoy500", "Timer 独立实现 · vivo Y500 profile"));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
             out.add(shark("shark98260-g242", "Shark-en 6.12.69 原生链", row));
             out.add(timer("timer98260-g242", "Timer 独立实现 · GT8 Pro profile"));
