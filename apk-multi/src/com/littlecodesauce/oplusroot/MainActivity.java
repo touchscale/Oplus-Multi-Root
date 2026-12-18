@@ -81,6 +81,15 @@ public class MainActivity extends Activity {
             "https://ghfast.top/https://raw.githubusercontent.com/touchscale/Oplus-Multi-Root/main/update.json"
     };
 
+    /* Lanzou folder share used as the primary APK download source. The file
+     * matching update.json's versionName is resolved on demand; the existing
+     * GitHub/jsDelivr mirrors stay as fallback. */
+    private static final String LANZOU_FOLDER_DEFAULT =
+            "https://wwavo.lanzouq.com/b00g4qq8eb";
+    private static final String LANZOU_UA =
+            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 "
+            + "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+
     /* name passed to Shark, package name, display label */
     private static final String[][] MANAGERS = {
             {"kernelsu", "me.weishu.kernelsu", "KernelSU"},
@@ -1664,6 +1673,138 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static String findFirst(String src, String regex) {
+        if (src == null) return null;
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile(regex).matcher(src);
+            return m.find() ? m.group(1) : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static String httpGetText(String url, String referer,
+                                      int connectMs, int readMs) throws Exception {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(connectMs);
+            c.setReadTimeout(readMs);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", LANZOU_UA);
+            c.setRequestProperty("Accept", "text/html,application/xhtml+xml,*/*");
+            if (referer != null) c.setRequestProperty("Referer", referer);
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) throw new java.io.IOException("HTTP " + code);
+            java.io.InputStream in = c.getInputStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            return new String(bo.toByteArray(), "UTF-8");
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private static String httpPostForm(String url, String body, String referer,
+                                       int connectMs, int readMs) throws Exception {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(connectMs);
+            c.setReadTimeout(readMs);
+            c.setInstanceFollowRedirects(true);
+            c.setDoOutput(true);
+            c.setRequestMethod("POST");
+            c.setRequestProperty("User-Agent", LANZOU_UA);
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            if (referer != null) c.setRequestProperty("Referer", referer);
+            c.setRequestProperty("X-Requested-With", "XMLHttpRequest");
+            byte[] out = body.getBytes("UTF-8");
+            c.setFixedLengthStreamingMode(out.length);
+            java.io.OutputStream os = c.getOutputStream();
+            os.write(out);
+            os.close();
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) throw new java.io.IOException("HTTP " + code);
+            java.io.InputStream in = c.getInputStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            return new String(bo.toByteArray(), "UTF-8");
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private String resolveLanzou(String folder, String versionName) throws Exception {
+        folder = folder.trim();
+        java.net.URL fu = new java.net.URL(folder);
+        String host = fu.getProtocol() + "://" + fu.getHost()
+                + (fu.getPort() > 0 ? ":" + fu.getPort() : "");
+        String html = httpGetText(folder, null, 8000, 12000);
+        String t = findFirst(html, "var ibfbhx = '([0-9]+)'");
+        String k = findFirst(html, "var _hdnjq = '([0-9a-fA-F]+)'");
+        String fid = findFirst(html, "filemoreajax\\.php\\?file=([0-9]+)");
+        String uid = findFirst(html, "'uid':'([^']*)'");
+        String puid = findFirst(html, "'puid':'([^']*)'");
+        if (t == null || k == null || fid == null || uid == null || puid == null) {
+            throw new java.io.IOException("蓝奏文件夹页面解析失败");
+        }
+        String body = "lx=2&fid=" + fid + "&uid=" + java.net.URLEncoder.encode(uid, "UTF-8")
+                + "&puid=" + java.net.URLEncoder.encode(puid, "UTF-8")
+                + "&pg=1&rep=0&t=" + t + "&k=" + k + "&up=1&vip=1&webfoldersign=";
+        String list = httpPostForm(host + "/filemoreajax.php?file=" + fid, body,
+                folder, 8000, 12000);
+        JSONObject jo = new JSONObject(list);
+        JSONArray arr = jo.optJSONArray("text");
+        if (arr == null) throw new java.io.IOException("蓝奏文件列表为空");
+        String want = "Oplus Root_" + versionName + ".apk";
+        String fileId = null;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            String name = o.optString("name_all", "");
+            if (name.equals(want)) {
+                fileId = o.optString("id", "");
+                break;
+            }
+        }
+        if (fileId == null || fileId.isEmpty()) {
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                String name = o.optString("name_all", "");
+                if (name.contains(versionName) && name.endsWith(".apk")) {
+                    fileId = o.optString("id", "");
+                    break;
+                }
+            }
+        }
+        if (fileId == null || fileId.isEmpty()) {
+            throw new java.io.IOException("蓝奏文件夹中找不到 " + want);
+        }
+        String filePage = host + "/" + fileId;
+        String page = httpGetText(filePage, folder, 8000, 12000);
+        String urlpt = findFirst(page, "var urlpt = '([^']+)'");
+        String link = findFirst(page, "var link = '([^']+)'");
+        if (urlpt == null || link == null) {
+            throw new java.io.IOException("蓝奏文件页解析失败");
+        }
+        String mid = httpGetText(urlpt + link, filePage, 8000, 15000);
+        String finalUrl = findFirst(mid, "window\\.location\\.href=\"([^\"]+)\"");
+        if (finalUrl == null) {
+            finalUrl = findFirst(mid, "id=\"ding\"[^>]*href=\"([^\"]+)\"");
+        }
+        if (finalUrl == null) throw new java.io.IOException("蓝奏最终下载地址解析失败");
+        finalUrl = finalUrl.replace("&amp;", "&");
+        return finalUrl;
+    }
+
     private void toastOnUi(final String msg) {
         ui.post(new Runnable() {
             @Override public void run() {
@@ -1768,6 +1909,11 @@ public class MainActivity extends Activity {
                 if (m.length() > 0 && !urls.contains(m)) urls.add(m);
             }
         }
+        String lanzou = info.optString("lanzou", "");
+        if (lanzou == null || lanzou.trim().isEmpty()) lanzou = LANZOU_FOLDER_DEFAULT;
+        if (!lanzou.trim().isEmpty()) {
+            urls.add(0, "lanzou:" + lanzou.trim() + "|" + versionName);
+        }
         if (urls.isEmpty()) {
             toastOnUi("更新信息缺少下载地址");
             return;
@@ -1794,12 +1940,13 @@ public class MainActivity extends Activity {
         }
         updating = true;
         updateBtn.setText("下载中…");
-        append("[update] 开始下载 " + versionName + "，优先使用中转源…");
+        append("[update] 开始下载 " + versionName + "，优先使用蓝奏云…");
         toastOnUi("开始下载更新");
         startDownload(urls, 0, versionName);
     }
 
-    private void startDownload(final List<String> urls, final int index, final String versionName) {
+    private void startDownload(final List<String> urls, final int index,
+                               final String versionName) {
         if (index >= urls.size()) {
             updating = false;
             updateBtn.post(new Runnable() {
@@ -1809,6 +1956,44 @@ public class MainActivity extends Activity {
             toastOnUi("更新下载失败，请检查网络或稍后重试");
             return;
         }
+        final String url = urls.get(index);
+        if (url.startsWith("lanzou:")) {
+            append("[update] 正在解析蓝奏云文件夹…");
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        String spec = url.substring("lanzou:".length());
+                        String folder = spec;
+                        String ver = versionName;
+                        int p = spec.lastIndexOf('|');
+                        if (p > 0) {
+                            folder = spec.substring(0, p);
+                            ver = spec.substring(p + 1);
+                        }
+                        final String direct = resolveLanzou(folder, ver);
+                        append("[update] 蓝奏云解析成功，开始下载");
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                enqueueDownload(direct, urls, index, versionName);
+                            }
+                        });
+                    } catch (Throwable t) {
+                        append("[update] 蓝奏云解析失败，尝试下一个源: " + t);
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                startDownload(urls, index + 1, versionName);
+                            }
+                        });
+                    }
+                }
+            }).start();
+            return;
+        }
+        enqueueDownload(url, urls, index, versionName);
+    }
+
+    private void enqueueDownload(final String url, final List<String> urls,
+                                 final int index, final String versionName) {
         final DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         if (dm == null) {
             updating = false;
@@ -1817,13 +2002,14 @@ public class MainActivity extends Activity {
         }
         long id;
         try {
-            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(urls.get(index)));
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
             req.setTitle("Oplus Multi Root " + versionName);
             req.setDescription("正在下载 APK 更新");
             req.setMimeType("application/vnd.android.package-archive");
             req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             req.setAllowedOverMetered(true);
             req.setAllowedOverRoaming(false);
+            req.addRequestHeader("User-Agent", LANZOU_UA);
             req.setDestinationInExternalFilesDir(MainActivity.this,
                     Environment.DIRECTORY_DOWNLOADS, "Oplus-Multi-Root-update.apk");
             id = dm.enqueue(req);

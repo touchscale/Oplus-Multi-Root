@@ -13,8 +13,9 @@ Root 管理器的 LKM。支持 KernelSU 及其多个分支管理器，并可在 
 
 包名 `com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.76-multi`。
 APK 文件名带版本号，例如 `Oplus Root_1.76-multi.apk`；Release 页面同时保留固定名
-`Oplus-Multi-Root.apk` 供更新清单使用。应用启动时会自动检查 GitHub 更新，
-优先使用 testingcf / gcore jsDelivr，其次 gh.dpik.top、GitHub 直链与 gh-proxy.com。
+`Oplus-Multi-Root.apk` 供更新清单使用。应用启动时会自动检查 GitHub 更新（多源取最高版本）。APK 下载优先解析蓝奏云文件夹
+`https://wwavo.lanzouq.com/b00g4qq8eb` 中与版本号对应的文件，解析失败再回退到
+testingcf / gcore jsDelivr、gh.dpik.top、GitHub 直链与 gh-proxy.com。
 
 需要预先安装一个受支持的 Root 管理器，APK 不内置管理器。
 

@@ -101,6 +101,7 @@ jobs:
               'versionCode': version_code,
               'versionName': version_name,
               'notes': notes,
+              'lanzou': 'https://wwavo.lanzouq.com/b00g4qq8eb',
               'apk': jsd,
               'mirrors': [
                   jsd,
