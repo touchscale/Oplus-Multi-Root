@@ -1,6 +1,9 @@
-# 1.98-multi
+# 1.99-multi
 
-- 新增更新包自动清理：
-  - 通过 AlarmManager 每 24 小时检查一次 App 专属 Download 目录，删除其中超过 24 小时的 .apk 更新包。
-  - 打开 App 时也会执行 24 小时限频的检查。
-  - 刚下载的更新包在 24 小时内不会被删除，不影响安装。
+- 提高 98260 引擎 selinux 阶段的可靠性：
+  - Timer：启动时把过小的 ftrace per-CPU 缓冲区申请到 8MB（被限制则降到 4MB）；
+    延长 spray 时长并降低节奏（SPRAY_POST 10000→20000、间隔 50→80us），
+    减少事件被 trace 环覆盖导致 free/hit 看不到的情况。
+  - Shark k66118：为 gb1422e39c313 构建启用已有的 reliability 模式
+    （大 trace 环、split discovery、spray drip），并重新编译 libk66118.so。
+  - 重新编译 Timer 二进制（其他机型同时受益）。

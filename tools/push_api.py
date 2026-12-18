@@ -33,6 +33,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXCLUDE_DIRS = {
     ".git", "dist", "build", "apk/build", "apk-multi/build",
     "__pycache__", "third_party/Shark-en/app",
+    "third_party/Shark-en/exploit/rust-kplant/target",
+    "third_party/Shark-en/exploit/rust-k61821/target",
     "node_modules", ".github/workflows/cache",
 }
 EXCLUDE_FILES = {"update.json"}
