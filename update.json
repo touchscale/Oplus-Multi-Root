@@ -1,12 +1,12 @@
 {
-  "versionCode": 125,
-  "versionName": "2.24-multi",
-  "notes": "# 2.24-multi\n\n- 新增一加 Ace6 至尊版 16.0.10.500 支持：\n  内核 6.12.58-android16-6-g7704a1ae279b-ab15213644-4k。\n- 原有 Shark 6.12.58 链继续使用 libk61258.so，并补充该机型文案。\n- 新增 Timer profile（timer_site 0xffffffc080517ee8、copy_process 0x1ab018）。\n- 新增 CVE-2026-99491 uhidroot 选项，使用内置 g7704a1ae279b profile\n  （verified=0）。\n\n本次自动构建\n- 版本：2.24-multi (125)\n- 提交：feat: add OnePlus Ace6 Ultimate 16.0.10.500 profiles\n- 构建时间：2026-12-18 20:44 (UTC+8)",
+  "versionCode": 126,
+  "versionName": "2.25-multi",
+  "notes": "# 2.25-multi\n\n- 修复 vivo Y500 Timer 的 child report missing：\n  - wait-child 被唤醒后先写回 4 字节 CHILD_WOKE 标记并输出\n    \"[child] wake signal received\"；父进程先验证标记，再读取 child_report，\n    轮询超时从 10s 增加到 30s。\n  - child 的 read(3) 对 EINTR 重试，避免被信号打断时直接退出。\n  - 这样可以区分“从未被唤醒/读 go 失败”与“被唤醒后 getuid/report 失败”。\n- App 的 Timer 轮询遇到 child report missing、parking without reap、\n  cred leak failed、stage ... failed 时提前结束，不再空等 360 秒。\n\n本次自动构建\n- 版本：2.25-multi (126)\n- 提交：fix: add child wake handshake and timer poll early-stop\n- 构建时间：2026-12-18 20:50 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.24-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.24-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.24-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.24-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.25-multi/Oplus-Multi-Root.apk"
   ]
 }
