@@ -1729,6 +1729,11 @@ public class MainActivity extends Activity {
                     || tail.contains("base calibration failed")
                     || tail.contains("cred leak failed")
                     || tail.contains("kernel mismatch")
+                    || tail.contains("cred leak failed")
+                    || tail.contains("child report missing")
+                    || tail.contains("parking without reap")
+                    || tail.contains("stage selinux failed")
+                    || tail.contains("stage fake_cred failed")
                     || tail.contains("not supported");
             if (done) {
                 sb.append(tail);
