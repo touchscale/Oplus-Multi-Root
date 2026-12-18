@@ -1904,6 +1904,51 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 final long current = currentVersionCode();
+                String cn = "";
+                try {
+                    cn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                } catch (Throwable ignored) {}
+                final String curName = cn;
+
+                /* 1) Lanzou folder first: its filenames are authoritative when
+                 * reachable, so a successful listing returns immediately
+                 * without aggregating any update.json mirrors. */
+                String lan = null;
+                String lanErr = null;
+                try {
+                    lan = fetchLanzouLatestName(LANZOU_FOLDER_DEFAULT);
+                } catch (Throwable t) {
+                    lanErr = t.toString();
+                }
+                if (lan != null) {
+                    final String finalLan = lan;
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            updateChecking = false;
+                            updateBtn.setText("检查更新");
+                            if (!silent) append("[update] 蓝奏云最新版本: " + finalLan);
+                            if (compareVersionNames(finalLan, curName) > 0) {
+                                try {
+                                    JSONObject j = new JSONObject();
+                                    j.put("versionName", finalLan);
+                                    j.put("lanzou", LANZOU_FOLDER_DEFAULT);
+                                    showUpdateDialog(j);
+                                } catch (Throwable ignored) {}
+                            } else if (!silent) {
+                                append("[update] 当前已是最新版本: " + finalLan
+                                        + " (" + current + ")");
+                                toastOnUi("当前已是最新版本");
+                            }
+                        }
+                    });
+                    return;
+                }
+                if (!silent) {
+                    append("[update] 蓝奏云不可用，回退 update.json: "
+                            + (lanErr != null ? lanErr : "文件夹中没有 Oplus Root_*.apk"));
+                }
+
+                /* 2) Fallback: only now query and aggregate update.json. */
                 JSONObject best = null;
                 long bestCode = -1;
                 java.util.concurrent.ExecutorService pool =
@@ -1917,8 +1962,7 @@ public class MainActivity extends Activity {
                 }
                 /* Different mirrors can serve different cached update.json
                  * versions.  Wait for every mirror (up to the deadline) and
-                 * pick the highest versionCode instead of stopping at the
-                 * first mirror that happens to report something newer. */
+                 * pick the highest versionCode. */
                 long deadline = System.currentTimeMillis() + 5000;
                 int received = 0;
                 for (int i = 0; i < UPDATE_URLS.length; i++) {
@@ -1947,72 +1991,31 @@ public class MainActivity extends Activity {
                 pool.shutdownNow();
                 final JSONObject result = best;
                 final long resultCode = bestCode;
-                String lanVersion = null;
-                try {
-                    lanVersion = fetchLanzouLatestName(LANZOU_FOLDER_DEFAULT);
-                } catch (Throwable t) {
-                    if (!silent) append("[update] 蓝奏云检查失败: " + t);
-                }
-                final String finalLanVersion = lanVersion;
-                String cn = "";
-                try {
-                    cn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-                } catch (Throwable ignored) {}
-                final String currentName = cn;
                 ui.post(new Runnable() {
                     @Override public void run() {
                         updateChecking = false;
                         updateBtn.setText("检查更新");
-                        if (result == null && finalLanVersion == null) {
+                        if (result == null) {
                             if (!silent) {
-                                append("[update] 检查更新失败，蓝奏云、GitHub 与中转站均无响应。");
+                                append("[update] 检查更新失败，GitHub 与中转站均无响应。");
                                 toastOnUi("检查更新失败，请检查网络");
                             }
                             return;
                         }
-                        boolean jsonNewer = result != null && resultCode > current;
-                        boolean lanNewer = finalLanVersion != null
-                                && compareVersionNames(finalLanVersion, currentName) > 0;
-                        if (!jsonNewer && !lanNewer) {
+                        if (resultCode <= current) {
                             if (!silent) {
-                                String latest = finalLanVersion != null
-                                        ? finalLanVersion
-                                        : (result != null ? result.optString("versionName", "") : "");
-                                append("[update] 当前已是最新版本: " + latest + " (" + current + ")");
+                                append("[update] 当前已是最新版本: "
+                                        + result.optString("versionName", "")
+                                        + " (" + current + ")");
                                 toastOnUi("当前已是最新版本");
                             }
                             return;
                         }
-                        JSONObject chosen = null;
-                        String chosenName = null;
-                        if (jsonNewer) {
-                            chosen = result;
-                            chosenName = result.optString("versionName", "");
-                        }
-                        if (lanNewer && (chosenName == null
-                                || compareVersionNames(finalLanVersion, chosenName) > 0)) {
-                            JSONObject j = new JSONObject();
-                            try {
-                                j.put("versionName", finalLanVersion);
-                                j.put("versionCode", resultCode > 0 ? resultCode : current);
-                                j.put("lanzou", LANZOU_FOLDER_DEFAULT);
-                                if (result != null && finalLanVersion.equals(
-                                        result.optString("versionName", ""))) {
-                                    j.put("notes", result.optString("notes", ""));
-                                    String apk = result.optString("apk", "");
-                                    if (apk.length() > 0) j.put("apk", apk);
-                                    JSONArray ms = result.optJSONArray("mirrors");
-                                    if (ms != null) j.put("mirrors", ms);
-                                }
-                            } catch (Throwable ignored) {}
-                            chosen = j;
-                            chosenName = finalLanVersion;
-                        }
                         if (!silent) {
-                            append("[update] 最新版本: " + chosenName
-                                    + (finalLanVersion != null ? "（蓝奏云）" : "（update.json）"));
+                            append("[update] 最新版本: " + result.optString("versionName", "")
+                                    + "（update.json）");
                         }
-                        showUpdateDialog(chosen);
+                        showUpdateDialog(result);
                     }
                 });
             }
