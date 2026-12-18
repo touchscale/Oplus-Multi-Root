@@ -1,7 +1,7 @@
-# 1.90-multi
+# 1.91-multi
 
-- 更新下载接入蓝奏云文件夹解析：
-  检查更新仍读取 update.json（现增加 lanzou 字段），下载时优先在蓝奏文件夹中找到
-  与版本号对应的 `Oplus Root_<versionName>.apk`，解析成直链后交给系统下载器。
-- 蓝奏解析失败时自动回退到原有 jsDelivr / GitHub / gh-proxy 镜像。
-- update.json 由 CI 生成时写入 lanzou 文件夹链接；App 内也保留默认链接。
+- 检查更新现在优先读取蓝奏云文件夹：
+  - 直接列出蓝奏文件夹中的 `Oplus Root_<versionName>.apk`，按文件名比较版本（语义版本 + 后缀），取最高版本。
+  - 蓝奏不可用时继续回退到 update.json 多源检查。
+  - 蓝奏版本较新但 update.json 尚未生成时，也能发现并下载该版本。
+- 下载仍优先解析蓝奏云直链，失败回退现有镜像。

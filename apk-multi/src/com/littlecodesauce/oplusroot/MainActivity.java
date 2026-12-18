@@ -1741,6 +1741,63 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static int[] parseVersionParts(String v) {
+        int[] r = new int[]{0, 0, 0};
+        if (v == null) return r;
+        int dash = v.indexOf('-');
+        String s = dash >= 0 ? v.substring(0, dash) : v;
+        String[] p = s.split("\\.");
+        for (int i = 0; i < 3 && i < p.length; i++) {
+            String digits = p[i].replaceAll("[^0-9]", "");
+            try { r[i] = Integer.parseInt(digits); } catch (Throwable ignored) {}
+        }
+        return r;
+    }
+
+    private static int compareVersionNames(String a, String b) {
+        int[] x = parseVersionParts(a), y = parseVersionParts(b);
+        for (int i = 0; i < 3; i++) {
+            if (x[i] != y[i]) return x[i] < y[i] ? -1 : 1;
+        }
+        if (a == null) return b == null ? 0 : -1;
+        if (b == null) return 1;
+        return a.compareTo(b);
+    }
+
+    private String fetchLanzouLatestName(String folder) throws Exception {
+        folder = folder.trim();
+        java.net.URL fu = new java.net.URL(folder);
+        String host = fu.getProtocol() + "://" + fu.getHost()
+                + (fu.getPort() > 0 ? ":" + fu.getPort() : "");
+        String html = httpGetText(folder, null, 6000, 9000);
+        String t = findFirst(html, "var ibfbhx = '([0-9]+)'");
+        String k = findFirst(html, "var _hdnjq = '([0-9a-fA-F]+)'");
+        String fid = findFirst(html, "filemoreajax\\.php\\?file=([0-9]+)");
+        String uid = findFirst(html, "'uid':'([^']*)'");
+        String puid = findFirst(html, "'puid':'([^']*)'");
+        if (t == null || k == null || fid == null || uid == null || puid == null) {
+            throw new java.io.IOException("蓝奏文件夹页面解析失败");
+        }
+        String body = "lx=2&fid=" + fid + "&uid=" + java.net.URLEncoder.encode(uid, "UTF-8")
+                + "&puid=" + java.net.URLEncoder.encode(puid, "UTF-8")
+                + "&pg=1&rep=0&t=" + t + "&k=" + k + "&up=1&vip=1&webfoldersign=";
+        String list = httpPostForm(host + "/filemoreajax.php?file=" + fid, body,
+                folder, 6000, 9000);
+        JSONObject jo = new JSONObject(list);
+        JSONArray arr = jo.optJSONArray("text");
+        if (arr == null) throw new java.io.IOException("蓝奏文件列表为空");
+        String best = null;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            String name = o.optString("name_all", "");
+            if (!name.startsWith("Oplus Root_") || !name.endsWith(".apk")) continue;
+            String v = name.substring("Oplus Root_".length(), name.length() - 4);
+            if (best == null || compareVersionNames(v, best) > 0) best = v;
+        }
+        return best;
+    }
+
     private String resolveLanzou(String folder, String versionName) throws Exception {
         folder = folder.trim();
         java.net.URL fu = new java.net.URL(folder);
@@ -1870,26 +1927,72 @@ public class MainActivity extends Activity {
                 pool.shutdownNow();
                 final JSONObject result = best;
                 final long resultCode = bestCode;
+                String lanVersion = null;
+                try {
+                    lanVersion = fetchLanzouLatestName(LANZOU_FOLDER_DEFAULT);
+                } catch (Throwable t) {
+                    if (!silent) append("[update] 蓝奏云检查失败: " + t);
+                }
+                final String finalLanVersion = lanVersion;
+                String cn = "";
+                try {
+                    cn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                } catch (Throwable ignored) {}
+                final String currentName = cn;
                 ui.post(new Runnable() {
                     @Override public void run() {
                         updateChecking = false;
                         updateBtn.setText("检查更新");
-                        if (result == null) {
+                        if (result == null && finalLanVersion == null) {
                             if (!silent) {
-                                append("[update] 检查更新失败，GitHub 与中转站均无响应。");
+                                append("[update] 检查更新失败，蓝奏云、GitHub 与中转站均无响应。");
                                 toastOnUi("检查更新失败，请检查网络");
                             }
                             return;
                         }
-                        if (resultCode <= current) {
+                        boolean jsonNewer = result != null && resultCode > current;
+                        boolean lanNewer = finalLanVersion != null
+                                && compareVersionNames(finalLanVersion, currentName) > 0;
+                        if (!jsonNewer && !lanNewer) {
                             if (!silent) {
-                                append("[update] 当前已是最新版本: " + result.optString("versionName", "") +
-                                        " (" + current + ")");
+                                String latest = finalLanVersion != null
+                                        ? finalLanVersion
+                                        : (result != null ? result.optString("versionName", "") : "");
+                                append("[update] 当前已是最新版本: " + latest + " (" + current + ")");
                                 toastOnUi("当前已是最新版本");
                             }
                             return;
                         }
-                        showUpdateDialog(result);
+                        JSONObject chosen = null;
+                        String chosenName = null;
+                        if (jsonNewer) {
+                            chosen = result;
+                            chosenName = result.optString("versionName", "");
+                        }
+                        if (lanNewer && (chosenName == null
+                                || compareVersionNames(finalLanVersion, chosenName) > 0)) {
+                            JSONObject j = new JSONObject();
+                            try {
+                                j.put("versionName", finalLanVersion);
+                                j.put("versionCode", resultCode > 0 ? resultCode : current);
+                                j.put("lanzou", LANZOU_FOLDER_DEFAULT);
+                                if (result != null && finalLanVersion.equals(
+                                        result.optString("versionName", ""))) {
+                                    j.put("notes", result.optString("notes", ""));
+                                    String apk = result.optString("apk", "");
+                                    if (apk.length() > 0) j.put("apk", apk);
+                                    JSONArray ms = result.optJSONArray("mirrors");
+                                    if (ms != null) j.put("mirrors", ms);
+                                }
+                            } catch (Throwable ignored) {}
+                            chosen = j;
+                            chosenName = finalLanVersion;
+                        }
+                        if (!silent) {
+                            append("[update] 最新版本: " + chosenName
+                                    + (finalLanVersion != null ? "（蓝奏云）" : "（update.json）"));
+                        }
+                        showUpdateDialog(chosen);
                     }
                 });
             }
