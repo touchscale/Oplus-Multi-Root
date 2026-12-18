@@ -139,6 +139,8 @@ public class MainActivity extends Activity {
             {"6.12.69-android16-6-gb1d12d482d76-ab16966461-4k", "libcph2841.so", "run", ""},
             // realme GT8 Pro 16.0.10.501 (6.12.23 gb2a876903b49)
             {"6.12.23-android16-5-gb2a876903b49-ab14541642-4k", "libk61238.so", "run", ""},
+            // OnePlus 15 16.0.5.701 (6.12.23 g188c695beb6d)
+            {"6.12.23-android16-5-g188c695beb6d-ab14367805-4k", "libk61238.so", "run", ""},
             // 6.18.21 - OnePlus 16 / Find X10 Pro Max
             {"6.18.21-android17-5-gf957accaf563-ab15926176-4k", "libk61821.so", "run", ""},
             {"6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k", "libk61821.so", "run", ""},
@@ -1365,6 +1367,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gt8pro-501", "CVE-2026-99491",
                     "realme GT8 Pro 501 / 一加 15 16.0.10.502 标定 profile", "uhidroot",
                     "profile_gt8pro_gb2a876903b49.json", "", ""));
+        } else if (rel.equals("6.12.23-android16-5-g188c695beb6d-ab14367805-4k")) {
+            out.add(new Option("cve99491-op15-701", "CVE-2026-99491",
+                    "一加 15 16.0.5.701 标定 profile", "uhidroot",
+                    "profile_op15_g188c695beb6d.json", "", ""));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
             out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
                     "CPH2841 WACOM 链", "shark", row[1], row[2], ""));
@@ -1448,6 +1454,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(timer("timer98260-gt8pro-501", "Timer 独立实现 · realme GT8 Pro 501 / 一加 15 16.0.10.502 profile"));
+        } else if (rel.equals("6.12.23-android16-5-g188c695beb6d-ab14367805-4k")) {
+            out.add(timer("timer98260-op15-701", "Timer 独立实现 · 一加 15 16.0.5.701 profile"));
         } else {
             out.add(shark("shark98260-" + row[1], "Shark-en 原生引擎", row));
         }
