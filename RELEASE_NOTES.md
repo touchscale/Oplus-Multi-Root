@@ -1,8 +1,8 @@
-# 2.12-multi
+# 2.13-multi
 
-- 管理器的 APK 其实带 libksud.so，但 Timer 子进程的 ksu_stage.sh 在
-  最小 envp 下用 pm path 解析 APK 目录，在这台 ColorOS/Android 16
-  上拿不到正确 PDIR，于是误报 "[ksu] ksud missing for ..."。
-- App 现在直接把 PackageManager 里管理器的 nativeLibraryDir/libksud.so
-  通过 MGR_KSUD 环境传入 Timer，脚本优先使用该路径，再回退到
-  pm path、App 随附的 /data/local/tmp/ksud 等原有路径。
+- 尝试修复 99491 的 Shizuku "Command cancelled by user"：
+  不再用一条长命令做完整部署，而是把 mkdir/cp/chmod 拆成多个短
+  Shizuku 命令（短命令失败重试 3 次），并在外部目录生成 run.sh；
+  最后只用一条短命令 setsid 启动工具并写到 /data/local/tmp/cve99491_run.log。
+- 若短命令仍被取消，会明确报出是哪一步；如 cp 被拒绝则说明
+  Shizuku shell 无法读取 App 外部目录。
