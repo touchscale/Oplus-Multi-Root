@@ -1,12 +1,12 @@
 {
-  "versionCode": 110,
-  "versionName": "2.09-multi",
-  "notes": "# 2.09-multi\n\n- 修复 2.08 在 K13 Turbo 6.6.89 上 Timer fake cred 写入未生效：\n  1.99 把 spray 改成了更慢的 20000/80us，导致 stale timerqueue 的写入窗口\n  错过（本次 stage 命中时间从 1.98 的 5ms 级别变成 35ms 级别）。\n  现已恢复 1.98 验证过的 SPRAY_POST=10000、50us。\n- run_plant 的 exec 目标改为 noop 参数，exec 后不再启动第二个 exploit\n  实例，避免干扰 trace 和时序。\n- 99491 资产部署遇到 Command cancelled by user 时自动重试 3 次；\n  仍失败会明确提示而不是继续 cd 到不存在的目录。\n\n本次自动构建\n- 版本：2.09-multi (110)\n- 提交：fix: restore timer spray timing and retry 99491 deploy\n- 构建时间：2026-12-18 16:01 (UTC+8)",
+  "versionCode": 111,
+  "versionName": "2.10-multi",
+  "notes": "# 2.10-multi\n\n- 修复 99491 在实际运行前就被 Shizuku 取消的问题：\n  部署和工具执行合并为一个后台命令启动，Shizuku 调用立即返回\n  UHIDROOT_STARTED，再轮询 /data/local/tmp/cve99491_run.log，\n  不再同步等待整个部署/执行过程，避免 Command cancelled by user。\n- 说明：2.09 日志里显示的 Timer uid=2000 是 2.08 上一次运行留下的旧日志；\n  2.09 实际只跑了 99491 且停在部署被取消，2.09 的 Timer 时序修复尚未被测试。\n\n本次自动构建\n- 版本：2.10-multi (111)\n- 提交：fix: launch 99491 deployment in background and poll log\n- 构建时间：2026-12-18 16:33 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.09-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.10-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.09-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.09-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.09-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.10-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.10-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.10-multi/Oplus-Multi-Root.apk"
   ]
 }
