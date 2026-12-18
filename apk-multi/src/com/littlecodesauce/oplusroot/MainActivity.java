@@ -1548,6 +1548,30 @@ public class MainActivity extends Activity {
         return out;
     }
 
+    private boolean launchManagerByShell(String pkg, String[] env) {
+        try {
+            String comp = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cmd package resolve-activity --brief -a android.intent.action.MAIN "
+                    + "-c android.intent.category.LAUNCHER -p " + pkg + " | tail -n 1"},
+                    env, "/").replace("\r", "").trim();
+            String out;
+            if (comp.contains("/")) {
+                out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                        "am start --user 0 -n " + comp + " 2>&1"}, env, "/");
+                append("[*] Shell 启动管理器: " + out.trim());
+                return !out.contains("Error") && !out.contains("Exception");
+            }
+            out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 2>&1"},
+                    env, "/");
+            append("[*] Monkey 启动管理器: " + out.trim());
+            return out.contains("Events injected: 1");
+        } catch (Throwable t) {
+            append("[!] Shell 启动管理器失败: " + t);
+            return false;
+        }
+    }
+
     private void refreshExploitUi() {
         if (exploitRow == null) return;
         exploitRow.removeAllViews();
@@ -2926,10 +2950,18 @@ public class MainActivity extends Activity {
                                 });
                                 managerOpened = true;
                             } else {
-                                append("[!] 无法找到管理器启动入口");
+                                append("[!] Java 侧看不到管理器启动入口，尝试 Shizuku shell 启动");
+                                managerOpened = launchManagerByShell(managerPkg, baseEnv);
+                                if (!managerOpened)
+                                    append("[!] 无法找到管理器启动入口");
                             }
                         } catch (Throwable t) {
                             append("[!] 拉起管理器失败: " + t);
+                            if (!managerOpened) {
+                                managerOpened = launchManagerByShell(managerPkg, baseEnv);
+                                if (!managerOpened)
+                                    append("[!] 无法找到管理器启动入口");
+                            }
                         }
                         for (int i = 0; i < 30 && !id.contains("uid=0"); i++) {
                             Thread.sleep(2000);
@@ -2952,8 +2984,12 @@ public class MainActivity extends Activity {
                                 ui.post(new Runnable() {
                                     @Override public void run() { startActivity(mi2); }
                                 });
+                            } else {
+                                launchManagerByShell(managerPkg, baseEnv);
                             }
-                        } catch (Throwable ignored) {}
+                        } catch (Throwable ignored) {
+                            launchManagerByShell(managerPkg, baseEnv);
+                        }
                     }
                 } catch (Throwable t) {
                     append("[-] 异常: " + t);
