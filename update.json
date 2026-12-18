@@ -1,12 +1,12 @@
 {
-  "versionCode": 98,
-  "versionName": "1.97-multi",
-  "notes": "# 1.97-multi\n\n- 清理仓库无用内容：\n  - 删除 apk-assets 目录以及 CI 中生成 jsDelivr 副本的步骤；update.json 只保留\n    gh.dpik.top / GitHub Release / gh-proxy.com 回退镜像。\n  - 删除旧版顶层 Makefile、src、profiles、旧 tools 脚本与 SHARK_SOURCE_ANALYSIS.md。\n  - 删除已无入口的 WACOM 链运行代码及 exp/kernelsu.ko/ksud/profile 等旧资产。\n- 检查更新与下载继续优先使用蓝奏云。\n\n本次自动构建\n- 版本：1.97-multi (98)\n- 提交：chore: remove apk-assets and legacy unused files\n- 构建时间：2026-12-18 10:36 (UTC+8)",
+  "versionCode": 99,
+  "versionName": "1.98-multi",
+  "notes": "# 1.98-multi\n\n- 新增更新包自动清理：\n  - 通过 AlarmManager 每 24 小时检查一次 App 专属 Download 目录，删除其中超过 24 小时的 .apk 更新包。\n  - 打开 App 时也会执行 24 小时限频的检查。\n  - 刚下载的更新包在 24 小时内不会被删除，不影响安装。\n\n本次自动构建\n- 版本：1.98-multi (99)\n- 提交：feat: clean stale update APKs every 24 hours\n- 构建时间：2026-12-18 10:42 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.98-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.98-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.98-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.98-multi/Oplus-Multi-Root.apk"
   ]
 }
