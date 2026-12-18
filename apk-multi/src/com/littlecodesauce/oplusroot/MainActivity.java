@@ -1603,8 +1603,17 @@ public class MainActivity extends Activity {
                 + " && cp '" + src + "/profile.json' " + work + "/profile.json"
                 + " && cp '" + src + "/late-load.sh' " + work + "/late-load.sh"
                 + " && chmod 755 " + work + "/tool " + work + "/late-load.sh";
-        String prep = Shz.exec(new String[]{"/system/bin/sh", "-c", prepCmd}, baseEnv, "/");
+        String prep = "";
+        for (int attempt = 0; attempt < 3; attempt++) {
+            if (attempt > 0) Thread.sleep(800);
+            prep = Shz.exec(new String[]{"/system/bin/sh", "-c", prepCmd},
+                    baseEnv, "/");
+            if (!prep.contains("Command cancelled by user")) break;
+        }
         append("[*] 部署 99491 Find N5 资产: " + prep.trim());
+        if (prep.contains("__ERR__")) {
+            throw new Exception("99491 资产部署被取消，请重试并允许 Shizuku 命令");
+        }
         String shellCmd = "OUT=" + work + "/late-load.txt sh " + work + "/late-load.sh";
         String runCmd = "cd " + work
                 + " && CVE99491_SPRAY_UDP=1 CVE99491_KEEP_PERMISSIVE=1"
