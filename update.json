@@ -1,15 +1,12 @@
 {
-  "versionCode": 97,
-  "versionName": "1.96-multi",
-  "notes": "# 1.96-multi\n\n- 修复蓝奏云发现新版本时弹窗不显示更新日志：\n  - 蓝奏文件名判断出新版后，只在弹窗出现前按版本号补取一次 update.json，\n    匹配到的 notes / 下载镜像一并填入弹窗。\n  - 已是最新时仍然不会请求任何 update.json 源，保持蓝奏优先的快速路径。\n\n本次自动构建\n- 版本：1.96-multi (97)\n- 提交：fix: load changelog when Lanzou finds an update\n- 构建时间：2026-12-18 10:29 (UTC+8)",
+  "versionCode": 98,
+  "versionName": "1.97-multi",
+  "notes": "# 1.97-multi\n\n- 清理仓库无用内容：\n  - 删除 apk-assets 目录以及 CI 中生成 jsDelivr 副本的步骤；update.json 只保留\n    gh.dpik.top / GitHub Release / gh-proxy.com 回退镜像。\n  - 删除旧版顶层 Makefile、src、profiles、旧 tools 脚本与 SHARK_SOURCE_ANALYSIS.md。\n  - 删除已无入口的 WACOM 链运行代码及 exp/kernelsu.ko/ksud/profile 等旧资产。\n- 检查更新与下载继续优先使用蓝奏云。\n\n本次自动构建\n- 版本：1.97-multi (98)\n- 提交：chore: remove apk-assets and legacy unused files\n- 构建时间：2026-12-18 10:36 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.96-multi.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.96-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.96-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.96-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.96-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.96-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.96-multi.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.97-multi/Oplus-Multi-Root.apk"
   ]
 }
