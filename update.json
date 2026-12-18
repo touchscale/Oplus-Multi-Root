@@ -1,15 +1,15 @@
 {
-  "versionCode": 93,
-  "versionName": "1.92-multi",
-  "notes": "# 1.92-multi\n\n- 重做“发现新版本”弹窗：\n  - 深色圆角卡片，标题 + 版本徽标，显示当前版本\n  - 更新内容自动去掉 Markdown 标题和自动构建信息，限制高度并可滚动\n  - 自定义“稍后 / 下载更新”按钮，不再使用系统默认 AlertDialog 按钮\n\n本次自动构建\n- 版本：1.92-multi (93)\n- 提交：feat: redesign update dialog\n- 构建时间：2026-12-18 10:08 (UTC+8)",
+  "versionCode": 94,
+  "versionName": "1.93-multi",
+  "notes": "# 1.93-multi\n\n- 修复蓝奏云检查更新报“蓝奏文件夹页面解析失败”：\n  - 蓝奏每次加载文件夹页都会随机更换存放 t/k 的 JS 变量名\n    （例如 ibfbhx/_hdnjq 变成 ibhgnp/_hfspi），旧代码写死了变量名。\n  - 现在从 filemoreajax 的对象字面量里找到 t/k 实际引用的变量名，再动态取对应值；\n    同时支持内联字面量。\n  - uid/puid/fid 也改为从同一对象字面量动态解析。\n\n本次自动构建\n- 版本：1.93-multi (94)\n- 提交：fix: resolve randomized Lanzou t/k JS variables\n- 构建时间：2026-12-18 10:14 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.92-multi.apk",
+  "apk": "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.93-multi.apk",
   "mirrors": [
-    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.92-multi.apk",
-    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.92-multi.apk",
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.92-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.92-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.92-multi/Oplus-Multi-Root.apk",
-    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.92-multi.apk"
+    "https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.93-multi.apk",
+    "https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.93-multi.apk",
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.93-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.93-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v1.93-multi/Oplus-Multi-Root.apk",
+    "https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/apk-assets/Oplus-Multi-Root-1.93-multi.apk"
   ]
 }
