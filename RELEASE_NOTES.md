@@ -1,6 +1,7 @@
-# 2.15-multi
+# 2.16-multi
 
-- 新镜像 Find X8 Pro 17.0.2.301 / Find X8 Pro 卫星通信版 17.0.2.301 适配：
-  两个镜像内核均为 6.6.118-android15-8-g443a198f58bf-ab16467009-4k，
-  与 17.0.2.300 完全相同，无需新增 profile。
-- 更新选项文案为 Find X8 / X8 Pro / Pro 卫星通信版 17.0.2.300/301。
+- 适配一加 Ace6 17.0.1.200：内核 6.6.118-android15-8-gb1422e39c313-abogki552867473-4k。
+  与一加 13T 共用内核，Timer/Shark 沿用现有 profile。
+- 新增 13T / Ace6（g9bc34d5b0c79、gb1422e39c313）的 99491 uhidroot 选项，
+  使用内置已验证的 gb1422/g9bc profile。
+- Timer 文案更新为 一加13T / 一加 Ace6 17.0.1.200。

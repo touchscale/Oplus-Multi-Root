@@ -776,7 +776,7 @@ public class MainActivity extends Activity {
         if (match == null) {
             String id = (Build.MANUFACTURER + " " + Build.MODEL + " " + Build.DEVICE).toUpperCase();
             if (id.contains("PKX110") || id.contains("13T")) {
-                engineText.setText("未匹配 · 一加13T 已知构建为 6.6.118 g9bc / gb1422；当前内核请查看上方并复制诊断信息");
+                engineText.setText("未匹配 · 一加13T / 一加 Ace6 17.0.1.200 已知构建为 6.6.118 g9bc / gb1422；当前内核请查看上方并复制诊断信息");
             } else {
                 engineText.setText("未匹配到受支持的内核 · 不会执行提权");
             }
@@ -1414,6 +1414,14 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
                     "一加 Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列 6.6.118 标定 profile", "uhidroot",
                     "profile_ace6_ge10635625ae9.json", "", ""));
+        } else if (rel.equals("6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k")) {
+            out.add(new Option("cve99491-13t-ace6", "CVE-2026-99491",
+                    "一加 13T / 一加 Ace6 17.0.1.200 标定 profile", "uhidroot",
+                    "profile_op13t_g9bc34d5b0c79.json", "", ""));
+        } else if (rel.equals("6.6.118-android15-8-gb1422e39c313-abogki552867473-4k")) {
+            out.add(new Option("cve99491-ace6-200", "CVE-2026-99491",
+                    "一加 Ace6 17.0.1.200 / 13T 标定 profile", "uhidroot",
+                    "profile_op13t_gb1422e39c313.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-g93e223c276e7-abogki500782043-4k")) {
             out.add(new Option("cve99491-op13-501", "CVE-2026-99491",
                     "一加 13 / 13T 16.0.9.400~10.500 标定 profile", "uhidroot",
@@ -1458,7 +1466,7 @@ public class MainActivity extends Activity {
         /* ---- CVE-2026-98260 ---- */
         if (rel.equals("6.6.118-android15-8-g9bc34d5b0c79-abogki537459655-4k")
                 || rel.equals("6.6.118-android15-8-gb1422e39c313-abogki552867473-4k")) {
-            out.add(timer("timer98260-13t", "Timer 独立实现 · 一加13T 实测 profile"));
+            out.add(timer("timer98260-13t", "Timer 独立实现 · 一加13T / 一加 Ace6 17.0.1.200 profile"));
             out.add(shark("shark98260-13t", "Shark-en 6.6.118 原生链", row));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / GT Neo6 系列 6.1 profile"));
