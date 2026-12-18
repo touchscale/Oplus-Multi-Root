@@ -1,7 +1,7 @@
 {
   "versionCode": 101,
   "versionName": "2.00-multi",
-  "notes": "# 2.00-multi\n\n- 新增 5.15.197 内核的 Timer（CVE-2026-98260）适配：\n  - OPPO Find X6 Pro / OnePlus 11 17.0.1.200：\n    5.15.197-android13-8-o-01222-g5db9a745ae6b\n  - OPPO Find X6 17.0.1.200：\n    5.15.197-android13-8-o-ge6333e77a9d9\n- 两个构建的 99491 uhidroot 暂未支持（标定工具只覆盖 6.x，无 5.15 模板）。\n\n本次自动构建\n- 版本：2.00-multi (101)\n- 提交：feat: add 5.15.197 timer profiles (Find X6 Pro, OnePlus 11, Find X6)\n- 构建时间：2026-12-18 13:23 (UTC+8)",
+  "notes": "# 2.00-multi\n\n- 新增 5.15.197 内核的 Timer（CVE-2026-98260）适配：\n  - OPPO Find X6 Pro / OnePlus 11 17.0.1.200：\n    5.15.197-android13-8-o-01222-g5db9a745ae6b\n  - OPPO Find X6 17.0.1.200：\n    5.15.197-android13-8-o-ge6333e77a9d9\n- 两个构建的 99491 uhidroot 暂未支持（标定工具只覆盖 6.x，无 5.15 模板）。\n\n本次自动构建\n- 版本：2.00-multi (101)\n- 提交：fix: bootprofile release parser for 5.15 kernels\n- 构建时间：2026-12-18 13:25 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
   "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.00-multi/Oplus-Multi-Root.apk",
   "mirrors": [
