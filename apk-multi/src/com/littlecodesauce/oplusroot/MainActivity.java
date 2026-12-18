@@ -1547,29 +1547,6 @@ public class MainActivity extends Activity {
         return dst;
     }
 
-    private String runWacom(String[] baseEnv) throws Exception {
-        File dir = new File(getExternalFilesDir(null), "bin");
-        if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
-        String[] files = {
-                "exp", "kernelsu.ko", "ksud",
-                "ko-syms-6.12.69-android16-6-g5fd39602326e-ab16372235-4k.txt",
-                "profile.json"
-        };
-        for (String name : files) copyAsset(name, new File(dir, name));
-        String src = dir.getAbsolutePath();
-        String prepCmd = "rm -rf /data/local/tmp/cve99491 && mkdir -p /data/local/tmp/cve99491 && "
-                + "cp '" + src + "'/* /data/local/tmp/cve99491/ && "
-                + "chmod 755 /data/local/tmp/cve99491 /data/local/tmp/cve99491/exp "
-                + "/data/local/tmp/cve99491/ksud";
-        String prep = Shz.exec(new String[]{"/system/bin/sh", "-c", prepCmd}, baseEnv, "/");
-        append("[*] 部署 99491 资产: " + prep.trim());
-        String runCmd = "cd /data/local/tmp/cve99491 && CVE99491_KSU_MANAGER=" + managerPkg
-                + " ./exp --mode=real_cred --ksu "
-                + "--spread 6144 500 --profile ./profile.json 2>&1"
-                + " | tee /data/local/tmp/cve99491/exp.log";
-        return Shz.exec(new String[]{"/system/bin/sh", "-c", runCmd}, baseEnv, "/");
-    }
-
     private String runUhidroot(String[] baseEnv, String profileAsset) throws Exception {
         File dir = new File(getExternalFilesDir(null), "uhidroot");
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
@@ -2612,13 +2589,7 @@ public class MainActivity extends Activity {
                     marked = true;
 
                     String chainOut = "";
-                    if ("wacom".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
-                        append("[*] 内核: " + release);
-                        append("[*] 开始执行 99491 WACOM 链，请保持 App 在前台…");
-                        chainOut = runWacom(baseEnv);
-                        append(chainOut);
-                    } else if ("uhidroot".equals(opt.kind)) {
+                    if ("uhidroot".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + " · " + opt.desc);
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 99491 标定链…");

@@ -12,8 +12,8 @@ Usage:
 
 The token is read from /sdcard/Download/gh_token.txt (or $GH_TOKEN).
 
-Files produced by CI (update.json, apk-assets/*.apk) and build outputs are
-excluded so that a local push never fights with the workflow.
+File produced by CI (update.json) and build outputs are excluded so that a
+local push never fights with the workflow.
 """
 
 import base64
@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 EXCLUDE_DIRS = {
     ".git", "dist", "build", "apk/build", "apk-multi/build",
-    "apk-assets", "__pycache__", "third_party/Shark-en/app",
+    "__pycache__", "third_party/Shark-en/app",
     "node_modules", ".github/workflows/cache",
 }
 EXCLUDE_FILES = {"update.json"}
@@ -137,9 +137,9 @@ def main():
     # Deletions: only paths that exist remotely, look like our sources, and are
     # not CI-managed.  Without a tracked manifest this is the safe subset.
     for rel in sorted(remote_set):
-        if rel in EXCLUDE_FILES or rel.startswith("apk-assets/"):
+        if rel in EXCLUDE_FILES:
             continue
-        if rel.endswith(EXCLUDE_SUFFIX):
+        if rel.endswith(EXCLUDE_SUFFIX) and not rel.startswith("apk-assets/"):
             continue
         if not os.path.exists(os.path.join(ROOT, rel)):
             deleted.append(rel)

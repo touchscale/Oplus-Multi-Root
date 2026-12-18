@@ -1,6 +1,8 @@
-# 1.96-multi
+# 1.97-multi
 
-- 修复蓝奏云发现新版本时弹窗不显示更新日志：
-  - 蓝奏文件名判断出新版后，只在弹窗出现前按版本号补取一次 update.json，
-    匹配到的 notes / 下载镜像一并填入弹窗。
-  - 已是最新时仍然不会请求任何 update.json 源，保持蓝奏优先的快速路径。
+- 清理仓库无用内容：
+  - 删除 apk-assets 目录以及 CI 中生成 jsDelivr 副本的步骤；update.json 只保留
+    gh.dpik.top / GitHub Release / gh-proxy.com 回退镜像。
+  - 删除旧版顶层 Makefile、src、profiles、旧 tools 脚本与 SHARK_SOURCE_ANALYSIS.md。
+  - 删除已无入口的 WACOM 链运行代码及 exp/kernelsu.ko/ksud/profile 等旧资产。
+- 检查更新与下载继续优先使用蓝奏云。

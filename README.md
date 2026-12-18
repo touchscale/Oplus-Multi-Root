@@ -13,9 +13,10 @@ Root 管理器的 LKM。支持 KernelSU 及其多个分支管理器，并可在 
 
 包名 `com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `1.76-multi`。
 APK 文件名带版本号，例如 `Oplus Root_1.76-multi.apk`；Release 页面同时保留固定名
-`Oplus-Multi-Root.apk` 供更新清单使用。应用启动时会自动检查 GitHub 更新（多源取最高版本）。APK 下载优先解析蓝奏云文件夹
-`https://wwavo.lanzouq.com/b00g4qq8eb` 中与版本号对应的文件，解析失败再回退到
-testingcf / gcore jsDelivr、gh.dpik.top、GitHub 直链与 gh-proxy.com。
+`Oplus-Multi-Root.apk` 供更新清单使用。检查更新优先读取蓝奏云文件夹 `https://wwavo.lanzouq.com/b00g4qq8eb` 中的
+`Oplus Root_<版本>.apk` 文件名，蓝奏不可用时才回退到 update.json 多源汇总。
+APK 下载同样优先解析蓝奏直链，失败再回退到 gh.dpik.top、GitHub 直链与
+gh-proxy.com。
 
 需要预先安装一个受支持的 Root 管理器，APK 不内置管理器。
 
@@ -112,6 +113,7 @@ testingcf / gcore jsDelivr、gh.dpik.top、GitHub 直链与 gh-proxy.com。
 - 构建并签名带版本号的 `dist/Oplus Root_<版本>.apk`，并复制一份固定名供发布清单
 - 上传 artifact
 - 按版本号创建独立 Release（含带版本号 APK、固定名 APK 与 update.json），旧 Release 保留
+- 更新清单只提交 update.json（不再生成 apk-assets / jsDelivr 副本）
 
 Secrets：`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_PASSWORD`、`KEY_ALIAS`。
 仓库不保存 keystore。CI 签名证书与本地 APK 一致，SHA-256：

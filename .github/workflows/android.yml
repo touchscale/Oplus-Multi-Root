@@ -90,26 +90,17 @@ jobs:
           notes = (manual + ('\n\n' if manual else '') + auto).strip()
           tag = 'v' + version_name
           base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/' + tag + '/Oplus-Multi-Root.apk'
-          repo_apk = 'apk-assets/Oplus-Multi-Root-' + version_name + '.apk'
-          # Measured on a CN network (9.3 MB APK): testingcf.jsdelivr ~510 KB/s,
-          # gcore.jsdelivr ~390-750 KB/s, gh.dpik.top varies 30-480 KB/s,
-          # cdn.jsdelivr currently resets, ghfast/ghproxy time out.
-          jsd = 'https://testingcf.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
-          jsd_gcore = 'https://gcore.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
-          jsd_cdn = 'https://cdn.jsdelivr.net/gh/touchscale/Oplus-Multi-Root@main/' + repo_apk
+          proxy_base = 'https://gh.dpik.top/' + base
           data = {
               'versionCode': version_code,
               'versionName': version_name,
               'notes': notes,
               'lanzou': 'https://wwavo.lanzouq.com/b00g4qq8eb',
-              'apk': jsd,
+              'apk': proxy_base,
               'mirrors': [
-                  jsd,
-                  jsd_gcore,
-                  'https://gh.dpik.top/' + base,
+                  proxy_base,
                   base,
                   'https://gh-proxy.com/' + base,
-                  jsd_cdn,
               ],
           }
           import os
@@ -122,11 +113,6 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
               f.write('version_name=' + version_name + '\n')
           PY
-
-      - name: Stage APK for jsDelivr
-        run: |
-          mkdir -p apk-assets
-          cp dist/Oplus-Multi-Root.apk "apk-assets/Oplus-Multi-Root-${{ steps.meta.outputs.version_name }}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -153,11 +139,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add update.json "apk-assets/Oplus-Multi-Root-${{ steps.meta.outputs.version_name }}.apk"
-          if git diff --cached --quiet -- update.json "apk-assets"; then
-            echo "update manifest and APK unchanged"
+          git add update.json
+          if git diff --cached --quiet -- update.json; then
+            echo "update manifest unchanged"
           else
-            git commit -m "chore: update manifest and CDN APK [skip ci]"
+            git commit -m "chore: update manifest [skip ci]"
             git push
           fi
 
