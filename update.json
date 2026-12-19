@@ -1,12 +1,12 @@
 {
-  "versionCode": 133,
-  "versionName": "2.32-multi",
-  "notes": "# 2.32-multi\n\n- 新增 OPPO A6x 5G PLT140 17.0.0.102 适配：\n  内核 6.18.21-android17-5-o-g2e4dc058def9-4k。\n- 新增 Timer profile（timer_site 0xffffffc080211170、copy_process 0xf4c10）。\n- 当前只提供 Timer 链；6.18 99491/Shark 链暂无该内核 build 的 profile。\n\n本次自动构建\n- 版本：2.32-multi (133)\n- 提交：feat: add OPPO A6x 5G PLT140 17.0.0.102 timer profile\n- 构建时间：2026-12-19 13:55 (UTC+8)",
+  "versionCode": 134,
+  "versionName": "2.33-multi",
+  "notes": "# 2.33-multi\n\n- OPPO A6x 5G 17.0.0.102（6.18.21-android17-5-o-g2e4dc058def9-4k）\n  新增 CVE-2026-99491 real_cred 选项：\n  - 使用 libk61821r.so --mode=real_cred；\n  - 通过完整 6.18 kallsyms + BTF 标定生成\n    profile_a6x_g2e4dc_99491.json；\n  - App 启动前将 profile 部署到 /data/local/tmp/cve99491/profile.json，\n    并设置 CVE99491_PROFILE 环境变量。\n- Timer 选项继续保留。\n\n本次自动构建\n- 版本：2.33-multi (134)\n- 提交：feat: add OPPO A6x 6.18 99491 real_cred profile\n- 构建时间：2026-12-19 14:07 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.32-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.32-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.32-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.32-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk"
   ]
 }
