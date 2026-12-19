@@ -73,11 +73,17 @@ jobs:
           manifest = open('apk-multi/AndroidManifest.xml', encoding='utf-8').read()
           version_code = int(re.search(r'android:versionCode="(\d+)"', manifest).group(1))
           version_name = re.search(r'android:versionName="([^"]+)"', manifest).group(1)
-          manual = ''
+          existing_notes = ''
           try:
-              manual = open('RELEASE_NOTES.md', encoding='utf-8').read().strip()
-          except FileNotFoundError:
+              old_manifest = json.load(open('update.json', encoding='utf-8'))
+              existing_notes = str(old_manifest.get('notes', '')).strip()
+          except Exception:
               pass
+          # update.json is the single source of truth for release notes.  Strip
+          # the previous auto-build footer before appending the new one so the
+          # changelog does not accumulate stale build metadata.
+          existing_notes = re.sub(
+              r'\n*本次自动构建\n(?:- .*(?:\n|$))*$', '', existing_notes).strip()
           commit = __import__('subprocess').check_output(
               ['git', 'log', '-1', '--pretty=%s'], text=True).strip()
           when = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M (UTC+8)')
@@ -87,7 +93,7 @@ jobs:
               '- 提交：' + commit + '\n'
               '- 构建时间：' + when
           )
-          notes = (manual + ('\n\n' if manual else '') + auto).strip()
+          notes = (existing_notes + ('\n\n' if existing_notes else '') + auto).strip()
           tag = 'v' + version_name
           base = 'https://github.com/touchscale/Oplus-Multi-Root/releases/download/' + tag + '/Oplus-Multi-Root.apk'
           proxy_base = 'https://gh.dpik.top/' + base
