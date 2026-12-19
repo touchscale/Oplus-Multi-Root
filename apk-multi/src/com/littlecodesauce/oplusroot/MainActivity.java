@@ -1484,7 +1484,7 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.18.21-android17-5-o-g2e4dc058def9-4k")) {
             out.add(new Option("cve99491-a6x-102", "CVE-2026-99491",
                     "OPPO A6x 5G 17.0.0.102 标定 profile", "shark",
-                    "libk61821r.so", "--mode=real_cred", ""));
+                    "libk99491real.so", "--mode=real_cred", ""));
         } else {
             out.add(unavailable99491());
         }
@@ -2701,6 +2701,7 @@ public class MainActivity extends Activity {
                         "/data/local/tmp/cve99491_findn5/late-load.txt",
                         "/data/local/tmp/cve99491/tool.log",
                         "/data/local/tmp/cve99491/exp.log",
+                        "/data/local/tmp/cve99491/exp2.log",
                         "/data/local/tmp/shark_last.log"
                 };
                 for (String f : files) {
