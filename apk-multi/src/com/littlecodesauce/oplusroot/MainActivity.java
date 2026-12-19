@@ -1730,7 +1730,7 @@ public class MainActivity extends Activity {
                     .getApplicationInfo(managerPkg, 0).nativeLibraryDir
                     + "/libksud.so";
         } catch (Throwable ignored) {}
-        String[] ksrc = { mgrKsu, nativeDir + "/libksud.so" };
+        String[] ksrc = { mgrKsu };
         for (String ks : ksrc) {
             if (ks.isEmpty()) continue;
             String out = Shz.exec(new String[]{"/system/bin/sh", "-c",

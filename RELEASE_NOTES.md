@@ -1,9 +1,6 @@
-# 2.28-multi
+# 2.29-multi
 
-- 修复模块已加载但管理器拉不起来、su 不生成的问题：
-  - AndroidManifest 增加 <queries>，声明 KernelSU/KernelSU Next/BakaSU/
-    SukiSU Ultra/YukiSU/SukiSU Nova/FinaSU 管理器包名，使
-    getLaunchIntentForPackage 在 Android 11+ 能返回启动入口。
-  - Java 侧 getLaunchIntentForPackage 返回 null 时，新增 Shizuku shell 兜底：
-    通过 cmd package resolve-activity 解析 launch component，再 am start；
-    若解析失败则用 monkey -p <pkg> 启动管理器。
+- 移除 App 内置的 libksud.so（约 6.7MB）及 Timer 中对该内置文件的回退引用。
+- Timer 仍优先使用当前已安装管理器 APK 自带的 lib/arm64/libksud.so；
+  实测反馈系统分区未还原时 kernelsu 会开机预加载，恢复完整包后正常，
+  因此不再随 APK 附带 ksud 作为兜底。
