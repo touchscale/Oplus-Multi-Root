@@ -1,12 +1,12 @@
 {
-  "versionCode": 136,
-  "versionName": "2.35-multi",
-  "notes": "# 2.35-multi\n\n- 修复 OPPO A6x 5G Timer 仍报 base calibration failed：\n  - scan_timer_allocs 不再要求 bytes_req/bytes_alloc 必须等于 0x180，\n    只按 pid + do_timer_create 调用点低 21 位 + 内核指针识别 timer；\n  - calibrate_base / plant_base 的 pfn 扫描完全去掉事件 ID 过滤，\n    只要求 pfn/order==1/pid 匹配，避免 fallback 事件 ID 320 错误时\n    找不到 page_alloc pfn。\n\n本次自动构建\n- 版本：2.35-multi (136)\n- 提交：fix: relax timer allocation size and pfn event-id filters\n- 构建时间：2026-12-19 15:28 (UTC+8)",
+  "versionCode": 137,
+  "versionName": "2.36-multi",
+  "notes": "# 2.36-multi\n\n- 修复 OPPO A6x 5G Timer 在 base calibration 成功后 cred leak failed：\n  - A6x 6.18 profile 增加 cred_site_low21=0x133190，\n    scan_cred_allocs 改为按 prepare_creds 调用点低 21 位识别 cred；\n  - scan_task_allocs 不再要求 task_struct cache 的 bytes_req/bytes_alloc\n    必须等于 0x1280，改为按 copy_process 调用点低 21 位 + 内核指针识别。\n\n本次自动构建\n- 版本：2.36-multi (137)\n- 提交：fix: A6x timer cred and task allocation matching\n- 构建时间：2026-12-19 16:12 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.35-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.36-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.35-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.35-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.35-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.36-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.36-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.36-multi/Oplus-Multi-Root.apk"
   ]
 }
