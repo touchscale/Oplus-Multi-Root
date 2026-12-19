@@ -127,6 +127,7 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-ga05da223fb30", "libtimer98260.so", "timer", ""},
             // vivo Y500 6.1.145 (g02f12e7bde97)
             {"6.1.145-android14-11-g02f12e7bde97", "libtimer98260.so", "timer", ""},
+            {"6.1.157-android14-11-o-gb97151f644be", "libtimer98260.so", "timer", ""},
             // OPPO Find X8s+ PLB110 15.0.1.605 (6.6.66 g4dc61d72e02f)
             {"6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k", "libtimer98260.so", "timer", ""},
             // 6.6.118 - OnePlus 13 / Ace6 / Find X8 Ultra / Realme GT8 / K13 ...
@@ -1498,6 +1499,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-ace5race", "Timer 独立实现 · 一加 Ace5 竞速版 17.0.x.101 profile"));
         } else if (rel.equals("6.1.145-android14-11-g02f12e7bde97")) {
             out.add(timer("timer98260-vivoy500", "Timer 独立实现 · vivo Y500 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-gb97151f644be")) {
+            out.add(timer("timer98260-gtneo6-1310", "Timer 独立实现 · 真我 GT Neo6 16.0.5.1310 profile"));
         } else if (rel.equals("6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k")) {
             out.add(timer("timer98260-findx8s-605", "Timer 独立实现 · OPPO Find X8s+ 15.0.1.605 profile"));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
