@@ -1,12 +1,12 @@
 {
-  "versionCode": 144,
-  "versionName": "2.43-multi",
-  "notes": "# 2.43-multi\n\n- 新增 OPPO PLS120 17.0.0.100（6.18.21-android17-5-o-g22682f37bda8-4k）\n  双链适配：\n  - Timer profile（timer_site 0xffffffc080211170、copy_process 0xf4c10）；\n  - 99491 real_cred 选项，使用完整 6.18 标定 profile 和无缓冲\n    libk99491real.so 引擎，运行时部署 profile_a6x 同名外部 JSON。\n\n本次自动构建\n- 版本：2.43-multi (144)\n- 提交：feat: add OPPO PLS120 17.0.0.100 timer and 99491\n- 构建时间：2026-12-19 17:45 (UTC+8)",
+  "versionCode": 145,
+  "versionName": "2.44-multi",
+  "notes": "# 2.44-multi\n\n- 运行日志区域按钮改为“导出日志”。\n- 删除“复制”按钮及 copyDiagnostics 方法，更新相关提示文案。\n\n本次自动构建\n- 版本：2.44-multi (145)\n- 提交：ui: rename export and remove copy button\n- 构建时间：2026-12-19 19:51 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.43-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.43-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.43-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.43-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk"
   ]
 }
