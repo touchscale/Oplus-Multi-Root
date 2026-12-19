@@ -1447,6 +1447,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gt7pro-510", "CVE-2026-99491",
                     "realme GT7 Pro 15.0.0.510 标定 profile", "uhidroot",
                     "profile_gt7pro_g013ec21bba94.json", "", ""));
+        } else if (rel.equals("6.1.157-android14-11-o-gb97151f644be")) {
+            out.add(new Option("cve99491-gtneo6-1310", "CVE-2026-99491",
+                    "真我 GT Neo6 16.0.5.1310 标定 profile", "uhidroot",
+                    "profile_gtneo6_gb97151f644be.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(new Option("cve99491-ace3pro", "CVE-2026-99491",
                     "一加 Ace 3 Pro / GT Neo6 系列 6.1 标定 profile", "uhidroot",
@@ -1500,7 +1504,9 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.1.145-android14-11-g02f12e7bde97")) {
             out.add(timer("timer98260-vivoy500", "Timer 独立实现 · vivo Y500 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gb97151f644be")) {
-            out.add(timer("timer98260-gtneo6-1310", "Timer 独立实现 · 真我 GT Neo6 16.0.5.1310 profile"));
+            /* Timer is hidden for this build: its first fake_cred plant hits a
+             * WARN and panics when the vendor kernel has panic_on_warn=1.
+             * The 99491 option above is the supported chain. */
         } else if (rel.equals("6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k")) {
             out.add(timer("timer98260-findx8s-605", "Timer 独立实现 · OPPO Find X8s+ 15.0.1.605 profile"));
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
