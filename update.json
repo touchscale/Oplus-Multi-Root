@@ -1,12 +1,12 @@
 {
-  "versionCode": 140,
-  "versionName": "2.39-multi",
-  "notes": "# 2.39-multi\n\n- 确认 A6x 99491 使用无缓冲 real_cred 引擎 libk99491real.so。\n- App 日志导出列表加入 /data/local/tmp/cve99491/exp2.log。\n- real_cred 的 plog 直接 write + fsync 到 exp2.log；导出时该文件内容\n  会作为导出 txt 内的一个分段，而不是单独复制成另一个文件。\n\n本次自动构建\n- 版本：2.39-multi (140)\n- 提交：fix: export real_cred exp2.log and use unbuffered engine for A6x\n- 构建时间：2026-12-19 16:37 (UTC+8)",
+  "versionCode": 141,
+  "versionName": "2.40-multi",
+  "notes": "# 2.40-multi\n\n- Shark 引擎（含 Ace 5 的 libkace5.so）运行前设置\n  IC_LOG_PATH=/data/local/tmp/shark_ic.log，导出列表新增该文件，\n  用于捕获重启/panic 前的完整引擎阶段。\n\n本次自动构建\n- 版本：2.40-multi (141)\n- 提交：feat: capture shark IC_LOG_PATH before reboot\n- 构建时间：2026-12-19 17:04 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.39-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.40-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.39-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.39-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.39-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.40-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.40-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.40-multi/Oplus-Multi-Root.apk"
   ]
 }
