@@ -2702,6 +2702,7 @@ public class MainActivity extends Activity {
                         "/data/local/tmp/cve99491/tool.log",
                         "/data/local/tmp/cve99491/exp.log",
                         "/data/local/tmp/cve99491/exp2.log",
+                        "/data/local/tmp/shark_ic.log",
                         "/data/local/tmp/shark_last.log"
                 };
                 for (String f : files) {
@@ -2912,6 +2913,7 @@ public class MainActivity extends Activity {
                         env.add("PYB110_FILES_DIR=" + filesDir);
                         env.add("PYB110_SUSFS_KO=" + nativeDir + "/libsusfs_guard_lkm_612.so");
                         env.add("PYB110_VFS_KO=" + nativeDir + "/libhybridmount.so");
+                        env.add("IC_LOG_PATH=/data/local/tmp/shark_ic.log");
                         if ("yes".equals(opt.payload)) {
                             env.add("PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh " + managerPkg);
                         }
