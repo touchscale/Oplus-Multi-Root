@@ -11,7 +11,7 @@ Root 管理器的 LKM。支持 KernelSU 及其多个分支管理器，并可在 
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)
 
-包名 `com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `2.45-multi`。
+包名 `com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `2.46-multi`。
 APK 文件名带版本号，例如 `Oplus Root_1.76-multi.apk`；Release 页面同时保留固定名
 `Oplus-Multi-Root.apk` 供更新清单使用。检查更新优先读取蓝奏云文件夹 `https://wwavo.lanzouq.com/b00g4qq8eb` 中的
 `Oplus Root_<版本>.apk` 文件名，蓝奏不可用时才回退到 update.json 多源汇总。

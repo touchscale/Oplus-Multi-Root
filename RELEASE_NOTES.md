@@ -1,3 +1,10 @@
+# 2.46-multi
+
+- 新增 OnePlus Ace 5（PKG110，6.1.157-gdc612721d560）的 CVE-2026-99491 profile 与 CVE-2026-98260 Timer profile。
+- 新增 realme GT5 150W（5.15.197-gbee5b6ef6244）的 CVE-2026-99491 profile 与 CVE-2026-98260 Timer profile。
+- 现有 OnePlus Ace 3 Pro / Ace 3V（gfa18a61ca1b1）同步保留 99491 与 98260 支持。
+- Timer 引擎重新编译，加入 PKG110 与 realme GT5 150W 的新内核 profile。
+
 # 2.45-multi
 
 - 新增实验性 CVE-2026-43499 GhostLock 4.9 引擎，支持 OPPO Reno PCAM00 `4.9.227-perf+` 的 4.9 profile。

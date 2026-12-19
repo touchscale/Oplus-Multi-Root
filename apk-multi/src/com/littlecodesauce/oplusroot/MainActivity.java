@@ -121,8 +121,10 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-ge6e1b4945763", "libk61157.so", "ksu", "yes"},
             {"6.1.157-android14-11-o-g7cdd565ce1ed", "libkace5.so", "ksu", "yes"},
             {"6.1.157-android14-11-o-gaf313efe1149", "libkace5.so", "ksu", "yes"},
-            // OnePlus Ace 3 Pro ColorOS 17.0.1.200 (98260 Timer only)
+            // OnePlus Ace 3 Pro / Ace 3V ColorOS 17.0.1.200 (98260 Timer only)
             {"6.1.157-android14-11-o-gfa18a61ca1b1", "libtimer98260.so", "timer", ""},
+            // OnePlus Ace 5 (PKG110) ColorOS 17.0.1.200
+            {"6.1.157-android14-11-o-gdc612721d560", "libtimer98260.so", "timer", ""},
             // realme GT5 Pro ColorOS 17.0.0.120 (98260 Timer only)
             {"6.1.157-android14-11-o-gdb34703cc893", "libtimer98260.so", "timer", ""},
             // OnePlus Ace5 Race 17.0.x.101 (6.1.157 ga05da223fb30)
@@ -165,6 +167,8 @@ public class MainActivity extends Activity {
             // OPPO Find X6 17.0.1.200 (5.15.197 ge6333e77a9d9)
             {"5.15.197-android13-8-o-ge6333e77a9d9", "libk66118.so", "run", ""},
             {"5.15.197-android13-8-o-01215-gebb3f44fc108", "libtimer98260.so", "timer", ""},
+            // realme GT5 150W 16.0.5.1300
+            {"5.15.197-android13-8-o-01214-gbee5b6ef6244", "libtimer98260.so", "timer", ""},
             {"6.12.69-android16-6-gb1d12d482d76-ab16966461-4k", "libcph2841.so", "run", ""},
             // realme GT8 Pro 16.0.10.501 (6.12.23 gb2a876903b49)
             {"6.12.23-android16-5-gb2a876903b49-ab14541642-4k", "libk61238.so", "run", ""},
@@ -1457,9 +1461,17 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gtneo6-1310", "CVE-2026-99491",
                     "真我 GT Neo6 16.0.5.1310 标定 profile", "uhidroot",
                     "profile_gtneo6_gb97151f644be.json", "", ""));
+        } else if (rel.equals("6.1.157-android14-11-o-gdc612721d560")) {
+            out.add(new Option("cve99491-ace5-pkg110", "CVE-2026-99491",
+                    "一加 Ace 5（PKG110）17.0.1.200 标定 profile", "uhidroot",
+                    "profile_ace5_gdc612721d560.json", "", ""));
+        } else if (rel.equals("5.15.197-android13-8-o-01214-gbee5b6ef6244")) {
+            out.add(new Option("cve99491-gt5-150w", "CVE-2026-99491",
+                    "realme GT5 150W 16.0.5.1300 标定 profile", "uhidroot",
+                    "profile_gt5_150w_gbee5b6ef6244.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
             out.add(new Option("cve99491-ace3pro", "CVE-2026-99491",
-                    "一加 Ace 3 Pro / GT Neo6 系列 6.1 标定 profile", "uhidroot",
+                    "一加 Ace 3 Pro / Ace 3V / GT Neo6 系列 6.1 标定 profile", "uhidroot",
                     "profile_ace3pro_gfa18a61ca1b1.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
             out.add(new Option("cve99491-gt5pro", "CVE-2026-99491",
@@ -1509,8 +1521,12 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
             out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
             out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-gdc612721d560")) {
+            out.add(timer("timer98260-ace5-pkg110", "Timer 独立实现 · 一加 Ace 5（PKG110）17.0.1.200 profile"));
+        } else if (rel.equals("5.15.197-android13-8-o-01214-gbee5b6ef6244")) {
+            out.add(timer("timer98260-gt5-150w", "Timer 独立实现 · realme GT5 150W 16.0.5.1300 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
-            out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / GT Neo6 系列 6.1 profile"));
+            out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / Ace 3V / GT Neo6 系列 6.1 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
             out.add(timer("timer98260-gt5pro", "Timer 独立实现 · realme GT5 Pro 6.1 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-ga05da223fb30")) {
