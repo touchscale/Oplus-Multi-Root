@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
             {"6.18.21-android17-5-gf957accaf563-ab15926176-4k", "libk61821.so", "run", ""},
             {"6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k", "libk61821.so", "run", ""},
             {"6.18.21-android17-5-g5489049a8442-ab16881216-4k", "libk61821r.so", "--mode=real_cred", ""},
-            {"6.18.21-android17-5-o-g2e4dc058def9-4k", "libtimer98260.so", "timer", ""},
+            {"6.18.21-android17-5-o-g2e4dc058def9-4k", "libk99491real.so", "--mode=real_cred", ""},
     };
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -1483,7 +1483,7 @@ public class MainActivity extends Activity {
                     "libk61821r.so", "--mode=real_cred", ""));
         } else if (rel.equals("6.18.21-android17-5-o-g2e4dc058def9-4k")) {
             out.add(new Option("cve99491-a6x-102", "CVE-2026-99491",
-                    "OPPO A6x 5G 17.0.0.102 标定 profile", "shark",
+                    "OPPO A6x 5G 17.0.0.102 标定 profile（oracle-only 诊断）", "shark",
                     "libk99491real.so", "--mode=real_cred", ""));
         } else {
             out.add(unavailable99491());
@@ -1553,7 +1553,8 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
             out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else if (rel.equals("6.18.21-android17-5-o-g2e4dc058def9-4k")) {
-            out.add(timer("timer98260-a6x-102", "Timer 独立实现 · OPPO A6x 5G 17.0.0.102 profile"));
+            /* Timer is hidden for A6x: its first fake_cred plant hits a WARN
+             * and reboots on this vendor kernel. Only 99491 is offered. */
         } else if (rel.equals("6.12.23-android16-5-gb2a876903b49-ab14541642-4k")) {
             out.add(timer("timer98260-gt8pro-501", "Timer 独立实现 · realme GT8 Pro 501 / 一加 15 16.0.10.502 profile"));
         } else if (rel.equals("6.12.23-android16-5-g188c695beb6d-ab14367805-4k")) {
@@ -2929,7 +2930,8 @@ public class MainActivity extends Activity {
                                         + "chmod 644 /data/local/tmp/cve99491/profile.json"},
                                         baseEnv, "/");
                                 env.add("CVE99491_PROFILE=/data/local/tmp/cve99491/profile.json");
-                                append("[*] 已部署 A6x 99491 profile");
+                                env.add("CVE99491_ORACLE_ONLY=1");
+                                append("[*] 已部署 A6x 99491 profile（oracle-only 诊断模式）");
                             } catch (Throwable t) {
                                 append("[!] 部署 99491 profile 失败: " + t);
                             }

@@ -1,5 +1,6 @@
-# 2.40-multi
+# 2.41-multi
 
-- Shark 引擎（含 Ace 5 的 libkace5.so）运行前设置
-  IC_LOG_PATH=/data/local/tmp/shark_ic.log，导出列表新增该文件，
-  用于捕获重启/panic 前的完整引擎阶段。
+- OPPO A6x 5G 99491 选项增加 CVE99491_ORACLE_ONLY=1，仅执行到 oracle hit，
+  用于确认重启是否发生在随后的 pad trigger。
+- 移除 A6x 的 CVE-2026-98260 Timer 选项（首次 fake_cred plant 会触发 WARN
+  并在该内核重启），仅保留 99491。
