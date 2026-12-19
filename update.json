@@ -1,12 +1,12 @@
 {
-  "versionCode": 131,
-  "versionName": "2.30-multi",
-  "notes": "# 2.30-multi\n\n- 新增真我 GT Neo6 16.0.5.1310 适配：\n  内核 6.1.157-android14-11-o-gb97151f644be。\n- 新增 Timer profile（timer_site 0xffffffc00842aa28、copy_process 0x4e984）。\n- 6.1 旧 kallsyms 下 99491 标定不可用，因此只提供 Timer 链。\n\n本次自动构建\n- 版本：2.30-multi (131)\n- 提交：feat: add realme GT Neo6 16.0.5.1310 timer profile\n- 构建时间：2026-12-19 09:23 (UTC+8)",
+  "versionCode": 132,
+  "versionName": "2.31-multi",
+  "notes": "# 2.31-multi\n\n- 真我 GT Neo6 16.0.5.1310（6.1.157-android14-11-o-gb97151f644be）\n  新增 CVE-2026-99491 uhidroot 选项，使用通过 6.1 完整\n  kallsyms + BTF 重新标定的 profile（verified=0）。\n- 该内核首次 Timer fake_cred plant 会触发 WARN，在\n  panic_on_warn=1 的厂商内核上直接 panic，因此隐藏该机型的 Timer 选项，\n  默认只提供 99491 链。\n- 99491 profile 关键值：\n  sym_uhid_worker 0xffffffc008f07360、cred_site_low21 0x594fc、\n  sym_selinux_state 0xffffffc00a29d320。\n\n本次自动构建\n- 版本：2.31-multi (132)\n- 提交：feat: add calibrated 99491 profile for realme GT Neo6 16.0.5.1310\n- 构建时间：2026-12-19 10:58 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.31-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.31-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.31-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.31-multi/Oplus-Multi-Root.apk"
   ]
 }
