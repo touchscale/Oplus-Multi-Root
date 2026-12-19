@@ -1,12 +1,12 @@
 {
-  "versionCode": 134,
-  "versionName": "2.33-multi",
-  "notes": "# 2.33-multi\n\n- OPPO A6x 5G 17.0.0.102（6.18.21-android17-5-o-g2e4dc058def9-4k）\n  新增 CVE-2026-99491 real_cred 选项：\n  - 使用 libk61821r.so --mode=real_cred；\n  - 通过完整 6.18 kallsyms + BTF 标定生成\n    profile_a6x_g2e4dc_99491.json；\n  - App 启动前将 profile 部署到 /data/local/tmp/cve99491/profile.json，\n    并设置 CVE99491_PROFILE 环境变量。\n- Timer 选项继续保留。\n\n本次自动构建\n- 版本：2.33-multi (134)\n- 提交：feat: add OPPO A6x 6.18 99491 real_cred profile\n- 构建时间：2026-12-19 14:07 (UTC+8)",
+  "versionCode": 135,
+  "versionName": "2.34-multi",
+  "notes": "# 2.34-multi\n\n- 修复 OPPO A6x 5G 99491 的 invalid spray geometry：\n  profile 改用 real_cred 布局常量（spray_len=1664、c_off_d=800、\n  c_off_fake=3000），并删除 uhidroot 专用的 uhid_rd_data_off 键。\n- 修复 OPPO A6x 5G Timer 的 base calibration failed：\n  当 tracefs 格式不可读、fallback 事件 ID 不可靠时：\n  - find_base / plant_base 在按事件 ID 找不到 pfn 时，\n    自动进行不依赖事件 ID 的 pfn 扫描；\n  - scan_page_alloc_ours 不再依赖事件 ID，直接按 victim pfn +\n    spray 线程 tid 判定命中；\n  - scan_page_free 不再依赖事件 ID，按 pfn + order 记录 free_seen。\n\n本次自动构建\n- 版本：2.34-multi (135)\n- 提交：fix: A6x 99491 profile layout and timer event-id fallback\n- 构建时间：2026-12-19 15:08 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.34-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.33-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.34-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.34-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.34-multi/Oplus-Multi-Root.apk"
   ]
 }
