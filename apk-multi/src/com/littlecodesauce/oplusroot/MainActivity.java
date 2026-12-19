@@ -643,18 +643,12 @@ public class MainActivity extends Activity {
         busy.setIndeterminateTintList(ColorStateList.valueOf(ACCENT));
         busy.setVisibility(View.GONE);
         logHead.addView(busy, new LinearLayout.LayoutParams(dp(18), dp(18)));
-        TextView export = label("导出", 11f, 0xFF93C5FD);
+        TextView export = label("导出日志", 11f, 0xFF93C5FD);
         export.setPadding(dp(10), dp(4), dp(8), dp(4));
         export.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { exportRunLogs(); }
         });
         logHead.addView(export);
-        TextView diag = label("复制", 11f, BLUE);
-        diag.setPadding(dp(10), dp(4), dp(8), dp(4));
-        diag.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { copyDiagnostics(); }
-        });
-        logHead.addView(diag);
         TextView clear = label("清空", 11f, ACCENT);
         clear.setPadding(dp(10), dp(4), 0, dp(4));
         clear.setOnClickListener(new View.OnClickListener() {
@@ -784,7 +778,7 @@ public class MainActivity extends Activity {
         if (match == null) {
             String id = (Build.MANUFACTURER + " " + Build.MODEL + " " + Build.DEVICE).toUpperCase();
             if (id.contains("PKX110") || id.contains("13T")) {
-                engineText.setText("未匹配 · 一加13T / 一加 Ace6 / OPPO Reno14 Pro 17.0.1.200 已知构建为 6.6.118 g9bc / gb1422；当前内核请查看上方并复制诊断信息");
+                engineText.setText("未匹配 · 一加13T / 一加 Ace6 / OPPO Reno14 Pro 17.0.1.200 已知构建为 6.6.118 g9bc / gb1422；当前内核请查看上方并导出日志");
             } else {
                 engineText.setText("未匹配到受支持的内核 · 不会执行提权");
             }
@@ -2787,7 +2781,7 @@ public class MainActivity extends Activity {
                 ui.post(new Runnable() {
                     @Override public void run() {
                         if (p == null) {
-                            toastOnUi("导出失败，可用“复制”");
+                            toastOnUi("导出失败");
                         } else {
                             append("[log] 已导出: " + p);
                             toastOnUi("日志已导出到 " + p);
@@ -2796,23 +2790,6 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
-    }
-
-    private void copyDiagnostics() {
-        String opt = options.isEmpty() ? "none" : options.get(selectedOption).title;
-        String text = "kernel=" + release
-                + "\nmodel=" + Build.MANUFACTURER + " " + Build.MODEL
-                + "\nname=" + deviceName()
-                + "\ndevice=" + Build.DEVICE
-                + "\nproduct=" + Build.PRODUCT
-                + "\nmanager=" + managerLabel + " (" + managerName + ", " + managerPkg + ")"
-                + "\nmatch=" + (match == null ? "UNSUPPORTED" : match[0])
-                + "\noption=" + opt
-                + "\nandroid=" + Build.VERSION.RELEASE + "\nsdk=" + Build.VERSION.SDK_INT;
-        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        cm.setPrimaryClip(ClipData.newPlainText("Oplus Root diagnostics", text));
-        Toast.makeText(this, "诊断信息已复制", Toast.LENGTH_SHORT).show();
-        append("[diag] " + text.replace("\n", " | "));
     }
 
     private void startRun() {
