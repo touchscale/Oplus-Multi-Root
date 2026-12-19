@@ -1,11 +1,6 @@
-# 2.31-multi
+# 2.32-multi
 
-- 真我 GT Neo6 16.0.5.1310（6.1.157-android14-11-o-gb97151f644be）
-  新增 CVE-2026-99491 uhidroot 选项，使用通过 6.1 完整
-  kallsyms + BTF 重新标定的 profile（verified=0）。
-- 该内核首次 Timer fake_cred plant 会触发 WARN，在
-  panic_on_warn=1 的厂商内核上直接 panic，因此隐藏该机型的 Timer 选项，
-  默认只提供 99491 链。
-- 99491 profile 关键值：
-  sym_uhid_worker 0xffffffc008f07360、cred_site_low21 0x594fc、
-  sym_selinux_state 0xffffffc00a29d320。
+- 新增 OPPO A6x 5G PLT140 17.0.0.102 适配：
+  内核 6.18.21-android17-5-o-g2e4dc058def9-4k。
+- 新增 Timer profile（timer_site 0xffffffc080211170、copy_process 0xf4c10）。
+- 当前只提供 Timer 链；6.18 99491/Shark 链暂无该内核 build 的 profile。
