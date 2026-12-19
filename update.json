@@ -1,12 +1,12 @@
 {
-  "versionCode": 129,
-  "versionName": "2.28-multi",
-  "notes": "# 2.28-multi\n\n- 修复模块已加载但管理器拉不起来、su 不生成的问题：\n  - AndroidManifest 增加 <queries>，声明 KernelSU/KernelSU Next/BakaSU/\n    SukiSU Ultra/YukiSU/SukiSU Nova/FinaSU 管理器包名，使\n    getLaunchIntentForPackage 在 Android 11+ 能返回启动入口。\n  - Java 侧 getLaunchIntentForPackage 返回 null 时，新增 Shizuku shell 兜底：\n    通过 cmd package resolve-activity 解析 launch component，再 am start；\n    若解析失败则用 monkey -p <pkg> 启动管理器。\n\n本次自动构建\n- 版本：2.28-multi (129)\n- 提交：fix: add manager queries and shizuku launch fallback\n- 构建时间：2026-12-18 21:15 (UTC+8)",
+  "versionCode": 130,
+  "versionName": "2.29-multi",
+  "notes": "# 2.29-multi\n\n- 移除 App 内置的 libksud.so（约 6.7MB）及 Timer 中对该内置文件的回退引用。\n- Timer 仍优先使用当前已安装管理器 APK 自带的 lib/arm64/libksud.so；\n  实测反馈系统分区未还原时 kernelsu 会开机预加载，恢复完整包后正常，\n  因此不再随 APK 附带 ksud 作为兜底。\n\n本次自动构建\n- 版本：2.29-multi (130)\n- 提交：chore: drop bundled ksud fallback\n- 构建时间：2026-12-19 08:32 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.28-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.28-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.28-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.28-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk"
   ]
 }
