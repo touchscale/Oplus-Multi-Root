@@ -1,6 +1,6 @@
-# 2.41-multi
+# 2.42-multi
 
-- OPPO A6x 5G 99491 选项增加 CVE99491_ORACLE_ONLY=1，仅执行到 oracle hit，
-  用于确认重启是否发生在随后的 pad trigger。
-- 移除 A6x 的 CVE-2026-98260 Timer 选项（首次 fake_cred plant 会触发 WARN
-  并在该内核重启），仅保留 99491。
+- 新增 OPPO Find X6 Pro 16.0.5.1301 适配：
+  内核 5.15.197-android13-8-o-01215-gebb3f44fc108。
+- 新增 Timer profile（timer_site 0xffffffc008a121c8、copy_process 0xf3a54）。
+- 5.15 旧内核只提供 Timer 链。

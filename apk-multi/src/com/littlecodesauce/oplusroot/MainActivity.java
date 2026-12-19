@@ -162,6 +162,7 @@ public class MainActivity extends Activity {
             {"5.15.197-android13-8-o-01222-g5db9a745ae6b", "libk66118.so", "run", ""},
             // OPPO Find X6 17.0.1.200 (5.15.197 ge6333e77a9d9)
             {"5.15.197-android13-8-o-ge6333e77a9d9", "libk66118.so", "run", ""},
+            {"5.15.197-android13-8-o-01215-gebb3f44fc108", "libtimer98260.so", "timer", ""},
             {"6.12.69-android16-6-gb1d12d482d76-ab16966461-4k", "libcph2841.so", "run", ""},
             // realme GT8 Pro 16.0.10.501 (6.12.23 gb2a876903b49)
             {"6.12.23-android16-5-gb2a876903b49-ab14541642-4k", "libk61238.so", "run", ""},
@@ -1533,6 +1534,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-findx6pro-701", "Timer 独立实现 · OPPO Find X6 Pro / OnePlus 11 17.0.1.200 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-ge6333e77a9d9")) {
             out.add(timer("timer98260-findx6-701", "Timer 独立实现 · OPPO Find X6 17.0.1.200 profile"));
+        } else if (rel.equals("5.15.197-android13-8-o-01215-gebb3f44fc108")) {
+            out.add(timer("timer98260-findx6pro-1301", "Timer 独立实现 · OPPO Find X6 Pro 16.0.5.1301 profile"));
         } else if (rel.equals("6.6.30-android15-8-g013ec21bba94-abogki383916444-4k")) {
             out.add(timer("timer98260-gt7pro-510", "Timer 独立实现 · realme GT7 Pro 15.0.0.510 profile"));
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列）", row));
