@@ -27,10 +27,10 @@
   "ts_off_comm": 2328,
   "c_off_h": 512,
   "c_off_p": 640,
-  "c_off_d": 768,
+  "c_off_d": 800,
   "c_off_e": 2400,
   "c_off_scratch": 2560,
-  "c_off_fake": 3002,
+  "c_off_fake": 3000,
   "input_dev_size": 1600,
   "input_handle_size": 88,
   "cap_last_cap": 40,
@@ -75,7 +75,7 @@
   "selinux_initialized_off": 1,
   "selinux_restore_value": 256,
   "spray_pairs": 24,
-  "spray_len": 1584,
+  "spray_len": 1664,
   "spray_count": 4096,
   "spray_spread_ms": 300,
   "spray_burst_min": 512,
@@ -103,6 +103,5 @@
   "ksu_ksu_bin_dir": "/data/adb/ksu/bin",
   "ksu_modules_dir": "/data/adb/modules",
   "ksu_lib_subpath": "lib/arm64/libksud.so",
-  "ksu_lib_subpath_v8a": "lib/arm64-v8a/libksud.so",
-  "uhid_rd_data_off": 48
+  "ksu_lib_subpath_v8a": "lib/arm64-v8a/libksud.so"
 }
