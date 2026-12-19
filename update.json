@@ -1,12 +1,12 @@
 {
-  "versionCode": 130,
-  "versionName": "2.29-multi",
-  "notes": "# 2.29-multi\n\n- 移除 App 内置的 libksud.so（约 6.7MB）及 Timer 中对该内置文件的回退引用。\n- Timer 仍优先使用当前已安装管理器 APK 自带的 lib/arm64/libksud.so；\n  实测反馈系统分区未还原时 kernelsu 会开机预加载，恢复完整包后正常，\n  因此不再随 APK 附带 ksud 作为兜底。\n\n本次自动构建\n- 版本：2.29-multi (130)\n- 提交：chore: drop bundled ksud fallback\n- 构建时间：2026-12-19 08:32 (UTC+8)",
+  "versionCode": 131,
+  "versionName": "2.30-multi",
+  "notes": "# 2.30-multi\n\n- 新增真我 GT Neo6 16.0.5.1310 适配：\n  内核 6.1.157-android14-11-o-gb97151f644be。\n- 新增 Timer profile（timer_site 0xffffffc00842aa28、copy_process 0x4e984）。\n- 6.1 旧 kallsyms 下 99491 标定不可用，因此只提供 Timer 链。\n\n本次自动构建\n- 版本：2.30-multi (131)\n- 提交：feat: add realme GT Neo6 16.0.5.1310 timer profile\n- 构建时间：2026-12-19 09:23 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.29-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.30-multi/Oplus-Multi-Root.apk"
   ]
 }
