@@ -1,12 +1,12 @@
 {
-  "versionCode": 142,
-  "versionName": "2.41-multi",
-  "notes": "# 2.41-multi\n\n- OPPO A6x 5G 99491 选项增加 CVE99491_ORACLE_ONLY=1，仅执行到 oracle hit，\n  用于确认重启是否发生在随后的 pad trigger。\n- 移除 A6x 的 CVE-2026-98260 Timer 选项（首次 fake_cred plant 会触发 WARN\n  并在该内核重启），仅保留 99491。\n\n本次自动构建\n- 版本：2.41-multi (142)\n- 提交：test: A6x oracle-only and hide timer\n- 构建时间：2026-12-19 17:26 (UTC+8)",
+  "versionCode": 143,
+  "versionName": "2.42-multi",
+  "notes": "# 2.42-multi\n\n- 新增 OPPO Find X6 Pro 16.0.5.1301 适配：\n  内核 5.15.197-android13-8-o-01215-gebb3f44fc108。\n- 新增 Timer profile（timer_site 0xffffffc008a121c8、copy_process 0xf3a54）。\n- 5.15 旧内核只提供 Timer 链。\n\n本次自动构建\n- 版本：2.42-multi (143)\n- 提交：feat: add Find X6 Pro 16.0.5.1301 timer profile\n- 构建时间：2026-12-19 17:38 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.41-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.42-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.41-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.41-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.41-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.42-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.42-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.42-multi/Oplus-Multi-Root.apk"
   ]
 }
