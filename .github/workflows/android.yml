@@ -76,7 +76,11 @@ jobs:
           existing_notes = ''
           try:
               old_manifest = json.load(open('update.json', encoding='utf-8'))
-              existing_notes = str(old_manifest.get('notes', '')).strip()
+              # Each release notes must contain only this version.  Carry notes
+              # forward only when update.json was pre-seeded for this exact
+              # version; never append an older release's changelog block.
+              if str(old_manifest.get('versionName', '')) == version_name:
+                  existing_notes = str(old_manifest.get('notes', '')).strip()
           except Exception:
               pass
           # update.json is the single source of truth for release notes.  Strip
