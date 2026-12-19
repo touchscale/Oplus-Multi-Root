@@ -1,4 +1,4 @@
-# 2.37-multi
+# 2.38-multi
 
 - 99491 real_cred 引擎改为显式无缓冲：
   - 新增 libk99491real.so（由 real_cred 源码重新编译，main 开头即
