@@ -1,12 +1,12 @@
 {
-  "versionCode": 145,
-  "versionName": "2.44-multi",
-  "notes": "# 2.44-multi\n\n- 运行日志区域按钮改为“导出日志”。\n- 删除“复制”按钮及 copyDiagnostics 方法，更新相关提示文案。\n\n本次自动构建\n- 版本：2.44-multi (145)\n- 提交：ui: rename export and remove copy button\n- 构建时间：2026-12-19 19:51 (UTC+8)",
+  "versionCode": 146,
+  "versionName": "2.45-multi",
+  "notes": "# 2.45-multi\n\n- 新增实验性 CVE-2026-43499 GhostLock 4.9 引擎，支持 OPPO Reno PCAM00 `4.9.227-perf+` 的 4.9 profile。\n- 合入 GhostLock 4.9 原生引擎 `libghostlock49.so` 与 `profile_pcam00_4.9.227.priv1`。\n- 该选项标记为“实验”，尚未完成真机验证；请仅在已备份且可恢复的设备上测试。\n- 运行日志导出增加 GhostLock 4.9 日志文件。\n\n# 2.44-multi\n\n- 运行日志区域按钮改为“导出日志”。\n- 删除“复制”按钮及 copyDiagnostics 方法，更新相关提示文案。\n\n本次自动构建\n- 版本：2.45-multi (146)\n- 提交：release: add experimental GhostLock 4.9 engine for OPPO Reno PCAM00\n- 构建时间：2026-12-19 20:55 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.45-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.44-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.45-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.45-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.45-multi/Oplus-Multi-Root.apk"
   ]
 }
