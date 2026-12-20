@@ -1,12 +1,12 @@
 {
   "versionCode": 149,
   "versionName": "2.48-multi",
-  "notes": "# 2.48-multi\n\n- 新增一加 Ace 5 竞速版（6.1.134-android14-11-o-ge00e8c16c614，16.0.5.701）CVE-2026-99491 标定 profile。\n- 新增一加 Ace 5 竞速版 CVE-2026-98260 Timer profile。\n",
+  "notes": "# 2.48-multi\n\n- 新增一加 Ace 5 竞速版（6.1.134-android14-11-o-ge00e8c16c614，16.0.5.701）CVE-2026-99491 标定 profile。\n- 新增一加 Ace 5 竞速版 CVE-2026-98260 Timer profile。\n\n本次自动构建\n- 版本：2.48-multi (149)\n- 提交：feat: add 99491 and 98260 profiles for OnePlus Ace 5 speed edition\n- 构建时间：2026-12-20 10:12 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.47-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.47-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.47-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.47-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk"
   ]
 }
