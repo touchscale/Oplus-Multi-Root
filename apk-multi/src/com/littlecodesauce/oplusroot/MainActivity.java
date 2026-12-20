@@ -182,6 +182,8 @@ public class MainActivity extends Activity {
             {"6.18.21-android17-5-g5489049a8442-ab16881216-4k", "libk61821r.so", "--mode=real_cred", ""},
             {"6.18.21-android17-5-o-g2e4dc058def9-4k", "libk99491real.so", "--mode=real_cred", ""},
             {"6.18.21-android17-5-o-g22682f37bda8-4k", "libk99491real.so", "--mode=real_cred", ""},
+            // realme V70 17.0.1.100
+            {"6.18.21-android17-5-o-gc3fe2bc1b709-4k", "libtimer98260.so", "timer", ""},
     };
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -1499,6 +1501,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-findn5", "CVE-2026-99491",
                     "Find N5 6.6.118 标定 profile", "uhidroot",
                     "profile_findn5_gcfe96.json", "", ""));
+        } else if (rel.equals("6.18.21-android17-5-o-gc3fe2bc1b709-4k")) {
+            out.add(new Option("cve99491-realme-v70", "CVE-2026-99491",
+                    "realme V70 17.0.1.100 标定 profile", "uhidroot",
+                    "profile_realme_v70_gc3fe2bc1b709.json", "", ""));
         } else if (rel.equals("6.18.21-android17-5-g7fcbffcad3e1-ab16353812-4k")
                 || rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
             out.add(new Option("cve99491-61821", "CVE-2026-99491",
@@ -1585,6 +1591,8 @@ public class MainActivity extends Activity {
                     "libk61269.so", "run", ""));
             out.add(timer("timer98260-gb1d",
                     "Timer 独立实现 · CPH2841 gb1d profile"));
+        } else if (rel.equals("6.18.21-android17-5-o-gc3fe2bc1b709-4k")) {
+            out.add(timer("timer98260-realme-v70", "Timer 独立实现 · realme V70 17.0.1.100 profile"));
         } else if (rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")) {
             out.add(timer("timer98260-g548", "Timer 独立实现 · OnePlus 16 / Find X10 Pro Max profile"));
         } else if (rel.equals("6.18.21-android17-5-o-g2e4dc058def9-4k")) {
