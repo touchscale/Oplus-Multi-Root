@@ -1,12 +1,12 @@
 {
   "versionCode": 150,
   "versionName": "2.49-multi",
-  "notes": "# 2.49-multi\n\n- 新增 realme V70（6.18.21-android17-5-o-gc3fe2bc1b709-4k，17.0.1.100）CVE-2026-99491 标定 profile。\n- 新增 realme V70 CVE-2026-98260 Timer profile。\n",
+  "notes": "# 2.49-multi\n\n- 新增 realme V70（6.18.21-android17-5-o-gc3fe2bc1b709-4k，17.0.1.100）CVE-2026-99491 标定 profile。\n- 新增 realme V70 CVE-2026-98260 Timer profile。\n\n本次自动构建\n- 版本：2.49-multi (150)\n- 提交：feat: add 99491 and 98260 profiles for realme V70\n- 构建时间：2026-12-20 10:52 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.49-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.48-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.49-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.49-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.49-multi/Oplus-Multi-Root.apk"
   ]
 }
