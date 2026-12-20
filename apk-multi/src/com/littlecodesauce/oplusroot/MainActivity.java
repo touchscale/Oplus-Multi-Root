@@ -259,9 +259,11 @@ public class MainActivity extends Activity {
         String lastResult = prefs.getString("last_result", "");
         String lastId = prefs.getString("last_exploit", "");
         String nowBoot = readBootId();
+        boolean keepCphOnPmb110 = lastId.equals("cve99491-gb1d")
+                && (Build.MODEL.contains("PMB110") || Build.MODEL.contains("OP64D7L1"));
         if (!nowBoot.isEmpty() && !nowBoot.equals(lastBoot)
                 && ("fail".equals(lastResult) || "started".equals(lastResult))
-                && options.size() > 1) {
+                && options.size() > 1 && !keepCphOnPmb110) {
             for (int i = 0; i < options.size(); i++) {
                 if (options.get(i).available && !options.get(i).id.equals(lastId)) {
                     selectedOption = i;
@@ -1585,10 +1587,15 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-g5fd",
                     "Timer 独立实现 · Find X9 Pro 301 / OnePlus Turbo 7 306 g5fd profile"));
         } else if (rel.equals("6.12.69-android16-6-gb1d12d482d76-ab16966461-4k")) {
-            // The 6.12.69 runner also carries the gb1d 98260 profile.
-            out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
-                    "Shark-en 6.12.69 原生链", "shark",
-                    "libk61269.so", "run", ""));
+            boolean pmb110 = Build.MODEL.contains("PMB110") || Build.MODEL.contains("OP64D7L1");
+            if (!pmb110) {
+                // Shark K61269 is verified on CPH2841/PMA110 but its fake-cred
+                // stage is unstable on PMB110 post-OTA builds; keep it for
+                // the original devices only.
+                out.add(new Option("shark98260-gb1d", "CVE-2026-98260 · Shark",
+                        "Shark-en 6.12.69 原生链", "shark",
+                        "libk61269.so", "run", ""));
+            }
             out.add(timer("timer98260-gb1d",
                     "Timer 独立实现 · CPH2841 gb1d profile"));
         } else if (rel.equals("6.18.21-android17-5-o-gc3fe2bc1b709-4k")) {
