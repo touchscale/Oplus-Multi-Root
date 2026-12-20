@@ -1,12 +1,12 @@
 {
   "versionCode": 152,
   "versionName": "2.51-multi",
-  "notes": "# 2.51-multi\n\n- 修复 98260 Timer 在 realme V70（6.18.21-gc3fe2bc1b709）上的 cred 分配识别：新增 prepare_creds 分配点（cred_site_low21）。\n- 修复 98260 Timer 的 tracefs 事件 ID fallback，拒绝异常 page_free ID。\n",
+  "notes": "# 2.51-multi\n\n- 修复 98260 Timer 在 realme V70（6.18.21-gc3fe2bc1b709）上的 cred 分配识别：新增 prepare_creds 分配点（cred_site_low21）。\n- 修复 98260 Timer 的 tracefs 事件 ID fallback，拒绝异常 page_free ID。\n\n本次自动构建\n- 版本：2.51-multi (152)\n- 提交：fix: repair realme V70 timer credential allocation lookup\n- 构建时间：2026-12-20 13:31 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.50-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.50-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.50-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.50-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk"
   ]
 }
