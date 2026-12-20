@@ -1,12 +1,12 @@
 {
   "versionCode": 153,
   "versionName": "2.52-multi",
-  "notes": "# 2.52-multi\n\n- 修正 realme V70 的 cred_site_low21：应由 BL 地址 0x13318c 改为返回地址 0x133190，修复 98260 Timer cred leak（recs=0）。\n",
+  "notes": "# 2.52-multi\n\n- 修正 realme V70 的 cred_site_low21：应由 BL 地址 0x13318c 改为返回地址 0x133190，修复 98260 Timer cred leak（recs=0）。\n\n本次自动构建\n- 版本：2.52-multi (153)\n- 提交：fix: correct realme V70 cred call-site address\n- 构建时间：2026-12-20 13:54 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.52-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.51-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.52-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.52-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.52-multi/Oplus-Multi-Root.apk"
   ]
 }
