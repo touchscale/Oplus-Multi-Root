@@ -125,6 +125,8 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-gfa18a61ca1b1", "libtimer98260.so", "timer", ""},
             // OnePlus Ace 5 (PKG110) ColorOS 17.0.1.200
             {"6.1.157-android14-11-o-gdc612721d560", "libtimer98260.so", "timer", ""},
+            // OnePlus Ace 5 竞速版 16.0.5.701
+            {"6.1.134-android14-11-o-ge00e8c16c614", "libtimer98260.so", "timer", ""},
             // realme GT5 Pro ColorOS 17.0.0.120 (98260 Timer only)
             {"6.1.157-android14-11-o-gdb34703cc893", "libtimer98260.so", "timer", ""},
             // OnePlus Ace5 Race 17.0.x.101 (6.1.157 ga05da223fb30)
@@ -1461,6 +1463,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gtneo6-1310", "CVE-2026-99491",
                     "真我 GT Neo6 16.0.5.1310 标定 profile", "uhidroot",
                     "profile_gtneo6_gb97151f644be.json", "", ""));
+        } else if (rel.equals("6.1.134-android14-11-o-ge00e8c16c614")) {
+            out.add(new Option("cve99491-ace5-speed", "CVE-2026-99491",
+                    "一加 Ace 5 竞速版 16.0.5.701 标定 profile", "uhidroot",
+                    "profile_ace5_speed_ge00e8c16c614.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gdc612721d560")) {
             out.add(new Option("cve99491-ace5-pkg110", "CVE-2026-99491",
                     "一加 Ace 5（PKG110）17.0.1.200 标定 profile", "uhidroot",
@@ -1521,6 +1527,8 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
             out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
             out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
+        } else if (rel.equals("6.1.134-android14-11-o-ge00e8c16c614")) {
+            out.add(timer("timer98260-ace5-speed", "Timer 独立实现 · 一加 Ace 5 竞速版 16.0.5.701 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gdc612721d560")) {
             out.add(timer("timer98260-ace5-pkg110", "Timer 独立实现 · 一加 Ace 5（PKG110）17.0.1.200 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01214-gbee5b6ef6244")) {
