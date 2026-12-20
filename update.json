@@ -1,7 +1,7 @@
 {
-  "versionCode": 151,
-  "versionName": "2.50-multi",
-  "notes": "# 2.50-multi\n\n- 修复 98260 Timer 的 tracefs 事件 ID fallback，拒绝异常 page_free ID，恢复 task/cred 记录解析。\n- PMB110 上 98260 隐藏不稳定的 Shark K61269 选项，改用修复后的 Timer。\n- PMB110 的 99491 CPH2841 链重启后不再自动切换到 Shark；保留已验证的 CPH 路线，避免重复触发导致 panic。\n\n本次自动构建\n- 版本：2.50-multi (151)\n- 提交：fix: repair Timer trace ids and PMB110 exploit routing\n- 构建时间：2026-12-20 11:37 (UTC+8)",
+  "versionCode": 152,
+  "versionName": "2.51-multi",
+  "notes": "# 2.51-multi\n\n- 修复 98260 Timer 在 realme V70（6.18.21-gc3fe2bc1b709）上的 cred 分配识别：新增 prepare_creds 分配点（cred_site_low21）。\n- 修复 98260 Timer 的 tracefs 事件 ID fallback，拒绝异常 page_free ID。\n",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
   "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.50-multi/Oplus-Multi-Root.apk",
   "mirrors": [
