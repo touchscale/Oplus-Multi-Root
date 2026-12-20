@@ -1,7 +1,7 @@
 {
-  "versionCode": 148,
-  "versionName": "2.47-multi",
-  "notes": "# 2.47-multi\n\n- 更新日志统一恢复为 update.json 的 notes 字段，移除 RELEASE_NOTES.md。\n- 后续发布直接从 update.json 读取更新日志，不再依赖额外说明文件。\n\n本次自动构建\n- 版本：2.47-multi (148)\n- 提交：fix: use update.json as single release-notes source\n- 构建时间：2026-12-19 21:16 (UTC+8)",
+  "versionCode": 149,
+  "versionName": "2.48-multi",
+  "notes": "# 2.48-multi\n\n- 新增一加 Ace 5 竞速版（6.1.134-android14-11-o-ge00e8c16c614，16.0.5.701）CVE-2026-99491 标定 profile。\n- 新增一加 Ace 5 竞速版 CVE-2026-98260 Timer profile。\n",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
   "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.47-multi/Oplus-Multi-Root.apk",
   "mirrors": [
