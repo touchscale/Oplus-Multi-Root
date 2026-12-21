@@ -1,12 +1,12 @@
 {
-  "versionCode": 177,
-  "versionName": "2.55-multi",
-  "notes": "# 2.55-multi\n\n- 新增机型适配（内核 build 与已有 profile 相同，直接复用）：\n  - 真我 GT7 17.0.2.300、OPPO Reno16 17.0.2.300 — 6.6.118 `gec30016c2cfd` → CVE-2026-99491 + 98260 Timer。\n  - OPPO Find X6 Pro 17.0.1.201 — 5.15.197 `g5db9a745ae6b` → 98260 Timer。\n- 选项描述同步补充机型名与版本号。\n\n本次自动构建\n- 版本：2.55-multi (177)\n- 提交：feat: adapt realme GT7 / OPPO Reno16 17.0.2.300 and Find X6 Pro 17.0.1.201\n- 构建时间：2026-12-21 16:21 (UTC+8)",
+  "versionCode": 194,
+  "versionName": "2.56-multi",
+  "notes": "# 2.56-multi\n\n- 新增底部 Tab 栏（提权 / 关于），提权页仍为首页；样式按 COUI 17 FloatingNavigationBar 规范（56dp 悬浮胶囊、24dp 图标 + 10dp 标签、底部渐隐）。\n- 新增「关于」页面：应用图标与版本号、作者与致谢（点击跳转酷安主页）、加入交流群（点击加入 QQ 群）、免责声明、使用方法、在 GitHub 查看源码。\n- 使用方法页按实际交互编写（无线调试在通知栏回复配对码、长按手动填端口、状态芯片文案等），并说明临时 root 无需解锁 BL。\n- Root 管理器新增支持 MilkSU（io.milksu.manager）。\n- 修复测试版检测不到正式版更新：版本名不高于当前时改用 update.json 的 versionCode 判定。",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.55-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.56-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.55-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.55-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.55-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.56-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.56-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.56-multi/Oplus-Multi-Root.apk"
   ]
 }
