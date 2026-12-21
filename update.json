@@ -1,12 +1,12 @@
 {
-  "versionCode": 176,
-  "versionName": "2.54-multi",
-  "notes": "# 2.54-multi\n\n- 修复测试版检测不到正式版更新：更新检查此前只比较版本名（2.53-multi < 2.73-test），导致 2.73-test 等测试版永远显示「已是最新版本」。现在版本名不高于当前时会继续按 update.json 的 versionCode 判定，174 → 175 能正常弹出更新。\n- 蓝奏云不可用的回退提示不再误报。",
+  "versionCode": 175,
+  "versionName": "2.53-multi",
+  "notes": "本次自动构建\n- 版本：2.53-multi (175)\n- 提交：release: seed update.json for 2.54-multi\n- 构建时间：2026-12-21 15:50 (UTC+8)",
   "lanzou": "https://wwavo.lanzouq.com/b00g4qq8eb",
-  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.54-multi/Oplus-Multi-Root.apk",
+  "apk": "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.53-multi/Oplus-Multi-Root.apk",
   "mirrors": [
-    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.54-multi/Oplus-Multi-Root.apk",
-    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.54-multi/Oplus-Multi-Root.apk",
-    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.54-multi/Oplus-Multi-Root.apk"
+    "https://gh.dpik.top/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.53-multi/Oplus-Multi-Root.apk",
+    "https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.53-multi/Oplus-Multi-Root.apk",
+    "https://gh-proxy.com/https://github.com/touchscale/Oplus-Multi-Root/releases/download/v2.53-multi/Oplus-Multi-Root.apk"
   ]
 }
