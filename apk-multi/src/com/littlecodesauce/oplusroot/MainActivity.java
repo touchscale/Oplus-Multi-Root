@@ -2466,17 +2466,22 @@ public class MainActivity extends Activity {
                 }
                 if (lan != null) {
                     final String finalLan = lan;
+                    /* 版本名大小并不代表 versionCode：测试版 2.73-test(174)
+                     * 比正式版 2.53-multi(175) 的版本名大，却更旧。
+                     * 只有蓝奏云版本名更高时才直接弹更新；否则继续走
+                     * update.json 的 versionCode 判定。 */
+                    boolean lanNewer = compareVersionNames(finalLan, curName) > 0;
                     JSONObject meta = null;
-                    if (compareVersionNames(finalLan, curName) > 0) {
+                    if (lanNewer) {
                         meta = fetchUpdateMetaForVersion(finalLan);
                     }
                     final JSONObject finalMeta = meta;
-                    ui.post(new Runnable() {
-                        @Override public void run() {
-                            updateChecking = false;
-                            updateBtn.setText("检查更新");
-                            if (!silent) append("[update] 蓝奏云最新版本: " + finalLan);
-                            if (compareVersionNames(finalLan, curName) > 0) {
+                    if (lanNewer) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                updateChecking = false;
+                                updateBtn.setText("检查更新");
+                                if (!silent) append("[update] 蓝奏云最新版本: " + finalLan);
                                 try {
                                     JSONObject j = new JSONObject();
                                     j.put("versionName", finalLan);
@@ -2491,16 +2496,14 @@ public class MainActivity extends Activity {
                                     }
                                     showUpdateDialog(j);
                                 } catch (Throwable ignored) {}
-                            } else if (!silent) {
-                                append("[update] 当前已是最新版本: " + finalLan
-                                        + " (" + current + ")");
-                                toastOnUi("当前已是最新版本");
                             }
-                        }
-                    });
-                    return;
+                        });
+                        return;
+                    }
+                    if (!silent) append("[update] 蓝奏云最新版本: " + finalLan
+                            + "，版本名不高于当前 " + curName + "，改用 versionCode 判定");
                 }
-                if (!silent) {
+                if (lan == null && !silent) {
                     append("[update] 蓝奏云不可用，回退 update.json: "
                             + (lanErr != null ? lanErr : "文件夹中没有 Oplus Root_*.apk"));
                 }
