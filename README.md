@@ -91,6 +91,7 @@ gh-proxy.com。
 - **CVE-2026-99491**（WACOM / uhidroot 链）
   - `6.12.69`：g5fd、g242、gb1d 等
   - `6.6.118`：ge10635625ae9、gec30016c2cfd、gcfe96e1b603c、g93e223c276e7 等
+    （g93e223c276e7 = 一加 13 16.0.9.400~10.500 / OPPO Find X8 Ultra 16.0.9.401）
   - `6.1.157`：gfa18a61ca1b1、gdb34703cc893（uhidroot 标定）
   - `6.18.21`：g7fcbff、g5489049a8442
 - **CVE-2026-98260**

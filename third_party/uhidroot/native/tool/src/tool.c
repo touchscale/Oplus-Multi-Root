@@ -5140,6 +5140,18 @@ static int run_real_cred(struct anchor *a, unsigned long long base,
          * in step 10 (log ends at "swap N") or in 10b (log ends here). */
         PLOG("step10 done\n");
 
+        /* Locked-boot vendor guard (oplus_secure_guard_new): its root_check
+         * fires on uid 0 and the userspace side shows the security warning
+         * and reboots.  real_cred is valid again here, so this is the first
+         * safe place to unload it -- long before late-load.sh does. */
+        {
+            long dr = syscall(__NR_delete_module, "oplus_secure_guard_new",
+                              O_NONBLOCK);
+
+            PLOG("early guard rmmod rc=%ld errno=%d left=%d\n", dr, errno,
+                 access("/sys/module/oplus_secure_guard_new", F_OK) == 0);
+        }
+
         /* 10b. Make cred == real_cred.  A record at real_cred-2 writes
          * fake[0..5] over real_cred[0..5] and drops its type word
          * (0x0016) on ptracer_cred[6..7], which is unused while the task
