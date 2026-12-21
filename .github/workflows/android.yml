@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   build:
+    # 仅 PUT update.json 的 seed 提交不触发构建：否则会用旧的 manifest 版本
+    # 重新发布上一个 release，把它的更新说明覆盖成本次提交信息。
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, 'seed update.json') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
