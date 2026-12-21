@@ -1514,7 +1514,7 @@ public class MainActivity extends Activity {
                     "profile_gt8pro_g242e1a07f878.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
             out.add(new Option("cve99491-ec300", "CVE-2026-99491",
-                    "Find X10 E / Reno17 Pro / Find X8s 系列 6.6.118 标定 profile", "uhidroot",
+                    "Find X10 E / Reno17 Pro / Find X8s 系列 / 真我 GT7 / OPPO Reno16 6.6.118 标定 profile", "uhidroot",
                     "profile_ec300_gec30016c2cfd.json", "", ""));
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(new Option("cve99491-findn5", "CVE-2026-99491",
@@ -1608,7 +1608,7 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.118-android15-8-g443a198f58bf-ab16467009-4k")) {
             out.add(timer("timer98260-findx8-300", "Timer 独立实现 · OPPO Find X8 / X8 Pro 17.0.2.300/301 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01222-g5db9a745ae6b")) {
-            out.add(timer("timer98260-findx6pro-701", "Timer 独立实现 · OPPO Find X6 Pro / OnePlus 11 17.0.1.200 profile"));
+            out.add(timer("timer98260-findx6pro-701", "Timer 独立实现 · OPPO Find X6 Pro / OnePlus 11 17.0.1.200/201 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-ge6333e77a9d9")) {
             out.add(timer("timer98260-findx6-701", "Timer 独立实现 · OPPO Find X6 17.0.1.200 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01215-gebb3f44fc108")) {
@@ -1619,7 +1619,7 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k")) {
             out.add(timer("timer98260-findn5", "Timer 独立实现 · Find N5 profile"));
         } else if (rel.equals("6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k")) {
-            out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro / Find X8s 系列 profile"));
+            out.add(timer("timer98260-ec300", "Timer 独立实现 · Find X10 E / Reno17 Pro / Find X8s 系列 / 真我 GT7 / OPPO Reno16 profile"));
         } else if (rel.equals("6.12.69-android16-6-g5fd39602326e-ab16372235-4k")) {
             out.add(timer("timer98260-g5fd",
                     "Timer 独立实现 · Find X9 Pro 301 / OnePlus Turbo 7 306 g5fd profile"));
