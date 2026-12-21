@@ -150,7 +150,7 @@ for d in /data/app/*/"$MGR_PKG" /data/app/*/"$MGR_PKG"-* \
                 [ -f "$f" ] || continue
                 _v=$("$f" --version 2>&1 | head -n 1)
                 case "$_v" in
-                    *ksud*|*KernelSU*|*KernelSU*|*SukiSU*|*sukisu*|*ReSukiSU*)
+                    *ksud*|*KernelSU*|*KernelSU*|*SukiSU*|*sukisu*|*ReSukiSU*|*MilkSU*|*milksu*)
                         KSUD_SRC="$f"; break 2 ;;
                 esac
             done

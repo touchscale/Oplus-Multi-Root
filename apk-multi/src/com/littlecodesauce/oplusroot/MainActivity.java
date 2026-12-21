@@ -43,6 +43,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -98,7 +99,8 @@ public class MainActivity extends Activity {
             {"sukisu", "com.sukisu.ultra", "SukiSU Ultra"},
             {"yukisu", "org.rouyashiki.yukisu", "YukiSU"},
             {"nova", "com.sukisu.nova", "SukiSU Nova"},
-            {"finasu", "me.yuki.fina", "FinaSU"}
+            {"finasu", "me.yuki.fina", "FinaSU"},
+            {"milksu", "io.milksu.manager", "MilkSU"}
     };
 
     /* Colors */
@@ -106,6 +108,9 @@ public class MainActivity extends Activity {
     private static final int BG1 = 0xFF0B1C2D;
     private static final int CARD = 0xEE0F2031;
     private static final int CARD_STROKE = 0xFF1E3A52;
+    private static final String REPO_URL = "https://github.com/touchscale/Oplus-Multi-Root";
+    private static final String AUTHOR_URL = "https://www.coolapk.com/u/17782616";
+    private static final String QQ_GROUP_URL = "https://qun.qq.com/universal-share/share?ac=1&authKey=5zqzvzMIhafGRZCdtEY0BrIq33Cf%2BlLeY%2F6BmEGjITuFpRCdB3niWi2jT9K32QbD&busi_data=eyJncm91cENvZGUiOiI3MTMxMDQwMjYiLCJ0b2tlbiI6InNtd0o0RVQ0MDZBSHhoSldWNjkrVWhYL3dpVkN5Y1dpaVNqOS9qc3k4bDgycllVeEtUZmJrN0M2VEJ4aDZSQ0kiLCJ1aW4iOiI4NjM1MTY5NTgifQ%3D%3D&data=qt1QIrcvr7dyw3wLJ5X0qxQuV_t0LQtFM1WIekHhmM6LIDxucYRoBVAZdKQ44Huj2Lp3Zorh_vYZ4sv62rAJGw&svctype=4&tempid=h5_group_info";
     private static final int TEXT = 0xFFEAF4FF;
     private static final int MUTED = 0xFF8FA9BF;
     private static final int ACCENT = 0xFF5EEAD4;
@@ -192,6 +197,9 @@ public class MainActivity extends Activity {
 
     private TextView logView, kernelText, engineText;
     private ScrollView logScroll;
+    private View homePage, aboutPage, disclaimerPage, usagePage;
+    private FrameLayout pageHost;
+    private LinearLayout tabHome, tabAbout, tabBar;
     private ProgressBar busy;
     private TextView statusChip, shizukuChip, managerChip;
     private Button runBtn, checkBtn, permBtn;
@@ -273,7 +281,8 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        setContentView(buildUi());
+        homePage = buildUi();
+        setContentView(buildRoot());
 
         try {
             rikka.shizuku.Shizuku.addRequestPermissionResultListener(permListener);
@@ -413,7 +422,7 @@ public class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(18), dp(20) + systemBars()[0], dp(18),
-                dp(26) + systemBars()[1]);
+                dp(104) + systemBars()[1]);
         root.addView(content, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
@@ -720,6 +729,519 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         flp.topMargin = dp(18);
+        content.addView(footer, flp);
+
+        return root;
+    }
+
+    /* ---------------- bottom tab bar + about page ---------------- */
+
+    /* 底部导航：按 COUI 17 FloatingNavigationBar 规范（56dp 悬浮胶囊、
+     * 24dp 图标 + 10dp 标签、项目 48dp 高 / 最大 70dp 宽 / 间距 8dp、
+     * 胶囊内边距 12dp、胶囊外最小边距 16dp），配色沿用本 App 主题。 */
+    private View buildRoot() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{BG0, BG1, 0xFF081521}));
+        pageHost = new FrameLayout(this);
+        root.addView(pageHost, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        View scrim = new View(this);
+        scrim.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xF2081521, 0x00081521}));
+        FrameLayout.LayoutParams scLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, dp(118), Gravity.BOTTOM);
+        root.addView(scrim, scLp);
+
+        tabBar = new LinearLayout(this);
+        tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        tabBar.setGravity(Gravity.CENTER_VERTICAL);
+        tabBar.setBackground(roundedStroke(0xF20C1F30, 28, 0xFF1E3A52));
+        tabBar.setPadding(dp(12), 0, dp(12), 0);
+        tabHome = buildTabItem("提权", 0);
+        tabAbout = buildTabItem("关于", 1);
+        tabBar.addView(tabHome, new LinearLayout.LayoutParams(dp(70), dp(48)));
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(70), dp(48));
+        alp.leftMargin = dp(8);
+        tabBar.addView(tabAbout, alp);
+
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, dp(56),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        blp.bottomMargin = dp(16) + systemBars()[1];
+        root.addView(tabBar, blp);
+        selectTab(0);
+        return root;
+    }
+
+    private LinearLayout buildTabItem(final String text, final int kind) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+        TabIconView icon = new TabIconView(this, kind);
+        item.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView lbl = label(text, 10f, MUTED);
+        lbl.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(10));
+        lbl.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(2);
+        item.addView(lbl, lp);
+        item.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { selectTab(kind); }
+        });
+        return item;
+    }
+
+    private void styleTab(LinearLayout item, boolean on) {
+        if (item == null) return;
+        /* 选中态只变颜色（参考图），不再画胶囊底。 */
+        for (int i = 0; i < item.getChildCount(); i++) {
+            View c = item.getChildAt(i);
+            if (c instanceof TabIconView) ((TabIconView) c).setTint(on ? ACCENT : MUTED);
+            else if (c instanceof TextView) ((TextView) c).setTextColor(on ? ACCENT : MUTED);
+        }
+    }
+
+    private void selectTab(int idx) {
+        if (pageHost == null) return;
+        if (idx == 1 && aboutPage == null) aboutPage = buildAbout();
+        pageHost.removeAllViews();
+        View v = idx == 0 ? homePage : aboutPage;
+        pageHost.addView(v, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        styleTab(tabHome, idx == 0);
+        styleTab(tabAbout, idx == 1);
+    }
+
+    private void openDisclaimer() {
+        if (pageHost == null) return;
+        if (disclaimerPage == null) disclaimerPage = buildDisclaimer();
+        pageHost.removeAllViews();
+        pageHost.addView(disclaimerPage, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private View buildDisclaimer() {
+        ScrollView root = new ScrollView(this);
+        root.setFillViewport(true);
+        root.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{BG0, BG1, 0xFF081521}));
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(22) + systemBars()[0], dp(18), dp(104));
+        root.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back = label("\u2190", 21f, TEXT);
+        back.setPadding(dp(2), dp(2), dp(10), dp(2));
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { selectTab(1); }
+        });
+        head.addView(back);
+        TextView dtitle = label("免责声明", 20f, TEXT);
+        dtitle.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        head.addView(dtitle);
+        content.addView(head);
+
+        LinearLayout c1 = new LinearLayout(this);
+        c1.setOrientation(LinearLayout.VERTICAL);
+        c1.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        c1.setPadding(dp(16), dp(16), dp(16), dp(16));
+        c1.setElevation(dp(1));
+        LinearLayout.LayoutParams c1lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c1lp.topMargin = dp(16);
+        content.addView(c1, c1lp);
+
+        TextView p1 = label("仅限自有设备的安全研究，禁止用于他人设备或任何商业用途", 13f, TEXT);
+        p1.setLineSpacing(dp(3), 1f);
+        c1.addView(p1);
+        TextView p2 = label("该流程直接读写内核内存，可能触发 kernel panic、丢失未保存数据、重启后无法开机。请先备份，并确认你能承担设备被重启或变砖的后果。因使用本工具造成的一切后果由使用者自行承担", 13f, TEXT);
+        p2.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams p2lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        p2lp.topMargin = dp(14);
+        c1.addView(p2, p2lp);
+
+        LinearLayout c2 = new LinearLayout(this);
+        c2.setOrientation(LinearLayout.VERTICAL);
+        c2.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        c2.setPadding(dp(16), dp(16), dp(16), dp(16));
+        c2.setElevation(dp(1));
+        LinearLayout.LayoutParams c2lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c2lp.topMargin = dp(16);
+        content.addView(c2, c2lp);
+
+        TextView sh = label("软件声明", 15f, TEXT);
+        sh.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        c2.addView(sh);
+        TextView free = label("本软件完全免费", 13f, TEXT);
+        free.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams frlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        frlp.topMargin = dp(12);
+        c2.addView(free, frlp);
+        TextView p3 = label("禁止用于任何违法违规用途 —— 包括但不限于：未经同意操作他人设备、绕过他人设备的访问控制、破解或篡改第三方服务、批量控制设备刷量、欺诈或其他不当获利。所操作的设备必须归你所有，或已得到所有者明确授权", 13f, TEXT);
+        p3.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams p3lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        p3lp.topMargin = dp(12);
+        c2.addView(p3, p3lp);
+
+        return root;
+    }
+
+    private void openUsage() {
+        if (pageHost == null) return;
+        if (usagePage == null) usagePage = buildUsage();
+        pageHost.removeAllViews();
+        pageHost.addView(usagePage, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private View buildUsage() {
+        ScrollView root = new ScrollView(this);
+        root.setFillViewport(true);
+        root.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{BG0, BG1, 0xFF081521}));
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(22) + systemBars()[0], dp(18), dp(104));
+        root.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back = label("\u2190", 21f, TEXT);
+        back.setPadding(dp(2), dp(2), dp(10), dp(2));
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { selectTab(1); }
+        });
+        head.addView(back);
+        TextView utitle = label("使用方法", 20f, TEXT);
+        utitle.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        head.addView(utitle);
+        content.addView(head);
+
+        /* 卡片 1：内置无线调试 */
+        LinearLayout c1 = new LinearLayout(this);
+        c1.setOrientation(LinearLayout.VERTICAL);
+        c1.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        c1.setPadding(dp(16), dp(16), dp(16), dp(16));
+        c1.setElevation(dp(1));
+        LinearLayout.LayoutParams c1lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c1lp.topMargin = dp(16);
+        content.addView(c1, c1lp);
+
+        c1.addView(label("内置无线调试", 15f, TEXT));
+
+        String[] steps = new String[]{
+                "① 打开「无线调试」：点应用里的「无线调试」按钮（首次会申请通知 / 附近设备权限），随后自动跳到开发者选项，并在通知栏挂一条「等待配对码」的通知",
+                "② 配对：在开发者选项里打开「无线调试」，点「使用配对码配对设备」；在下拉通知里直接回复弹窗显示的 6 位配对码（点通知上的「输入配对码」）。端口由应用通过 mDNS 自己找，不用手填",
+                "③ 连接：通知变成「配对成功 / 正在连接」，状态芯片显示「无线 ADB 已连接」后，回主界面点「一键提权」",
+                "不想用无线调试就用 Shizuku：点「请求授权」，状态显示「Shizuku 已授权」后同样点「一键提权」，两条通道二选一即可",
+                "想手动填端口：长按「无线调试」按钮，弹出「无线调试（ADB）」对话框，填配对端口、配对码、连接端口后点「配对并连接」（只连已配对过的设备可以点「仅连接」）",
+                "手机重启后无线调试开关会自己关掉，重新打开再连一次就行（多数情况不用重新配对）",
+                "这个流程直接动内核内存。失败后建议先重启手机，也可以直接再次尝试；残留状态可能让连续重试更容易失败或触发内核异常"
+        };
+        for (int i = 0; i < steps.length; i++) {
+            TextView t = label(steps[i], 13f, TEXT);
+            t.setLineSpacing(dp(3), 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = i == 0 ? dp(12) : dp(14);
+            c1.addView(t, lp);
+        }
+
+        /* 卡片 2：其他说明 */
+        LinearLayout c2 = new LinearLayout(this);
+        c2.setOrientation(LinearLayout.VERTICAL);
+        c2.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        c2.setPadding(dp(16), dp(16), dp(16), dp(16));
+        c2.setElevation(dp(1));
+        LinearLayout.LayoutParams c2lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c2lp.topMargin = dp(16);
+        content.addView(c2, c2lp);
+
+        TextView ch = label("其他", 15f, TEXT);
+        ch.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        c2.addView(ch);
+        String[] extra = new String[]{
+                "临时 root 不需要解锁 BL，重启后失效，需要重新执行。",
+                "「运行状态」里能看到当前内核和自动匹配的引擎；「内核漏洞」列表可手动换一条，下方显示「当前选择：…」；「管理器」那一栏可选 KernelSU / APatch 等，默认自动识别。",
+                "点「检查状态」刷新 Shizuku / 无线 ADB 与管理器状态；点「导出日志」保存完整日志；右上角「检查更新」检查新版本。",
+                "「允许同一开机重复执行（高风险）」默认关闭，勾选后可在同一次开机内再次执行，不建议随意开启。"
+        };
+        for (int i = 0; i < extra.length; i++) {
+            TextView t = label(extra[i], 13f, TEXT);
+            t.setLineSpacing(dp(3), 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(12);
+            c2.addView(t, lp);
+        }
+
+        return root;
+    }
+
+    private void openInBrowser(String url) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Throwable t) {
+            toastOnUi("无法打开浏览器");
+        }
+    }
+
+    private View buildAbout() {
+        ScrollView root = new ScrollView(this);
+        root.setFillViewport(true);
+        root.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{BG0, BG1, 0xFF081521}));
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER_HORIZONTAL);
+        content.setPadding(dp(18), dp(36) + systemBars()[0], dp(18), dp(104));
+        root.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
+        BadgeView badge = new BadgeView(this);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(96), dp(96));
+        blp.topMargin = dp(30);
+        content.addView(badge, blp);
+
+        TextView name = label("Oplus Root", 25f, TEXT);
+        name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        nlp.topMargin = dp(16);
+        content.addView(name, nlp);
+
+        String ver = "v?";
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            ver = "v" + pi.versionName;
+        } catch (Throwable ignored) {}
+        TextView verView = label(ver, 12.5f, MUTED);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        vlp.topMargin = dp(6);
+        content.addView(verView, vlp);
+
+        /* ---- 作者与致谢 ---- */
+        TextView authorHead = label("作者与致谢", 11f, MUTED);
+        authorHead.setLetterSpacing(0.12f);
+        LinearLayout.LayoutParams ahlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        ahlp.topMargin = dp(26);
+        content.addView(authorHead, ahlp);
+
+        LinearLayout authorCard = new LinearLayout(this);
+        authorCard.setOrientation(LinearLayout.HORIZONTAL);
+        authorCard.setGravity(Gravity.CENTER_VERTICAL);
+        authorCard.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        authorCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        authorCard.setElevation(dp(1));
+        LinearLayout.LayoutParams aclp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        aclp.topMargin = dp(10);
+        content.addView(authorCard, aclp);
+
+        android.graphics.Bitmap avatarBmp = loadAssetBitmap("author_avatar.jpg");
+        if (avatarBmp != null) {
+            authorCard.addView(new AvatarView(this, avatarBmp),
+                    new LinearLayout.LayoutParams(dp(44), dp(44)));
+        } else {
+            TextView avatar = new TextView(this);
+            avatar.setText("纸");
+            avatar.setTextSize(15f);
+            avatar.setTextColor(0xFFFFFFFF);
+            avatar.setGravity(Gravity.CENTER);
+            avatar.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+            avatar.setBackground(gradient(22, 0xFF0EA5E9, 0xFF14B8A6));
+            authorCard.addView(avatar, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        }
+
+        LinearLayout authorText = new LinearLayout(this);
+        authorText.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams atlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        atlp.leftMargin = dp(12);
+        authorCard.addView(authorText, atlp);
+        authorText.addView(label("纸伞舞枫叶", 15f, TEXT));
+        TextView authorSub = label("开发维护与版本迭代", 11.5f, MUTED);
+        LinearLayout.LayoutParams aslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        aslp.topMargin = dp(3);
+        authorText.addView(authorSub, aslp);
+        authorCard.addView(label("\u203A", 22f, MUTED), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        authorCard.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openInBrowser(AUTHOR_URL); }
+        });
+
+        /* ---- 加入交流群（QQ 群） ---- */
+        LinearLayout qqCard = new LinearLayout(this);
+        qqCard.setOrientation(LinearLayout.HORIZONTAL);
+        qqCard.setGravity(Gravity.CENTER_VERTICAL);
+        qqCard.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        qqCard.setPadding(dp(16), dp(14), dp(14), dp(14));
+        qqCard.setElevation(dp(1));
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        qlp.topMargin = dp(12);
+        content.addView(qqCard, qlp);
+        LinearLayout qqText = new LinearLayout(this);
+        qqText.setOrientation(LinearLayout.VERTICAL);
+        qqCard.addView(qqText, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        qqText.addView(label("加入交流群", 15f, TEXT));
+        TextView qqSub = label("Oplus Root 交流群 · 点击加入 QQ 群聊", 11.5f, MUTED);
+        LinearLayout.LayoutParams qslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        qslp.topMargin = dp(3);
+        qqText.addView(qqSub, qslp);
+        qqCard.addView(label("\u203A", 22f, MUTED), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        qqCard.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openInBrowser(QQ_GROUP_URL); }
+        });
+
+        /* ---- 免责声明 ---- */
+        LinearLayout dscCard = new LinearLayout(this);
+        dscCard.setOrientation(LinearLayout.HORIZONTAL);
+        dscCard.setGravity(Gravity.CENTER_VERTICAL);
+        dscCard.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        dscCard.setPadding(dp(16), dp(14), dp(14), dp(14));
+        dscCard.setElevation(dp(1));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        dlp.topMargin = dp(12);
+        content.addView(dscCard, dlp);
+        LinearLayout dscText = new LinearLayout(this);
+        dscText.setOrientation(LinearLayout.VERTICAL);
+        dscCard.addView(dscText, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        dscText.addView(label("免责声明", 15f, TEXT));
+        TextView dscSub = label("使用前请阅读 · 仅限自有设备", 11.5f, MUTED);
+        LinearLayout.LayoutParams dslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        dslp.topMargin = dp(3);
+        dscText.addView(dscSub, dslp);
+        dscCard.addView(label("\u203A", 22f, MUTED), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        dscCard.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openDisclaimer(); }
+        });
+
+        /* ---- 使用方法 ---- */
+        LinearLayout useCard = new LinearLayout(this);
+        useCard.setOrientation(LinearLayout.HORIZONTAL);
+        useCard.setGravity(Gravity.CENTER_VERTICAL);
+        useCard.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        useCard.setPadding(dp(16), dp(14), dp(14), dp(14));
+        useCard.setElevation(dp(1));
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        ulp.topMargin = dp(12);
+        content.addView(useCard, ulp);
+        LinearLayout useText = new LinearLayout(this);
+        useText.setOrientation(LinearLayout.VERTICAL);
+        useCard.addView(useText, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        useText.addView(label("使用方法", 15f, TEXT));
+        TextView useSub = label("怎么用 · 提权步骤与注意事项", 11.5f, MUTED);
+        LinearLayout.LayoutParams uslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        uslp.topMargin = dp(3);
+        useText.addView(useSub, uslp);
+        useCard.addView(label("\u203A", 22f, MUTED), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        useCard.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openUsage(); }
+        });
+
+        LinearLayout gh = new LinearLayout(this);
+        gh.setOrientation(LinearLayout.HORIZONTAL);
+        gh.setGravity(Gravity.CENTER_VERTICAL);
+        gh.setBackground(roundedStroke(CARD, 18, CARD_STROKE));
+        gh.setPadding(dp(16), dp(14), dp(14), dp(14));
+        gh.setElevation(dp(1));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = dp(14);
+        content.addView(gh, glp);
+
+        LinearLayout ghText = new LinearLayout(this);
+        ghText.setOrientation(LinearLayout.VERTICAL);
+        gh.addView(ghText, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        ghText.addView(label("在 GitHub 查看源码", 15f, TEXT));
+        TextView ghRepo = label("touchscale/Oplus-Multi-Root", 11.5f, MUTED);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(3);
+        ghText.addView(ghRepo, rlp);
+        gh.addView(label("\u203A", 22f, MUTED), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        gh.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openInBrowser(REPO_URL); }
+        });
+
+        TextView footer = label("仅用于自有设备 · 临时 root，重启后失效", 10f, 0xFF5F7C95);
+        footer.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        flp.topMargin = dp(24);
         content.addView(footer, flp);
 
         return root;
@@ -3328,6 +3850,84 @@ public class MainActivity extends Activity {
     }
 
     /** Decorative app badge drawn without resources. */
+    private android.graphics.Bitmap loadAssetBitmap(String name) {
+        java.io.InputStream in = null;
+        try {
+            in = getAssets().open(name);
+            return android.graphics.BitmapFactory.decodeStream(in);
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (in != null) try { in.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    /** 圆形头像。 */
+    private static final class AvatarView extends View {
+        private final android.graphics.Bitmap bmp;
+        private final RectF dst = new RectF();
+        private final android.graphics.Path clip = new android.graphics.Path();
+        private final android.graphics.Rect src = new android.graphics.Rect();
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG
+                | Paint.FILTER_BITMAP_FLAG);
+
+        AvatarView(Activity a, android.graphics.Bitmap b) { super(a); bmp = b; }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            clip.reset();
+            clip.addCircle(w * 0.5f, h * 0.5f, Math.min(w, h) * 0.5f,
+                    android.graphics.Path.Direction.CW);
+            c.save();
+            c.clipPath(clip);
+            dst.set(0, 0, w, h);
+            src.set(0, 0, bmp.getWidth(), bmp.getHeight());
+            c.drawBitmap(bmp, src, dst, p);
+            c.restore();
+        }
+    }
+
+    /** 底部 Tab 图标：0 = 提权（盾牌）· 1 = 关于（信息圈）。 */
+    private static final class TabIconView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int kind;
+        private int tint = 0xFF8FA9BF;
+
+        TabIconView(Activity a, int kind) { super(a); this.kind = kind; }
+
+        void setTint(int c) { tint = c; invalidate(); }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float r = Math.min(w, h) * 0.5f;
+            p.setColor(tint);
+            p.setStyle(Paint.Style.FILL);
+            if (kind == 0) {
+                android.graphics.Path pth = new android.graphics.Path();
+                pth.moveTo(cx, cy - r * 0.94f);
+                pth.lineTo(cx + r * 0.80f, cy - r * 0.56f);
+                pth.lineTo(cx + r * 0.80f, cy + r * 0.10f);
+                pth.cubicTo(cx + r * 0.80f, cy + r * 0.60f, cx + r * 0.34f,
+                        cy + r * 0.92f, cx, cy + r * 0.98f);
+                pth.cubicTo(cx - r * 0.34f, cy + r * 0.92f, cx - r * 0.80f,
+                        cy + r * 0.60f, cx - r * 0.80f, cy + r * 0.10f);
+                pth.lineTo(cx - r * 0.80f, cy - r * 0.56f);
+                pth.close();
+                c.drawPath(pth, p);
+            } else {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1.6f, r * 0.17f));
+                c.drawCircle(cx, cy, r * 0.82f, p);
+                p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx, cy - r * 0.36f, r * 0.13f, p);
+                p.setStrokeWidth(Math.max(1.6f, r * 0.20f));
+                p.setStrokeCap(Paint.Cap.ROUND);
+                c.drawLine(cx, cy - r * 0.06f, cx, cy + r * 0.42f, p);
+            }
+        }
+    }
+
     private static final class BadgeView extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
