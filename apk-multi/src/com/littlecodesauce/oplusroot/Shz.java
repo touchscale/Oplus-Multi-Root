@@ -12,14 +12,40 @@ import rikka.shizuku.Shizuku;
 
 /** Minimal Shizuku shell bridge used by the multi-model runner. */
 public final class Shz {
+    /** 当前活着的 binder：Shizuku 优先，其次 MonetSU 原生通道。 */
+    private static android.os.IBinder liveBinder() {
+        try {
+            android.os.IBinder b = com.monetcarlos.monetsu.MonetSU.getBinder();
+            if (b != null && b.pingBinder()) return b;
+        } catch (Throwable ignored) {}
+        try {
+            android.os.IBinder b = Shizuku.getBinder();
+            if (b != null && b.pingBinder()) return b;
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    /** 走的是哪条通道：MonetSU 原生 / Shizuku。 */
+    public static String channelName() {
+        try { if (com.monetcarlos.monetsu.MonetSU.pingBinder()) return "MonetSU"; }
+        catch (Throwable ignored) {}
+        try { if (Shizuku.pingBinder()) return "Shizuku"; } catch (Throwable ignored) {}
+        return "Shizuku";
+    }
+
+    public static boolean monetPing() {
+        try { return com.monetcarlos.monetsu.MonetSU.pingBinder(); } catch (Throwable t) { return false; }
+    }
+
     public static boolean pingOK() {
-        try { return Shizuku.pingBinder(); } catch (Throwable t) { return false; }
+        try { return liveBinder() != null; } catch (Throwable t) { return false; }
     }
 
     public static boolean permGranted() {
         try {
-            if (!Shizuku.pingBinder()) return false;
-            IShizukuService s = IShizukuService.Stub.asInterface(Shizuku.getBinder());
+            android.os.IBinder b = liveBinder();
+            if (b == null) return false;
+            IShizukuService s = IShizukuService.Stub.asInterface(b);
             if (s != null) return s.checkSelfPermission();
         } catch (Throwable ignored) {}
         try { return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED; }
@@ -34,10 +60,21 @@ public final class Shz {
             f.setAccessible(true);
             f.setBoolean(null, granted);
         } catch (Throwable ignored) {}
+        try {
+            java.lang.reflect.Field f = com.monetcarlos.monetsu.MonetSU.class.getDeclaredField("permissionGranted");
+            f.setAccessible(true);
+            f.setBoolean(null, granted);
+        } catch (Throwable ignored) {}
     }
     public static boolean ready() { return (pingOK() && permGranted()) || WirelessAdb.isConnected(); }
 
     public static void requestPermission(int code) {
+        try {
+            if (com.monetcarlos.monetsu.MonetSU.pingBinder()) {
+                com.monetcarlos.monetsu.MonetSU.requestPermission(code);
+                return;
+            }
+        } catch (Throwable ignored) {}
         try { Shizuku.requestPermission(code); } catch (Throwable ignored) {}
     }
 
@@ -56,14 +93,116 @@ public final class Shz {
         } catch (Throwable t) {
             sb.append("err = ").append(t).append('\n');
         }
+        try {
+            if (com.monetcarlos.monetsu.MonetSU.pingBinder()) {
+                sb.append("monetsu ping = true\n");
+                sb.append("monetsu ver  = ")
+                  .append(com.monetcarlos.monetsu.MonetSU.getVersion()).append('\n');
+                sb.append("monetsu perm = ")
+                  .append(com.monetcarlos.monetsu.MonetSU.checkSelfPermission()
+                          == PackageManager.PERMISSION_GRANTED ? "GRANTED" : "DENIED")
+                  .append('\n');
+            }
+        } catch (Throwable t) {
+            sb.append("monetsu err = ").append(t).append('\n');
+        }
         return sb.toString();
     }
 
-    public static String exec(String[] argv, String[] env, String dir) {
+    /**
+     * AndroidRuntime 需要的环境变量。提权链（ksud late-load → supervisor →
+     * Sui 等 app_process 消费者）会继承我们传下去的 env；漏了这些变量 ART
+     * 起不来，表现为“冷启动重新提权后 Sui 等模块失效”。
+     * 见 https://github.com/XiaoTong6666/Sui/issues/168
+     */
+    private static final String[] ANDROID_ENV_KEYS = {
+            "BOOTCLASSPATH", "DEX2OATBOOTCLASSPATH", "SYSTEMSERVERCLASSPATH",
+            "STANDALONE_SYSTEMSERVER_JARS", "ANDROID_ART_ROOT",
+            "ANDROID_I18N_ROOT", "ANDROID_TZDATA_ROOT", "ANDROID_ROOT",
+            "ANDROID_DATA", "ANDROID_STORAGE", "ASEC_MOUNTPOINT",
+            "EXTERNAL_STORAGE"
+    };
+    private static String[] androidEnvCache;
+
+    private static synchronized String[] androidEnv() {
+        if (androidEnvCache != null) return androidEnvCache;
+        /* 直接读本进程（zygote fork 出来）自己的环境，不再起 shell 去
+         * /proc 探测——那条路在个别机型/通道上会把 exec 卡死（3.54 之后
+         * 有用户反馈点“一键提权”后整个 App 卡住、无输出）。 */
+        java.util.List<String> list = new java.util.ArrayList<String>();
+        for (String k : ANDROID_ENV_KEYS) {
+            try {
+                String v = System.getenv(k);
+                if (v != null && v.length() > 0) list.add(k + "=" + v);
+            } catch (Throwable ignored) {}
+        }
+        androidEnvCache = list.toArray(new String[0]);
+        return androidEnvCache;
+    }
+
+    /** 把 AndroidRuntime 变量并进调用方给的 env（不覆盖调用方已有的键）。 */
+    private static String[] withAndroidEnv(String[] env) {
+        String[] extra = androidEnv();
+        if (extra == null || extra.length == 0) return env;
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        if (env != null) {
+            for (String e : env) out.add(e);
+        }
+        for (String x : extra) {
+            int eq = x.indexOf('=');
+            if (eq <= 0) continue;
+            String key = x.substring(0, eq + 1);
+            boolean has = false;
+            for (String e : out) {
+                if (e.startsWith(key)) { has = true; break; }
+            }
+            if (!has) out.add(x);
+        }
+        return out.toArray(new String[0]);
+    }
+
+    /**
+     * 普通 shell 命令的看门狗。无线 ADB 的连接断了以后 AdbClient 的 socket
+     * 没有超时，一次 exec 会永久挂死；引擎类长任务早就改成后台启动 + 轮询，
+     * 这里 30 秒足够任何一条普通命令结束。
+     */
+    private static final long EXEC_TIMEOUT_MS = 30000;
+
+    public static String exec(final String[] argv, final String[] env, final String dir) {
+        return execWithTimeout(argv, env, dir, EXEC_TIMEOUT_MS);
+    }
+
+    public static String execWithTimeout(final String[] argv, final String[] env,
+                                         final String dir, final long timeoutMs) {
+        final String[] holder = new String[1];
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    /* 无线 ADB：adbd 自己的环境里本来就有 BOOTCLASSPATH 等
+                     * 12 个 AndroidRuntime 变量，shell 会继承；再把它们塞进
+                     * 命令行会让每条命令变成 ~6 KB，无线调试的 shell 会卡死
+                     * （实测 pm list packages 30 秒超时）。只有 Shizuku 的
+                     * newProcess 需要显式补这几个变量。 */
+                    String[] e = WirelessAdb.isConnected() ? env : withAndroidEnv(env);
+                    holder[0] = execRaw(argv, e, dir);
+                } catch (Throwable th) {
+                    holder[0] = "__ERR__" + th + "\n";
+                }
+            }
+        }, "shz-exec");
+        t.setDaemon(true);
+        t.start();
+        try { t.join(timeoutMs); } catch (InterruptedException ignored) {}
+        if (t.isAlive())
+            return "__ERR__timeout after " + (timeoutMs / 1000) + "s\n__EXIT__-1\n";
+        return holder[0] == null ? "" : holder[0];
+    }
+
+    private static String execRaw(String[] argv, String[] env, String dir) {
         if (WirelessAdb.isConnected()) return WirelessAdb.exec(argv, env, dir);
         final StringBuilder sb = new StringBuilder();
         try {
-            IShizukuService svc = IShizukuService.Stub.asInterface(Shizuku.getBinder());
+            IShizukuService svc = IShizukuService.Stub.asInterface(liveBinder());
             final IRemoteProcess rp = svc.newProcess(argv, env, dir);
             Thread out = drain(new ParcelFileDescriptor.AutoCloseInputStream(rp.getInputStream()), sb);
             Thread err = drain(new ParcelFileDescriptor.AutoCloseInputStream(rp.getErrorStream()), sb);

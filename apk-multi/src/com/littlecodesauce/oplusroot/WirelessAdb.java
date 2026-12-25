@@ -54,6 +54,16 @@ public final class WirelessAdb {
             WirelessAdb.host = host;
             WirelessAdb.port = connectPort;
             connected = true;
+            /* 把成功的端口记下来：App 重启后静态状态清空，autoReconnectWadb
+             * 靠这个端口直接重连（RSA key 一直存在 adbkey_material 里，
+             * 设备端在配对时也记住了它，不需要重新配对）。
+             * 走通知配对流程（WirelessDebugService）时也是从这里落盘。 */
+            try {
+                Context pc = appContext != null ? appContext : ctx;
+                pc.getSharedPreferences("oplus_root", Context.MODE_PRIVATE)
+                        .edit().putString("wadb_conn_port", String.valueOf(connectPort))
+                        .apply();
+            } catch (Throwable ignored) {}
             return true;
         }
     }
@@ -90,8 +100,87 @@ public final class WirelessAdb {
     }
 
     /** Drop-in replacement for Shz.exec over the ADB shell transport. */
+    private static long lastRediscover;
+    private static final Object REDISCOVER_LOCK = new Object();
+
+    /**
+     * 端口变了（接上就 ConnectException / EOF / 被断）时，用 mDNS 重新找一次
+     * "_adb-tls-connect._tcp" 并重连。无线调试的端口每次开关都会换，旧端口会
+     * 一直 ECONNREFUSED；不带这一步，App 只会在故障里反复拿着死端口报错。
+     */
+    public static boolean rediscoverAndConnect(long timeoutMs) {
+        if (appContext == null) return false;
+        synchronized (REDISCOVER_LOCK) {
+            long now = System.currentTimeMillis();
+            if (now - lastRediscover < 3000) return false;
+            lastRediscover = now;
+        }
+        final android.net.nsd.NsdManager nsd =
+                (android.net.nsd.NsdManager) appContext.getSystemService(Context.NSD_SERVICE);
+        if (nsd == null) return false;
+        final java.util.concurrent.CountDownLatch latch =
+                new java.util.concurrent.CountDownLatch(1);
+        final int[] found = {-1};
+        final android.net.nsd.NsdManager.DiscoveryListener dl =
+                new android.net.nsd.NsdManager.DiscoveryListener() {
+                    @Override public void onServiceFound(android.net.nsd.NsdServiceInfo info) {
+                        try {
+                            nsd.resolveService(info, new android.net.nsd.NsdManager.ResolveListener() {
+                                @Override public void onResolveFailed(
+                                        android.net.nsd.NsdServiceInfo i, int err) {}
+                                @Override public void onServiceResolved(
+                                        android.net.nsd.NsdServiceInfo i) {
+                                    if (found[0] < 0) {
+                                        found[0] = i.getPort();
+                                        latch.countDown();
+                                    }
+                                }
+                            });
+                        } catch (Throwable ignored) {}
+                    }
+                    @Override public void onServiceLost(android.net.nsd.NsdServiceInfo info) {}
+                    @Override public void onDiscoveryStarted(String t) {}
+                    @Override public void onDiscoveryStopped(String t) {}
+                    @Override public void onStartDiscoveryFailed(String t, int err) {}
+                    @Override public void onStopDiscoveryFailed(String t, int err) {}
+                };
+        try {
+            nsd.discoverServices("_adb-tls-connect._tcp",
+                    android.net.nsd.NsdManager.PROTOCOL_DNS_SD, dl);
+            latch.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (Throwable ignored) {
+        } finally {
+            try { nsd.stopServiceDiscovery(dl); } catch (Throwable ignored) {}
+        }
+        if (found[0] <= 0) return false;
+        try {
+            return connect(appContext, "127.0.0.1", found[0]);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public static String exec(String[] argv, String[] env, String dir) {
         if (!connected || key == null) return "__ERR__wireless adb not connected\n";
+        String r = execOnce(argv, env, dir);
+        if (r != null && r.contains("__ERR__")) {
+            /* 连接断了/端口变了：mDNS 找一次新端口，重连后重试一次。 */
+            boolean linkGone = r.contains("ConnectException")
+                    || r.contains("EOFException")
+                    || r.contains("SocketTimeoutException")
+                    || r.contains("SocketException")
+                    || r.contains("Connection reset")
+                    || r.contains("Broken pipe")
+                    || r.contains("Connection refused")
+                    || r.contains("not connected");
+            if (linkGone && rediscoverAndConnect(5000)) {
+                return execOnce(argv, env, dir);
+            }
+        }
+        return r;
+    }
+
+    private static String execOnce(String[] argv, String[] env, String dir) {
         final String cmd = buildCommand(argv, env, dir);
         final StringBuilder out = new StringBuilder();
         final int[] rc = {-1};

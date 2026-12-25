@@ -3,6 +3,10 @@
 # and ghostlock-app/src/core/attack/ops.cpp.  Runs as uid 0 in the KERNEL domain.
 OUT=${OUT:-/data/local/tmp/cve99491/late-load.txt}
 MGR_PKG=${MGR_PKG:-me.weishu.kernelsu}
+# App sets ALLOW_SHELL="--allow-shell" to auto-grant shell root, empty to disable.
+if [ -z "${ALLOW_SHELL+x}" ]; then
+    ALLOW_SHELL="--allow-shell"
+fi
 
 # The log directory must exist before the first redirection: on a clean device
 # mksh aborts a command whose stdout cannot be opened, which used to make
@@ -84,10 +88,14 @@ run_bounded() {
 # current_uid not 0 so need kill"），userspace 的 exsystemservice 随后可能杀进程/重启。
 # 这里把 rmmod 提到 log/trap 之前，把窗口压到最小；失败则明确写出（后续 ksud 可能被杀）。
 if [ "$(id -u)" = "0" ]; then
-    for _m in oplus_secure_guard_new oplus_secure_guard; do
-        [ -d "/sys/module/$_m" ] || continue
-        if rmmod "$_m" 2>/dev/null; then log "[*] guard unloaded: $_m"
-        else log "[!] guard 卸载失败：$_m（仍加载，ksud 可能被其杀掉）"; fi
+    for _try in 1 2 3; do
+        for _m in oplus_secure_guard_new oplus_secure_guard; do
+            [ -d "/sys/module/$_m" ] || continue
+            if rmmod "$_m" 2>/dev/null; then log "[*] guard unloaded: $_m"
+            else log "[!] guard 卸载失败（第 $_try 次）：$_m（仍加载，ksud 可能被其杀掉）"; fi
+        done
+        ls /sys/module 2>/dev/null | grep -q oplus_secure_guard || break
+        sleep 0.2
     done
     log "[*] guard left: $(ls /sys/module 2>/dev/null | grep -c oplus_secure_guard)"
 fi
@@ -310,10 +318,10 @@ else
     # screen and a later userspace reboot took the display HAL chain down.
     # No positional argument is accepted at all ("unexpected argument 'auto'").
     if [ $OK = 0 ] && [ $CAP_AS = 1 ] && [ $CAP_PN = 1 ]; then
-        try_load --allow-shell --package-name "$MGR_PKG" && OK=1
+        try_load $ALLOW_SHELL --package-name "$MGR_PKG" && OK=1
     fi
     if [ $OK = 0 ] && [ $CAP_AS = 1 ]; then
-        try_load --allow-shell && OK=1
+        try_load $ALLOW_SHELL && OK=1
     fi
     if [ $OK = 0 ]; then try_load && OK=1; fi
     log "[*] ladder ok=$OK"

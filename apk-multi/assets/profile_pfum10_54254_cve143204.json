@@ -1,0 +1,57 @@
+{
+    "format": 1,
+    "cve": "CVE-2026-143204",
+    "release": "5.4.254-qgki-g977b99b1fbb9",
+    "arch": "arm64",
+    "label": "OPPO A96 5G (PFUM10) 5.4.254 g977b99b1fbb9",
+    "verified": 0,
+    "page_size": 4096,
+    "chain": "txopt-sock-ofree",
+
+    "slide_align": "0x200000",
+    "slide_min": "0x1000000000",
+    "slide_max": "0x1200000000",
+
+    "sym_anon_pipe_buf_ops": "0xffffffc012450378",
+    "sym_sock_ofree": "0xffffffc0113ac604",
+    "sym_selinux_state": "0xffffffc012e96000",
+    "sym_module_notify_list": "0x0",
+    "sym_tracepoint_sys_exit": "0xffffffc012e52320",
+
+    "heap_va_min": "0xffffff8000000000",
+    "heap_va_max": "0xffffffc000000000",
+
+    "cred_uid_off": 4,
+    "cred_euid_off": 20,
+    "cred_securebits_off": 36,
+    "cred_cap_effective_off": 56,
+    "cred_cap_bset_off": 64,
+
+    "selinux_enforcing_off": 1,
+
+    "sk_omem_alloc_off": 360,
+    "tcp_ooo_queue_off": 1960,
+
+    "tracepoint_funcs_off": 40,
+    "module_notify_head_off": 0,
+    "phle_kobj_delta": 0,
+
+    "txopt_size": 64,
+
+    "skb_sk_off": 24,
+    "skb_destructor_off": 96,
+    "skb_fclone_byte_off": 126,
+    "skb_truesize_off": 224,
+    "skb_users_off": 228,
+
+    "fclones_skb2_off": 240,
+    "fclones_ref_off": 480,
+
+    "binder_pid_off": 64,
+    "binder_cred_off": 584,
+    "binder_self_off": 136,
+    "binder_obj_align": 1024,
+
+    "pipe_buffer_size": 40,
+    "pipe_buffer_ops_off": 16
+}

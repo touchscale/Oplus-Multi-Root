@@ -1,0 +1,17 @@
+CVE-2026-99235 upstream
+Copyright (c) 2026 Aoki-Shinshi
+Licensed under the Mozilla Public License, Version 2.0.
+Source: https://github.com/Aoki-Shinshi/CVE-2026-99235
+
+W61821T slide oracle
+Copyright (c) 2026 Yunnijian
+Source: tools/w61821t/W61821T_plant.c
+
+PYB110 6.18.21 port and guard cleanup
+Copyright (c) 2026 Yunnijian
+
+Second method (page-cache init install, init payload, E-step)
+Copyright (c) 2026 Yunnijian
+The design follows the upstream author's published second-method blueprint;
+the implementation in tools/second-method is original and bundles no upstream
+source code.

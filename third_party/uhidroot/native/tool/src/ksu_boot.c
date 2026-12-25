@@ -35,8 +35,16 @@
 extern int ko_patch_cli(int argc, char **argv);
 
 /* Functionally required for shell-domain KernelSU; the manager feature
- * defaults match the verified 99491/98260 flows. */
-#define KSU_ALLOW_SHELL_ARGS   "allow_shell=1"
+ * defaults match the verified 99491/98260 flows.  ALLOW_SHELL=0 (or an
+ * empty value) disables the shell auto-grant for this load. */
+static const char *ksu_allow_shell_args(void)
+{
+    const char *as = getenv("ALLOW_SHELL");
+
+    if (as && (!*as || !strcmp(as, "0")))
+        return "";
+    return "allow_shell=1";
+}
 
 /* ksu_module_name may be a bare module name ("kernelsu") or a file name
  * ("kernelsu.ko"); normalise both forms. */
@@ -1395,7 +1403,7 @@ static int ksu_load_module_at(const struct cve99491_profile *prof,
         }
     }
     errno = 0;
-    rc = syscall(SYS_finit_module, fd, KSU_ALLOW_SHELL_ARGS, 0);
+    rc = syscall(SYS_finit_module, fd, ksu_allow_shell_args(), 0);
     err = errno;
     close(fd);
     printf("[ksu] finit_module=%ld errno=%d\n", rc, err);

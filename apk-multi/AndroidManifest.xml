@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.littlecodesauce.oplusroot"
-    android:versionCode="195"
-    android:versionName="2.57-multi">
+    android:versionCode="400"
+    android:versionName="3.00">
 
     <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
@@ -43,6 +45,18 @@
         <service
             android:name=".WirelessDebugService"
             android:exported="false" />
+        <service
+            android:name=".Cve98432VpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="CVE-2026-98432 local TCP UAF test" />
+        </service>
         <receiver
             android:name=".WirelessPairReceiver"
             android:exported="false" />
@@ -52,6 +66,13 @@
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="com.littlecodesauce.oplusroot.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <provider
+            android:name="com.monetcarlos.monetsu.MonetSUProvider"
+            android:authorities="com.littlecodesauce.oplusroot.monetsu"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"

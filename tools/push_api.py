@@ -37,7 +37,7 @@ EXCLUDE_DIRS = {
     "third_party/Shark-en/exploit/rust-k61821/target",
     "node_modules", ".github/workflows/cache",
 }
-EXCLUDE_FILES = set()
+EXCLUDE_FILES = {"update.json"}
 EXCLUDE_SUFFIX = (".apk", ".idsig", ".keystore", ".jks", ".pyc", ".zip")
 
 
