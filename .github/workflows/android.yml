@@ -34,6 +34,10 @@ jobs:
           set -e
           curl -fL --retry 3 https://dl.google.com/android/repository/platform-35_r02.zip -o /tmp/platform-35.zip
           unzip -q /tmp/platform-35.zip -d /tmp
+          # aapt2 (2.19-debian) cannot load the API 35 resources.arsc; the manifest
+          # uses foregroundServiceType (API 28+), so link against an API 34 jar.
+          curl -fL --retry 3 https://dl.google.com/android/repository/platform-34-ext7_r03.zip -o /tmp/platform-34.zip
+          unzip -q /tmp/platform-34.zip -d /tmp
           mkdir -p /tmp/shz-api /tmp/shz-prov
           unzip -o -q third_party/shizuku/api-13.1.5.aar classes.jar -d /tmp/shz-api
           unzip -o -q third_party/shizuku/provider-13.1.5.aar classes.jar -d /tmp/shz-prov
@@ -51,6 +55,7 @@ jobs:
       - name: Build signed APK
         env:
           ANDROID_JAR: /tmp/android-35/android.jar
+          RES_JAR: /tmp/android-34/android.jar
           SHIZUKU_API_JAR: /tmp/shz-api/classes.jar
           SHIZUKU_PROVIDER_JAR: /tmp/shz-prov/classes.jar
           D8_JAR: /tmp/r8.jar
