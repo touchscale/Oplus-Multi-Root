@@ -164,6 +164,10 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-gfa18a61ca1b1", "libtimer98260.so", "timer", ""},
             // OPPO Pad 3 (OPD2405) 16.0.5.1301
             {"6.1.157-android14-11-o-g80a775ace889", "libtimer98260.so", "timer", ""},
+            // OnePlus 12 India (CPH2573) 16.0.2.400(EX01) (6.1.118 gfc5804d837ba)
+            {"6.1.118-android14-11-o-gfc5804d837ba", "libtimer98260.so", "timer", ""},
+            // OnePlus Pad Pro (OPD2404) 14.1.0.602(CN01) (6.1.75 gdbbbe9ebaaa8)
+            {"6.1.75-android14-11-o-gdbbbe9ebaaa8", "libtimer98260.so", "timer", ""},
             // OPPO Reno13 / Reno13 Pro ColorOS 17.0.1.210 (6.1.172 gf87ad508a2ff)
             {"6.1.172-android14-11-o-gf87ad508a2ff", "libtimer98260.so", "timer", ""},
             // OPPO Find X7 17.0.2.301 (6.1.172 gda8dce8b8555)
@@ -2458,6 +2462,14 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gtneo6-1310", "CVE-2026-99491",
                     "真我 GT Neo6 16.0.5.1310 标定 profile", "uhidroot",
                     "profile_gtneo6_gb97151f644be.json", "", ""));
+        } else if (rel.equals("6.1.75-android14-11-o-gdbbbe9ebaaa8")) {
+            out.add(new Option("cve99491-opd2404", "CVE-2026-99491",
+                    "一加平板 Pro (OPD2404) 14.1.0.602(CN01) 标定 profile", "uhidroot",
+                    "profile_opd2404_gdbbbe9ebaaa8.json", "", ""));
+        } else if (rel.equals("6.1.118-android14-11-o-gfc5804d837ba")) {
+            out.add(new Option("cve99491-cph2573", "CVE-2026-99491",
+                    "OnePlus 12 (CPH2573) 16.0.2.400(EX01) 标定 profile", "uhidroot",
+                    "profile_cph2573_gfc5804d837ba.json", "", ""));
         } else if (rel.equals("6.1.134-android14-11-o-ge00e8c16c614")) {
             out.add(new Option("cve99491-ace5-speed", "CVE-2026-99491",
                     "一加 Ace 5 竞速版 16.0.5.701 标定 profile", "uhidroot",
@@ -2628,6 +2640,12 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
             out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
             out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
+        } else if (rel.equals("6.1.75-android14-11-o-gdbbbe9ebaaa8")) {
+            out.add(timer("timer98260-opd2404",
+                    "Timer 独立实现 · 一加平板 Pro (OPD2404) 14.1.0.602(CN01) profile"));
+        } else if (rel.equals("6.1.118-android14-11-o-gfc5804d837ba")) {
+            out.add(timer("timer98260-cph2573",
+                    "Timer 独立实现 · OnePlus 12 (CPH2573) 16.0.2.400(EX01) profile"));
         } else if (rel.equals("6.1.134-android14-11-o-ge00e8c16c614")) {
             out.add(timer("timer98260-ace5-speed", "Timer 独立实现 · 一加 Ace 5 竞速版 16.0.5.701 profile"));
         } else if (rel.equals("6.1.57-android14-11-o-gc85bab029513")) {
@@ -4905,6 +4923,7 @@ public class MainActivity extends Activity {
     private String preflightTmp(String[] baseEnv) {
         String cmd = "echo '[pf] id: '$(id 2>&1); "
                 + "echo '[pf] tmp: '$(ls -ldZ /data/local/tmp 2>&1); "
+                + "echo \"[pf] env: bc=${#BOOTCLASSPATH} dx=${#DEX2OATBOOTCLASSPATH} ssc=${#SYSTEMSERVERCLASSPATH} sj=${#STANDALONE_SYSTEMSERVER_JARS} art=${#ANDROID_ART_ROOT} i18n=${#ANDROID_I18N_ROOT} tz=${#ANDROID_TZDATA_ROOT} root=${#ANDROID_ROOT} data=${#ANDROID_DATA} st=${#ANDROID_STORAGE} asec=${#ASEC_MOUNTPOINT} ext=${#EXTERNAL_STORAGE}\"; "
                 + "if touch /data/local/tmp/.oplusroot_pf_$$ 2>&1; then "
                 + "echo '[pf] touch=ok'; rm -f /data/local/tmp/.oplusroot_pf_$$; "
                 + "else echo '[pf] touch=fail'; "
@@ -5150,7 +5169,11 @@ public class MainActivity extends Activity {
                                             || full.contains("LATE_LOAD_FAIL")
                                             || full.contains("TEMPROOT_TIMEOUT")
                                             || full.contains("fake chain complete")
-                                            || full.contains("SU_WAIT_TIMEOUT");
+                                            || full.contains("SU_WAIT_TIMEOUT")
+                                            /* 模块已经加载 / 管理器可用就算成功，
+                                             * 不再等引擎跑完内嵌脚本的收尾等待。 */
+                                            || full.contains("KSU_LOADED")
+                                            || full.contains("kernelsu module resident");
                                 }
                                 if (i > 0 && i % 15 == 0 && !finished) {
                                     append("[*] 引擎仍在执行，已等待 " + waited + " 秒…");

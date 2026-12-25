@@ -178,13 +178,13 @@ public final class Shz {
         Thread t = new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    /* 无线 ADB：adbd 自己的环境里本来就有 BOOTCLASSPATH 等
-                     * 12 个 AndroidRuntime 变量，shell 会继承；再把它们塞进
-                     * 命令行会让每条命令变成 ~6 KB，无线调试的 shell 会卡死
-                     * （实测 pm list packages 30 秒超时）。只有 Shizuku 的
-                     * newProcess 需要显式补这几个变量。 */
-                    String[] e = WirelessAdb.isConnected() ? env : withAndroidEnv(env);
-                    holder[0] = execRaw(argv, e, dir);
+                    /* 两条通道都走“继承 shell 环境”：
+                     * - 无线 ADB：adb shell 继承 adbd 的 env（本来就有 BOOTCLASSPATH 等）；
+                     * - Shizuku/MonetSU：newProcess(env=null) 继承 Shizuku server（shell
+                     *   身份）的 env。
+                     * 我们自己要的变量只走命令行前缀，不再整体替换 env。
+                     * 参考 Sui #168：不能用自建 envp 覆盖 AndroidRuntime 变量。 */
+                    holder[0] = execRaw(argv, env, dir);
                 } catch (Throwable th) {
                     holder[0] = "__ERR__" + th + "\n";
                 }
@@ -198,12 +198,41 @@ public final class Shz {
         return holder[0] == null ? "" : holder[0];
     }
 
+    private static String shQuote(String s) {
+        return "'" + s.replace("'", "'\\''") + "'";
+    }
+
+    /** 把我们的 env 变量拼成 K=V 前缀 + 命令（无线 ADB 与 Shizuku 通道共用同一套写法）。 */
+    private static String envPrefixedCommand(String[] argv, String[] env, String dir) {
+        StringBuilder sb = new StringBuilder();
+        if (dir != null && !dir.isEmpty()) sb.append("cd ").append(shQuote(dir)).append(" && ");
+        if (env != null) {
+            for (String e : env) {
+                int eq = e.indexOf('=');
+                if (eq <= 0) continue;
+                sb.append(e, 0, eq).append('=').append(shQuote(e.substring(eq + 1))).append(' ');
+            }
+        }
+        for (int i = 0; i < argv.length; i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(shQuote(argv[i]));
+        }
+        return sb.toString();
+    }
+
     private static String execRaw(String[] argv, String[] env, String dir) {
         if (WirelessAdb.isConnected()) return WirelessAdb.exec(argv, env, dir);
         final StringBuilder sb = new StringBuilder();
         try {
             IShizukuService svc = IShizukuService.Stub.asInterface(liveBinder());
-            final IRemoteProcess rp = svc.newProcess(argv, env, dir);
+            String[] realArgv = argv;
+            if (env != null && env.length > 0) {
+                realArgv = new String[]{"/system/bin/sh", "-c",
+                        envPrefixedCommand(argv, env, dir)};
+            }
+            /* env 传 null：子进程继承 Shizuku server 的 shell 环境，里面本就有
+             * BOOTCLASSPATH / DEX2OATBOOTCLASSPATH / ANDROID_ROOT 等 12 个变量。 */
+            final IRemoteProcess rp = svc.newProcess(realArgv, null, dir);
             Thread out = drain(new ParcelFileDescriptor.AutoCloseInputStream(rp.getInputStream()), sb);
             Thread err = drain(new ParcelFileDescriptor.AutoCloseInputStream(rp.getErrorStream()), sb);
             int rc = rp.waitFor();
