@@ -11,7 +11,7 @@ Root 管理器的 LKM。支持 KernelSU 及其多个分支管理器，并可在 
 - Actions 产物：[GitHub Actions](https://github.com/touchscale/Oplus-Multi-Root/actions)
 - 仓库：[touchscale/Oplus-Multi-Root](https://github.com/touchscale/Oplus-Multi-Root)
 
-包名 `com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `2.52-multi`。
+包名 `com.littlecodesauce.oplusroot`，minSdk 31，targetSdk 35，当前版本 `3.02-multi`（versionCode 363）。
 APK 文件名带版本号，例如 `Oplus Root_1.76-multi.apk`；Release 页面同时保留固定名
 `Oplus-Multi-Root.apk` 供更新清单使用。检查更新优先读取蓝奏云文件夹 `https://wwavo.lanzouq.com/b00g4qq8eb` 中的
 `Oplus Root_<版本>.apk` 文件名，蓝奏不可用时才回退到 update.json 多源汇总。
@@ -73,6 +73,8 @@ gh-proxy.com。
 | YukiSU | `org.rouyashiki.yukisu` |
 | SukiSU Nova | `com.sukisu.nova` |
 | FinaSU | `me.yuki.fina` |
+| MilkSU | `io.milksu.manager` |
+| 7kimisu | `com.sevenk.core` |
 
 选择的管理器会传递给 Shark runner、CVE-2026-99491 uhidroot/WACOM 链和 Timer 引擎。
 不同管理器的实际可用性仍取决于对应机型的 runner 与已安装的管理器版本。
@@ -82,26 +84,34 @@ gh-proxy.com。
 - **SukiSU Nova v3.0.0+**：ksud 是随机命名的 `lib*.so`，App 用 `--version` 输出识别
 - **BakaSU / ReSukiSU**：ksud 为 `lib/arm64-v8a/libksud.so`，自带内置 LKM，late-load 自行加载
 - **KernelSU / KernelSU Next / SukiSU Ultra**：使用固定的 `libksud.so`
+- **7kimisu**：内核模块名为 `sevenk`（`/proc/modules`），数据目录 `/data/adb/sevenk`，su 路径 `/data/adb/sevenk/bin/su`；ksud 为 `libksud.so`
 - 模块加载成功但 su 尚未生成时，App 会自动拉起管理器并轮询 su；不会执行 `ksud install`
 
 ## 内核漏洞
 
-界面会显示两条漏洞入口，按当前内核是否有 profile 标注可用性：
+界面会显示对应入口，按当前内核是否有 profile 标注可用性：
 
-- **CVE-2026-99491**（WACOM / uhidroot 链）
+- **CVE-2026-98260**（POSIX CPU timer，Shark-en 原生 runner + Timer 独立实现）
+  - **6.1 系列**：只提供 `CVE-2026-98260 · Timer`（`timerpf`），按《OplusRoot-98260-KernelSU》文档走两段式收尾：
+    `timer_capfirst3 capfirst`（关 SELinux / 卸 guard / 一次性 uid=0）→ `timer_ksu2 fake`
+    （full-cap fake cred）→ `oplus98260_stage.sh` 轮询 `/proc/modules` 出 `KSU_LOADED` + `ROOT_SHELL_OK`。
+    已收录 6.1 内核：`6.1.57` gc85bab029513、`6.1.75` gdbbbe9ebaaa8、`6.1.118` gfc5804d837ba、
+    `6.1.134` ge00e8c16c614、`6.1.141` gffc54a6d2287、`6.1.145` g02f12e7bde97、
+    `6.1.157` gdc612721d560 / g51751622ada0 / gfa18a61ca1b1 / gdb34703cc893 / ga05da223fb30 /
+    g7335883bfebb / g7aec5f0fcc25 / gb97151f644be / gc2dad16af736 / g80a775ace889 / g3d5d51510424 /
+    g5f64f501685f / g9cea0a157758 / g8d67660c4543、`6.1.172` gf87ad508a2ff / gda8dce8b8555 / gf0e9dec45b4f
+  - 其他：Shark-en 原生 runner（按完整 `uname -r` 匹配）与/或 Timer 独立实现，覆盖 6.6.118 / 6.12.69 / 6.18.21 等
+  - 部分机型只提供 Timer 或只提供 Shark，以实际显示为准
+- **CVE-2026-99491**（WACOM / uhidroot 链，仅非 6.1 内核）
   - `6.12.69`：g5fd、g242、gb1d 等
   - `6.6.118`：ge10635625ae9、gec30016c2cfd、gcfe96e1b603c、g93e223c276e7 等
-    （g93e223c276e7 = 一加 13 16.0.9.400~10.500 / OPPO Find X8 Ultra 16.0.9.401）
-  - `6.1.157`：gfa18a61ca1b1、gdb34703cc893（uhidroot 标定）
   - `6.18.21`：g7fcbff、g5489049a8442
-- **CVE-2026-98260**
-  - Shark-en 原生 runner：按完整 `uname -r` 匹配各已收录构建
-  - Timer 独立实现：6.6.118（g9bc/gb1422/ge106/gcfe96/gec300/g93e223…）、
-    6.12.69（g242 等）、6.18.21 等；6.1.157 的 gfa18/gdb34 也已收录
-  - 部分机型只提供 Timer 或只提供 Shark，以实际显示为准
+- **CVE-2026-43499 · GhostLock / BakaSU-PostLock**（仅部分非 6.1 机型）
+  - OPPO A96 5G（PFUM10）5.4.254 · BakaSU-PostLock pfum10c48 链（LD_PRELOAD → late-load KernelSU）
+  - 其它 4.x 机型（PJS110、PCAM00）等
 
-6.1 的 99491 KCFI typeid 已实测：`0xc9803d90`（handler->events）与
-`0xf756b983`（handler->event），与 6.6 相同。6.1 profile 的生成方式见“新增内核”。
+6.1 系列已不再提供 99491 / 143204 / 43499 选项，统一走上面的 98260 两段式；对应的 6.1 profile 资产也已清理。
+6.1 的 99491 KCFI typeid 实测：`0xc9803d90`（handler->events）与 `0xf756b983`（handler->event），与 6.6 相同（保留作资料）。
 
 未收录的漏洞仍会显示，但标注“当前内核未收录”，不会执行。所有匹配都按完整 `uname -r`。
 
@@ -141,11 +151,13 @@ apk-multi/build_apk.sh
 
 需要目标机同一固件的 `boot.img`（或 `vendor_boot.img`）和完整 `uname -r`。
 
-- 98260：用 `third_party/CVE-2026-98260-timer/bootprofile.rs` 生成 profiles.h 条目并重编 Timer。
-- 99491：用 `third_party/uhidroot` 的 WacomCalib 生成 profile；6.1 内核需要先把
-  符号表导出给 calib（其自带 kallsyms 解析只支持 6.4+ 布局），并在
-  `KCFI_BY_FAMILY` 里加入实测 typeid。
-- 完成后在 `MainActivity` 的 MAP / buildOptions 中加入映射并构建。
+- 98260（6.1）：用 `bootprofile`（`third_party/CVE-2026-98260-timer/bootprofile.rs`）从 boot.img 生成
+  timer profile，插入 `third_party/CVE-2026-98260-timer/profiles.h` 与 `...-capfirst/profiles.h`；
+  重新编译文档版两段式引擎 `libtimer_capfirst3.so`（`third_party/CVE-2026-98260-doc/timer_capfirst3.c`）与
+  `libtimer_ksu2.so`（`.../timer_ksu2.c`）以及 `libtimer98260.so`。
+- 98260（非 6.1）：同样用 `bootprofile` 生成 profiles.h 条目并重编 Timer。
+- 99491：用 `third_party/uhidroot` 的 WacomCalib 生成 profile（6.4+ 布局）；6.1 分支已不再提供 99491/143204。
+- 完成后在 `MainActivity` 的 MAP / buildOptions 中加入映射并构建（6.1 分支用 `timerpf(...)` 选项）。
 
 ## 许可与致谢
 
