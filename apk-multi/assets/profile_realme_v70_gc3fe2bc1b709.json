@@ -36,6 +36,7 @@
   "cap_last_cap": 40,
   "cap_full_mask": 2199023255551,
   "uhid_input_buf_data_off": 78,
+  "uhid_rd_data_off": 48,
   "uhid_waitq_head_off": 4484,
   "uhid_outq_off": 4488,
   "uhid_worker_off": 9200,

