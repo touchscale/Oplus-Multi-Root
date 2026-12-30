@@ -8,6 +8,8 @@ PLAT="${ANDROID_JAR:-/tmp/android-35/android.jar}"
 RES_JAR="${RES_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 SZ="${SHIZUKU_API_JAR:-/tmp/shz-api/classes.jar}"
 PV="${SHIZUKU_PROVIDER_JAR:-/tmp/shz-prov/classes.jar}"
+XZ_JAR="${XZ_JAR:-$APP/libs/xz-1.9.jar}"
+BZ2_JAR="${BZ2_JAR:-$APP/libs/bzip2-lite.jar}"
 AAPT2="${AAPT2:-aapt2}"
 APKSIGNER="${APKSIGNER:-apksigner}"
 ZIPALIGN="${ZIPALIGN:-zipalign}"
@@ -24,13 +26,13 @@ KEY_ALIAS="${KEY_ALIAS:-multi}"
 B="$APP/build"
 export PATH="$JAVA_HOME/bin:$PATH"
 
-for f in "$PLAT" "$RES_JAR" "$SZ" "$PV" "$D8_JAR"; do
+for f in "$PLAT" "$RES_JAR" "$SZ" "$PV" "$D8_JAR" "$XZ_JAR" "$BZ2_JAR"; do
   [ -f "$f" ] || { echo "missing: $f" >&2; exit 1; }
 done
 
 rm -rf "$B"; mkdir -p "$B/classes" "$B/dexapp" "$B/dexshz" "$B/dexprov" "$B/res"
 "$JAVAC" -source 8 -target 8 -nowarn -Xlint:-options \
-  -bootclasspath "$PLAT" -classpath "$PLAT:$SZ:$PV" \
+  -bootclasspath "$PLAT" -classpath "$PLAT:$SZ:$PV:$XZ_JAR:$BZ2_JAR" \
   -d "$B/classes" $(find "$APP/src" -name '*.java')
 "$JAVA" -cp "$D8_JAR" com.android.tools.r8.D8 --release --min-api 31 \
   --lib "$PLAT" --output "$B/dexapp" $(find "$B/classes" -name '*.class')
@@ -38,6 +40,9 @@ rm -rf "$B"; mkdir -p "$B/classes" "$B/dexapp" "$B/dexshz" "$B/dexprov" "$B/res"
   --lib "$PLAT" --output "$B/dexshz" "$SZ"
 "$JAVA" -cp "$D8_JAR" com.android.tools.r8.D8 --release --min-api 31 \
   --lib "$PLAT" --output "$B/dexprov" "$PV"
+mkdir -p "$B/dexxz"
+"$JAVA" -cp "$D8_JAR" com.android.tools.r8.D8 --release --min-api 31 \
+  --lib "$PLAT" --output "$B/dexxz" "$XZ_JAR" "$BZ2_JAR"
 
 "$AAPT2" compile --dir "$APP/res" -o "$B/res.zip"
 "$AAPT2" link -o "$B/base.apk" --manifest "$APP/AndroidManifest.xml" \
@@ -45,7 +50,8 @@ rm -rf "$B"; mkdir -p "$B/classes" "$B/dexapp" "$B/dexshz" "$B/dexprov" "$B/res"
 cp "$B/dexapp/classes.dex" "$B/classes.dex"
 cp "$B/dexshz/classes.dex" "$B/classes2.dex"
 cp "$B/dexprov/classes.dex" "$B/classes3.dex"
-(cd "$B" && zip -q "$B/base.apk" classes.dex classes2.dex classes3.dex)
+cp "$B/dexxz/classes.dex" "$B/classes4.dex"
+(cd "$B" && zip -q "$B/base.apk" classes.dex classes2.dex classes3.dex classes4.dex)
 mkdir -p "$B/stage/lib/arm64-v8a"
 cp "$APP"/jniLibs/arm64-v8a/*.so "$B/stage/lib/arm64-v8a/"
 (cd "$B/stage" && zip -q -r "$B/base.apk" lib)

