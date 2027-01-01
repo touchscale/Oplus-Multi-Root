@@ -249,6 +249,9 @@ public class MainActivity extends Activity {
             {"5.15.197-android13-8-o-01214-gbee5b6ef6244", "libtimer98260.so", "timer", ""},
             // OPPO K13s 5G (PLL110) 16.0.5.1301 (5.15.197 g85a48af44353)
             {"5.15.197-android13-8-o-01328-g85a48af44353", "libtimer98260.so", "timer", ""},
+            // 新增（boot.img 生成 profile）
+            {"6.6.118-android15-8-g0908354dac1b-ab16143355-4k", "libtimer98260.so", "timer", ""},
+            {"5.15.197-android13-8-o-g00d4e8e246c3", "libtimer98260.so", "timer", ""},
             {"6.12.69-android16-6-gb1d12d482d76-ab16966461-4k", "libcph2841.so", "run", ""},
             // realme GT8 Pro 16.0.10.501 (6.12.23 gb2a876903b49)
             {"6.12.23-android16-5-gb2a876903b49-ab14541642-4k", "libk61238.so", "run", ""},
@@ -889,6 +892,12 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         adlp.topMargin = dp(2);
         actionCard.addView(autoDisableDevopts, adlp);
+
+        /* 越狱后处理：禁用安全弹窗 / 卸载安全守护 / 卸载反作弊 */
+        addOptionCheck(actionCard, "提权成功后禁用安全弹窗", "post_antiroot", false);
+        addOptionCheck(actionCard, "提权成功后卸载安全守护模块", "post_unload", false);
+        addOptionCheck(actionCard, "提权成功后卸载反作弊模块", "post_anticheat", false);
+        addOptionCheck(actionCard, "提权成功后软重启", "post_reboot", false);
 
         /* ---------- log ---------- */
         LinearLayout logCard = card();
@@ -3660,7 +3669,7 @@ public class MainActivity extends Activity {
             out.add(new Option("cve99491-gb1d", "CVE-2026-99491",
                     "CPH2841 WACOM 链", "shark", row[1], row[2], ""));
             out.add(new Option("cve143204-b1d", "CVE-2026-143204 (实验)",
-                    "OnePlus Ace 6T / CPH2841 b1d 6.12.69 · 应用内 UMH 链", "uar61821",
+                    "OnePlus Ace 6T / CPH2841 b1d 6.12.69 · Shizuku 走 shell 链，否则应用内 UMH 链", "uar61821",
                     "uar61821", "profile_b1d_umh_cve143204.json", ""));
         } else if (rel.equals("6.6.118-android15-8-ge10635625ae9-abogki577807702-4k")) {
             out.add(new Option("cve99491-ace6", "CVE-2026-99491",
@@ -3934,6 +3943,16 @@ public class MainActivity extends Activity {
             out.add(timer("timer98260-findx6pro-1301", "Timer 独立实现 · OPPO Find X6 Pro 16.0.5.1301 profile"));
         } else if (rel.equals("5.15.197-android13-8-o-01328-g85a48af44353")) {
             out.add(timer("timer98260-pll110", "Timer 独立实现 · OPPO K13s 5G (PLL110) 16.0.5.1301 profile"));
+        } else if (rel.equals("6.6.118-android15-8-g0908354dac1b-ab16143355-4k")) {
+            out.add(timer("timer98260-k90u",
+                    "Timer 独立实现 · Redmi K90 Ultra (6.6.118 g0908354dac1b) profile"));
+        } else if (rel.equals("5.15.197-android13-8-o-g00d4e8e246c3")) {
+            out.add(timer("timer98260-515197",
+                    "Timer 独立实现 · 5.15.197 g00d4e8e246c3 profile"));
+        } else if (rel.equals("6.12.38-android16-5-g844001fb8721-ab14552068-4k")) {
+            out.add(shark("shark98260-g844", "Shark-en 原生引擎", row));
+            out.add(timer("timer98260-g844",
+                    "Timer 独立实现 · OnePlus Ace 6T (6.12.38 g844001fb8721) profile"));
         } else if (rel.equals("6.6.30-android15-8-g013ec21bba94-abogki383916444-4k")) {
             out.add(timer("timer98260-gt7pro-510", "Timer 独立实现 · realme GT7 Pro 15.0.0.510 profile"));
             out.add(shark("shark98260-ace6", "Shark-en 6.6.118 原生链（Ace 6 / GT7 Pro 系列 / Find X8 Ultra 系列）", row));
@@ -4209,7 +4228,9 @@ public class MainActivity extends Activity {
         File dir = new File(getExternalFilesDir(null), "cve143204");
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdir " + dir);
         boolean is54254 = profileAsset.contains("pfum10");
-        File exe = copyAsset(is54254 ? "uar_pfum10" : "uar_op15",
+        boolean isB1dShell = "profile_b1d_uar_cve143204.json".equals(profileAsset);
+        File exe = copyAsset(is54254 ? "uar_pfum10"
+                : (isB1dShell ? "uar_b1d" : "uar_op15"),
                 new File(dir, "uar"));
         File prof = copyAsset(profileAsset, new File(dir, "profile.json"));
         String work = "/data/local/tmp/cve143204";
@@ -4236,6 +4257,13 @@ public class MainActivity extends Activity {
                     + "' /data/local/tmp/ksyms_raw.txt");
             preps.add("chmod 644 /data/local/tmp/ksyms_raw.txt");
         }
+        if (isB1dShell) {
+            File ksyms = copyAsset("ksyms_raw_b1d.txt",
+                    new File(dir, "ksyms_raw.txt"));
+            preps.add("cp '" + ksyms.getAbsolutePath()
+                    + "' /data/local/tmp/ksyms_raw.txt");
+            preps.add("chmod 644 /data/local/tmp/ksyms_raw.txt");
+        }
         for (String pc : preps) {
             String out = "";
             /* 无线 ADB 偶发 Connection reset：重试（exec 内部会 mDNS 重新
@@ -4249,6 +4277,7 @@ public class MainActivity extends Activity {
                 throw new Exception("143204 部署失败: " + out.trim());
         }
         String env = "UAR_MANAGER='" + managerPkg + "' UAR_UNLOAD_GUARD=1"
+                + (isB1dShell ? " UAR_SKIP_VIVO_GATE=1" : "")
                 + " CVE143204_PROFILE='" + work + "/profile.json'";
         String bg = "( " + env + " setsid '" + work + "/uar' --profile '" + work + "/profile.json'"
                 + " </dev/null > " + logPath + " 2>&1;"
@@ -4281,6 +4310,17 @@ public class MainActivity extends Activity {
      *  engine needs neither Shizuku nor a shell.  The old Shizuku path is
      *  kept only as a fallback when the native copy cannot be executed. */
     private String runUar61821(String[] baseEnv, String profileAsset) throws Exception {
+        /* 6.12.69 b1d：Shizuku 可用就走 shell 域链（cred 写 + ksud late-load，
+         * 对应附件报告里的 uar）；只能在“部署/启动失败”这种还没触发漏洞的阶段
+         * 回退应用内 UMH 链——引擎一旦跑起来，失败后必须重启再换链。 */
+        if (Shz.ready() && "profile_b1d_umh_cve143204.json".equals(profileAsset)) {
+            try {
+                append("[*] 143204：Shizuku 可用 → shell 域链（UAR_SKIP_VIVO_GATE=1）");
+                return runUar(baseEnv, "profile_b1d_uar_cve143204.json");
+            } catch (Throwable t) {
+                append("[!] shell 域 143204 部署/启动失败，回退应用内 UMH 链: " + t);
+            }
+        }
         File work = new File(getFilesDir(), "uar61821");
         if (!work.exists() && !work.mkdirs()) throw new Exception("mkdir " + work);
         File prof = copyAsset(profileAsset, new File(work, "profile.json"));
@@ -6419,7 +6459,7 @@ public class MainActivity extends Activity {
         }
         final String bid = bootId;
         String msg = ("uar61821".equals(opt.kind)
-                   ? "此漏洞直接在应用内执行，不需要 Shizuku / 无线 ADB 授权。\n请确认：刚重启不久、本开机未执行过其他内核漏洞、已安装 KernelSU 管理器。\n\n"
+                   ? "143204 按 Shizuku 状态选运行域：已授权走 shell 域，未授权则应用内执行（6.12.69 b1d 两种都支持）。\n请确认：刚重启不久、本开机未执行过其他内核漏洞、已安装 KernelSU 管理器。\n\n"
                    : ("uar".equals(opt.kind) && !Shz.ready()
                       ? "6.12 的 143204 链需部署到 /data/local/tmp，仍需 Shizuku / 无线 ADB 授权；当前未授权，继续会直接中止。\n\n"
                       : "请确认：刚重启不久、本开机未执行过其他内核漏洞、已安装 KernelSU 管理器并通过 Shizuku 授权。\n\n"))
@@ -6969,9 +7009,23 @@ public class MainActivity extends Activity {
                     boolean timerVerify = chainOut.contains("ROOT_SHELL_OK");
                     if (timerVerify)
                         append("[*] Timer capfirst 验证 shell: ROOT_SHELL_OK（一次性 uid=0 根 shell，u:r:shell:s0）");
+                    if (timerVerify) {
+                        /* capfirst 阶段 uid=0 之后会 fork 一个 rootd（unix socket
+                         * /data/local/tmp/rootd.sock）：即使 stage 2（ksu2）挂了，
+                         * 这一轮开机也还有一条 root 命令通道。用同一个二进制当客户端。 */
+                        try {
+                            String rd = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                                    "ls -l /data/local/tmp/rootd.sock 2>&1; "
+                                    + "/data/local/tmp/timer_capfirst3 su -c 'id' 2>&1"},
+                                    baseEnv, "/");
+                            append("[*] rootd: " + rd.replace("__EXIT__", "").trim());
+                        } catch (Throwable t) {
+                            append("[!] rootd 探测失败: " + t);
+                        }
+                    }
                     ok = id.contains("uid=0") || timerVerify;
                     if (ok)
-                        disableDeveloperOptionsIfEnabled(baseEnv);
+                        applyPostRootOptions(baseEnv);
                     if (ok && !managerOpened) {
                         append("[*] 提权成功，正在打开管理器…");
                         try {
@@ -7025,25 +7079,118 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** 提权成功后，按选项关闭系统“开发者选项”。 */
-    private void disableDeveloperOptionsIfEnabled(String[] baseEnv) {
-        if (!prefs.getBoolean("auto_disable_devopts", false))
-            return;
-        append("[*] 自动关闭开发者选项…");
-        String cmd = "settings put global development_settings_enabled 0"
-                + " >/dev/null 2>&1; echo DEVOPTS_RC=$?; "
-                + "echo -n 'devopts='; settings get global development_settings_enabled";
-        String out;
+    /** 在 actionCard 里加一个“提权成功后…”复选框，状态存 SharedPreferences。 */
+    private CheckBox addOptionCheck(LinearLayout parent, String text,
+                                    final String key, boolean def) {
+        CheckBox cb = new CheckBox(this);
+        cb.setText(text);
+        cb.setTextSize(10.5f);
+        cb.setTextColor(MUTED);
+        cb.setChecked(prefs.getBoolean(key, def));
+        cb.setButtonTintList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{ACCENT, 0xFF5F7C95}));
+        cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                prefs.edit().putBoolean(key, isChecked).apply();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(2);
+        parent.addView(cb, lp);
+        return cb;
+    }
+
+    /** 以 root 执行一条命令：依次尝试各 su 路径，最后试 rootd 通道。 */
+    private String runRootCmd(String[] baseEnv, String cmd) {
+        String q = cmd.replace("'", "'\\''");
+        String script = "for su in /system/bin/su /data/local/tmp/su /debug_ramdisk/su "
+                + "/data/adb/ksu/bin/su /data/adb/sevenk/bin/su; do "
+                + "if [ -x \"$su\" ]; then echo \"$su\"; \"$su\" -c '" + q + "' 2>&1; exit 0; fi; done; "
+                + "if [ -x /data/local/tmp/timer_capfirst3 ] && [ -S /data/local/tmp/rootd.sock ]; then "
+                + "echo rootd; /data/local/tmp/timer_capfirst3 su -c '" + q + "' 2>&1; exit 0; fi; "
+                + "echo NO_SU_BINARY";
         try {
-            out = Shz.exec(new String[]{"/system/bin/sh", "-c", cmd}, baseEnv, "/");
+            return Shz.exec(new String[]{"/system/bin/sh", "-c", script}, baseEnv, "/")
+                    .replace("__EXIT__", "").trim();
         } catch (Throwable t) {
-            out = "__ERR__" + t;
+            return "ERR " + t;
         }
-        append(out);
-        if (out.contains("devopts=0"))
-            append("[+] 开发者选项已关闭");
-        else
-            append("[!] 关闭开发者选项失败（可稍后在系统设置里手动关闭）");
+    }
+
+    /** 提权成功后按“越狱后处理”开关执行（先做、再回读验证）。 */
+    private void applyPostRootOptions(String[] baseEnv) {
+        if (prefs.getBoolean("auto_disable_devopts", false)) {
+            append("[*] 关闭开发者选项…");
+            String out;
+            try {
+                out = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                        "settings put global development_settings_enabled 0 2>&1; "
+                        + "echo -n 'devopts='; settings get global development_settings_enabled"},
+                        baseEnv, "/").replace("__EXIT__", "").trim();
+            } catch (Throwable t) {
+                out = "ERR " + t;
+            }
+            append(out);
+            if (out.contains("devopts=0"))
+                append("[+] 开发者选项已关闭");
+            else
+                append("[!] 关闭开发者选项失败（可稍后在系统设置里手动关闭）");
+        }
+        if (prefs.getBoolean("post_antiroot", false)) {
+            append("[*] 禁用安全弹窗（stop riskdetect）…");
+            String r = runRootCmd(baseEnv, "stop riskdetect 2>&1 | head -3");
+            String chk = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "getprop init.svc.riskdetect 2>/dev/null"}, baseEnv, "/")
+                    .replace("__EXIT__", "").trim();
+            append("[*] stop riskdetect: " + (r.length() == 0 ? "(无输出)" : r)
+                    + " · init.svc.riskdetect=" + chk);
+            if (chk.contains("stopped"))
+                append("[+] 安全弹窗已禁用");
+            else
+                append("[!] 安全弹窗仍可能生效");
+        }
+        if (prefs.getBoolean("post_unload", false)) {
+            append("[*] 卸载安全守护模块（rmmod oplus_secure_guard_new）…");
+            String r = runRootCmd(baseEnv, "rmmod oplus_secure_guard_new 2>&1");
+            String chk = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "ls /sys/module 2>/dev/null | grep -x oplus_secure_guard_new"}, baseEnv, "/")
+                    .replace("__EXIT__", "").trim();
+            if (chk.length() == 0)
+                append("[+] 安全守护模块已卸载");
+            else
+                append("[!] 安全守护模块仍在: " + r.trim());
+        }
+        if (prefs.getBoolean("post_anticheat", false)) {
+            append("[*] 卸载反作弊模块（rmmod inte）…");
+            String r = runRootCmd(baseEnv, "rmmod inte 2>&1");
+            String chk = Shz.exec(new String[]{"/system/bin/sh", "-c",
+                    "grep '^inte ' /proc/modules"}, baseEnv, "/")
+                    .replace("__EXIT__", "").trim();
+            if (chk.length() == 0)
+                append("[+] 反作弊模块已卸载");
+            else
+                append("[!] 反作弊模块仍在: " + r.trim());
+        }
+        if (prefs.getBoolean("post_reboot", false)) {
+            append("[*] 软重启（ksud soft-reboot，让 Zygisk / LSPosed 模块挂上）…");
+            String cmd = "for K in /data/adb/ksud /data/adb/ksu/bin/ksud; do "
+                    + "[ -x \"$K\" ] || continue; \"$K\" soft-reboot 2>&1; "
+                    + "rc=$?; [ $rc -eq 0 ] && exit 0; done; "
+                    + "P=$(pm path " + managerPkg + " 2>/dev/null "
+                    + "| sed 's/package://' | xargs dirname 2>/dev/null); "
+                    + "for f in \"$P/lib/arm64/libksud.so\" \"$P/lib/arm64/librgslxhhgys.so\"; do "
+                    + "[ -x \"$f\" ] || continue; \"$f\" soft-reboot 2>&1; "
+                    + "rc=$?; [ $rc -eq 0 ] && exit 0; done; "
+                    + "echo NO_KSUD_SOFT_REBOOT";
+            String r = runRootCmd(baseEnv, cmd);
+            append("[*] soft-reboot: " + (r.trim().length() == 0 ? "(无输出)" : r.trim()));
+            if (r.contains("NO_KSUD_SOFT_REBOOT"))
+                append("[!] 未找到支持 soft-reboot 的 ksud，跳过软重启");
+            else
+                append("[*] 已发出软重启请求（界面会重启一次）");
+        }
     }
 
     /** Decorative app badge drawn without resources. */
